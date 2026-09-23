@@ -10,7 +10,7 @@ import BrandLogo from '../ui/BrandLogo';
 import {
   LayoutDashboard,
   Code2,
-  Repeat,
+  RotateCcw,
   User,
   LogOut,
   ChevronLeft,
@@ -21,13 +21,79 @@ import {
   Plus,
   Globe,
   X,
+  Cpu,
+  BarChart3,
+  Settings,
+  Repeat,
 } from 'lucide-react';
 import { scrollToTop } from '../common/SmoothScroll';
 
-const NAV_LINKS = [
-  { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/problems', label: 'Problems', Icon: Code2 },
-  { to: '/revision', label: 'Revision', Icon: Repeat },
+/**
+ * Universal active-state resolver supporting tab query parameters and hash anchors.
+ */
+export const checkIsActive = (to, location) => {
+  const currentPath = location.pathname;
+  const currentSearch = location.search;
+  const currentHash = location.hash;
+
+  if (to === '/dashboard#skills') {
+    return (currentPath === '/dashboard' || currentPath === '/overview') && currentHash === '#skills';
+  }
+  if (to === '/dashboard') {
+    return (currentPath === '/dashboard' || currentPath === '/overview') && currentHash !== '#skills';
+  }
+  if (to === '/problems') {
+    return currentPath === '/problems' || currentPath.startsWith('/problems/') || currentPath === '/practice' || currentPath.startsWith('/practice/');
+  }
+  if (to === '/revision') {
+    return currentPath === '/revision' || currentPath === '/review';
+  }
+  if (to === '/profile?tab=activity') {
+    return (currentPath === '/profile' || currentPath === '/analytics') && currentSearch.includes('tab=activity');
+  }
+  if (to === '/profile?tab=platforms') {
+    return (currentPath === '/profile' || currentPath === '/platforms') && currentSearch.includes('tab=platforms');
+  }
+  if (to === '/profile?tab=settings') {
+    return (currentPath === '/profile' || currentPath === '/settings') && currentSearch.includes('tab=settings');
+  }
+  if (to === '/profile') {
+    return currentPath === '/profile' && !currentSearch.includes('tab=activity') && !currentSearch.includes('tab=platforms') && !currentSearch.includes('tab=settings');
+  }
+  return false;
+};
+
+export const NAV_SECTIONS = [
+  {
+    id: 'workspace',
+    title: '// Workspace',
+    items: [
+      { to: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
+      { to: '/problems', label: 'Practice', Icon: Code2 },
+      { to: '/revision', label: 'Review', Icon: RotateCcw, hasBadge: true },
+    ],
+  },
+  {
+    id: 'insights',
+    title: '// Insights',
+    items: [
+      { to: '/dashboard#skills', label: 'Skills', Icon: Cpu },
+      { to: '/profile?tab=activity', label: 'Analytics', Icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'connections',
+    title: '// Connections',
+    items: [
+      { to: '/profile?tab=platforms', label: 'Platforms', Icon: Globe },
+    ],
+  },
+];
+
+export const MOBILE_NAV_LINKS = [
+  { to: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
+  { to: '/problems', label: 'Practice', Icon: Code2 },
+  { to: '/revision', label: 'Review', Icon: RotateCcw, hasBadge: true },
   { to: '/profile', label: 'Profile', Icon: User },
 ];
 
@@ -127,9 +193,9 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             onClick={onClose}
             className="flex items-center gap-2 p-2 rounded-xl bg-surface-2/80 border border-line/60 hover:bg-surface-2 transition-colors"
           >
-            <Repeat className="w-4 h-4 text-easy shrink-0" />
+            <RotateCcw className="w-4 h-4 text-easy shrink-0" />
             <div className="min-w-0">
-              <span className="block text-[10px] uppercase tracking-wider text-muted font-medium">Revision</span>
+              <span className="block text-[10px] uppercase tracking-wider text-muted font-medium">Review</span>
               <span className="block text-xs font-bold text-text tabular-nums">
                 {revisionCount > 0 ? `${revisionCount} Due` : 'Caught Up'}
               </span>
@@ -138,41 +204,72 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
         </div>
 
         {/* Menu Links */}
-        <div className="space-y-1 border-t border-line/60 pt-2 mb-2">
+        <div className="space-y-0.5 border-t border-line/60 pt-2 mb-2">
           <NavLink
-            to="/profile"
+            to="/dashboard"
             onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
-            <User className="w-4 h-4 text-muted" />
-            <span>Profile & Analytics</span>
-          </NavLink>
-          <NavLink
-            to="/profile?tab=platforms"
-            onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <Globe className="w-4 h-4 text-accent" />
-            <span className="flex items-center justify-between w-full">
-              <span>Platform Sync</span>
-              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-accent/15 text-accent">Auto</span>
-            </span>
+            <LayoutDashboard className="w-4 h-4 text-muted" />
+            <span>Overview</span>
           </NavLink>
           <NavLink
             to="/problems"
             onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
             <Code2 className="w-4 h-4 text-muted" />
-            <span>Problem Catalog</span>
+            <span>Practice</span>
           </NavLink>
           <NavLink
             to="/revision"
             onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
-            <Repeat className="w-4 h-4 text-muted" />
-            <span>Spaced Repetition Queue</span>
+            <div className="flex items-center gap-2.5">
+              <RotateCcw className="w-4 h-4 text-muted" />
+              <span>Review Queue</span>
+            </div>
+            {revisionCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent text-bg tabular-nums">
+                {revisionCount}
+              </span>
+            )}
+          </NavLink>
+          <NavLink
+            to="/profile?tab=activity"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+          >
+            <BarChart3 className="w-4 h-4 text-muted" />
+            <span>Analytics</span>
+          </NavLink>
+          <NavLink
+            to="/profile?tab=platforms"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+          >
+            <Globe className="w-4 h-4 text-accent" />
+            <span className="flex items-center justify-between w-full">
+              <span>Platforms</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-accent/15 text-accent font-mono">Sync</span>
+            </span>
+          </NavLink>
+          <NavLink
+            to="/profile"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+          >
+            <User className="w-4 h-4 text-muted" />
+            <span>Profile</span>
+          </NavLink>
+          <NavLink
+            to="/profile?tab=settings"
+            onClick={onClose}
+            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
+          >
+            <Settings className="w-4 h-4 text-muted" />
+            <span>Settings</span>
           </NavLink>
         </div>
 
@@ -207,71 +304,69 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
 /* ── Sidebar component (Desktop) ────────────────────────────────────── */
 const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
   const { user } = useAuth();
+  const location = useLocation();
 
   // Derive initials for avatar
   const initials = user?.name
     ? user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
     : 'U';
 
-  const SideNavLink = ({ to, label, Icon: NavIcon }) => {
-    const isRevision = label === 'Revision';
-    const badge = isRevision ? revisionCount : 0;
-    const location = useLocation();
+  const handleNavClick = (to) => {
+    if (to === '/dashboard#skills') {
+      const el = document.getElementById('skills');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
-    const isPlatforms = to.includes('tab=platforms');
-    const isCustomActive = isPlatforms
-      ? location.pathname === '/profile' && location.search.includes('tab=platforms')
-      : to === '/profile'
-        ? location.pathname === '/profile' && !location.search.includes('tab=platforms')
-        : undefined;
+  const SideNavLink = ({ to, label, Icon: NavIcon, hasBadge = false }) => {
+    const badge = hasBadge ? revisionCount : 0;
+    const active = checkIsActive(to, location);
 
     return (
       <NavLink
         to={to}
-        className={({ isActive }) => {
-          const active = isCustomActive !== undefined ? isCustomActive : isActive;
-          return `
-            group relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm
-            transition-all duration-200 select-none
-            ${active
-              ? 'bg-gradient-to-r from-accent/15 via-accent/8 to-transparent text-accent border border-accent/30 font-semibold shadow-[0_0_15px_rgba(245,158,11,0.15)]'
-              : 'text-text-secondary hover:text-text hover:bg-surface-2/70 border border-transparent'
-            }
-          `;
-        }}
+        onClick={() => handleNavClick(to)}
+        className={`
+          group relative flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-xs
+          transition-all duration-150 select-none
+          ${active
+            ? 'bg-gradient-to-r from-accent/15 via-accent/6 to-transparent text-accent font-semibold border border-accent/25 shadow-[0_0_12px_rgba(245,158,11,0.12)]'
+            : 'text-text-secondary hover:text-text hover:bg-surface-2/60 border border-transparent'
+          }
+        `}
       >
-        {({ isActive }) => {
-          const active = isCustomActive !== undefined ? isCustomActive : isActive;
-          return (
-            <>
-              {active && (
-                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent shadow-[0_0_10px_#f59e0b]" />
-              )}
-              <span className={`shrink-0 ${active ? 'text-accent' : 'text-text-secondary group-hover:text-text'} transition-colors`}>
-                <NavIcon className="w-4 h-4" />
+        {active && (
+          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-accent shadow-[0_0_8px_#f59e0b]" />
+        )}
+        <span className={`shrink-0 transition-colors ${active ? 'text-accent' : 'text-text-secondary group-hover:text-text'}`}>
+          <NavIcon className="w-4 h-4" />
+        </span>
+        {!collapsed ? (
+          <>
+            <span className="truncate flex-1 tracking-tight">{label}</span>
+            {badge > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent text-bg tabular-nums shadow-xs leading-none">
+                {badge > 99 ? '99+' : badge}
               </span>
-              {!collapsed ? (
-                <>
-                  <span className="truncate flex-1">{label}</span>
-                  {badge > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent text-bg tabular-nums shadow-xs">
-                      {badge > 99 ? '99+' : badge}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  {badge > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent nav-active-glow" />
-                  )}
-                  <span className="pointer-events-none absolute left-full ml-2.5 px-2.5 py-1 rounded-md bg-surface-2 text-text text-xs font-semibold whitespace-nowrap shadow-dropdown border border-line opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
-                    {label}{badge > 0 ? ` (${badge})` : ''}
-                  </span>
-                </>
+            )}
+          </>
+        ) : (
+          <>
+            {badge > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent nav-active-glow" />
+            )}
+            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50 flex items-center gap-2">
+              <span>{label}</span>
+              {badge > 0 && (
+                <span className="px-1.5 py-0.5 rounded-md bg-accent/20 text-accent text-[10px] font-mono font-bold">
+                  {badge}
+                </span>
               )}
-            </>
-          );
-        }}
+            </span>
+          </>
+        )}
       </NavLink>
     );
   };
@@ -302,35 +397,42 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
       </div>
 
       {/* ── Nav ───────────────────────────────── */}
-      <nav className={`flex-1 p-2.5 space-y-1.5 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`}>
-        {collapsed ? (
+      <nav className={`flex-1 p-2.5 space-y-1 ${collapsed ? 'overflow-visible' : 'overflow-y-auto'}`}>
+        {collapsed && (
           <button
             onClick={onToggle}
             className="group relative w-full flex items-center justify-center p-2 mb-2 rounded-xl text-text-secondary hover:text-text hover:bg-surface-2 transition-colors cursor-pointer"
             aria-label="Expand sidebar"
           >
             <ChevronRight className="w-4 h-4" />
-            <span className="pointer-events-none absolute left-full ml-2.5 px-2.5 py-1 rounded-md bg-surface-2 text-text text-xs font-semibold whitespace-nowrap shadow-dropdown border border-line opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
               Expand sidebar
             </span>
           </button>
-        ) : (
-          <p className="px-3 pb-1 pt-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted/80">
-            // Workspace
-          </p>
         )}
-        {NAV_LINKS.map(({ to, label, Icon: NavIcon }) => (
-          <SideNavLink key={to} to={to} label={label} Icon={NavIcon} />
-        ))}
 
-        {!collapsed ? (
-          <p className="px-3 pb-1 pt-3 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted/80">
-            // Integrations
-          </p>
-        ) : (
-          <div className="my-1 border-t border-line/50" />
-        )}
-        <SideNavLink to="/profile?tab=platforms" label="Platform Sync" Icon={Globe} />
+        {NAV_SECTIONS.map((section, sectionIdx) => (
+          <div key={section.id} className={sectionIdx > 0 ? (collapsed ? 'my-1.5' : 'mt-3') : ''}>
+            {!collapsed ? (
+              <p className="px-3 pb-1 pt-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-muted/70 select-none">
+                {section.title}
+              </p>
+            ) : (
+              sectionIdx > 0 && <div className="my-1.5 mx-2 border-t border-line/50" />
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) => (
+                <SideNavLink
+                  key={item.to}
+                  to={item.to}
+                  label={item.label}
+                  Icon={item.Icon}
+                  hasBadge={item.hasBadge}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* ── Streak strip ──────────────────────── */}
@@ -378,7 +480,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
       )}
 
       {/* ── User footer ───────────────────────── */}
-      <div className={`shrink-0 border-t border-line/70 p-2.5 ${collapsed ? 'flex flex-col items-center gap-2' : ''}`}>
+      <div className={`shrink-0 border-t border-line/70 p-2.5 ${collapsed ? 'flex flex-col items-center gap-1.5' : ''}`}>
         {collapsed ? (
           <>
             <NavLink
@@ -393,8 +495,18 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
                   {initials}
                 </div>
               )}
-              <span className="pointer-events-none absolute left-full ml-2.5 px-2.5 py-1 rounded-md bg-surface-2 text-text text-xs font-semibold whitespace-nowrap shadow-dropdown border border-line opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                 {user?.name || 'Profile'}
+              </span>
+            </NavLink>
+            <NavLink
+              to="/profile?tab=settings"
+              className="group relative p-2 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors cursor-pointer"
+              aria-label="Settings"
+            >
+              <Settings className="w-4 h-4" />
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+                Settings
               </span>
             </NavLink>
             <button
@@ -403,14 +515,14 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               aria-label="Sign out"
             >
               <LogOut className="w-4 h-4" />
-              <span className="pointer-events-none absolute left-full ml-2.5 px-2.5 py-1 rounded-md bg-surface-2 text-text text-xs font-semibold whitespace-nowrap shadow-dropdown border border-line opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                 Sign out
               </span>
             </button>
           </>
         ) : (
-          <div className="flex items-center gap-2.5 p-1 rounded-xl bg-surface-2/40 border border-line/40">
-            <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0 flex-1 group">
+          <div className="flex items-center gap-2 p-1 rounded-xl bg-surface-2/40 border border-line/40">
+            <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0 flex-1 group" title="View Profile">
               {user?.avatar ? (
                 <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-lg object-cover border border-line/80 group-hover:border-accent transition-colors shrink-0" referrerPolicy="no-referrer" />
               ) : (
@@ -424,6 +536,14 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
                 </p>
                 <p className="text-[11px] text-muted truncate">{user?.email}</p>
               </div>
+            </NavLink>
+            <NavLink
+              to="/profile?tab=settings"
+              className="p-1.5 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors shrink-0 cursor-pointer"
+              title="Account Settings"
+              aria-label="Settings"
+            >
+              <Settings className="w-4 h-4" />
             </NavLink>
             <button
               onClick={onLogout}
@@ -543,45 +663,77 @@ const AppShell = ({ children }) => {
   // Contextual breadcrumb determination (without bullet dots)
   const breadcrumb = useMemo(() => {
     const p = location.pathname;
-    if (p.startsWith('/dashboard')) {
-      return { section: 'Workspace', page: 'Dashboard', subpage: 'Overview' };
+    const s = location.search;
+    const h = location.hash;
+
+    if (p.startsWith('/dashboard') || p === '/overview') {
+      if (h === '#skills') {
+        return { section: 'Insights', page: 'Skills', subpage: 'Topic Diagnostics' };
+      }
+      return { section: 'Workspace', page: 'Overview', subpage: 'Cockpit & Velocity' };
     }
-    if (p === '/problems') {
-      return { section: 'Workspace', page: 'Problems', subpage: 'Catalog & Tracker' };
+    if (p === '/problems' || p === '/practice') {
+      return { section: 'Workspace', page: 'Practice', subpage: 'Catalog & Tracker' };
     }
-    if (p.startsWith('/problems/')) {
-      return { section: 'Workspace', page: 'Problems', subpage: 'Problem Details' };
+    if (p.startsWith('/problems/') || p.startsWith('/practice/')) {
+      return { section: 'Workspace', page: 'Practice', subpage: 'Problem Details' };
     }
-    if (p.startsWith('/revision')) {
-      return { section: 'Workspace', page: 'Revision', subpage: 'Spaced Repetition' };
+    if (p.startsWith('/revision') || p === '/review') {
+      return { section: 'Workspace', page: 'Review', subpage: 'Spaced Repetition' };
     }
     if (p.startsWith('/profile')) {
-      return { section: 'Account', page: 'Profile', subpage: 'Analytics & Settings' };
+      if (s.includes('tab=platforms') || p === '/platforms') {
+        return { section: 'Connections', page: 'Platforms', subpage: 'Sync Hub' };
+      }
+      if (s.includes('tab=activity') || p === '/analytics') {
+        return { section: 'Insights', page: 'Analytics', subpage: 'Activity Matrix' };
+      }
+      if (s.includes('tab=settings') || p === '/settings') {
+        return { section: 'Account', page: 'Settings', subpage: 'Preferences & Backup' };
+      }
+      return { section: 'Account', page: 'Profile', subpage: 'Developer Profile' };
     }
     return { section: 'Workspace', page: 'App', subpage: '' };
-  }, [location.pathname]);
+  }, [location.pathname, location.search, location.hash]);
 
   // Dynamic Chrome / Browser Tab Title
   useEffect(() => {
     const p = location.pathname;
+    const s = location.search;
+    const h = location.hash;
     const base = ' · CodeFolio';
-    if (p.startsWith('/dashboard') || p === '/') {
-      document.title = `Dashboard${base}`;
-    } else if (p === '/problems') {
-      document.title = `Problems${base}`;
-    } else if (p.startsWith('/problems/')) {
-      if (!document.title.includes('· CodeFolio') || document.title.startsWith('Dashboard')) {
+
+    if (p.startsWith('/dashboard') || p === '/' || p === '/overview') {
+      if (h === '#skills') {
+        document.title = `Skills${base}`;
+      } else {
+        document.title = `Overview${base}`;
+      }
+    } else if (p === '/problems' || p === '/practice') {
+      document.title = `Practice${base}`;
+    } else if (p.startsWith('/problems/') || p.startsWith('/practice/')) {
+      if (!document.title.includes('· CodeFolio') || document.title.startsWith('Overview') || document.title.startsWith('Dashboard')) {
         document.title = `Problem Details${base}`;
       }
-    } else if (p.startsWith('/revision')) {
-      document.title = revisionCount > 0 ? `(${revisionCount}) Revision${base}` : `Revision${base}`;
+    } else if (p.startsWith('/revision') || p === '/review') {
+      document.title = revisionCount > 0 ? `(${revisionCount}) Review${base}` : `Review${base}`;
     } else if (p.startsWith('/profile')) {
-      document.title = `Profile${base}`;
+      if (s.includes('tab=platforms') || p === '/platforms') {
+        document.title = `Platforms${base}`;
+      } else if (s.includes('tab=activity') || p === '/analytics') {
+        document.title = `Analytics${base}`;
+      } else if (s.includes('tab=settings') || p === '/settings') {
+        document.title = `Settings${base}`;
+      } else {
+        document.title = `Profile${base}`;
+      }
     }
 
-    // Reset window scroll to top smoothly on route change
-    scrollToTop(true);
-  }, [location.pathname, revisionCount]);
+    // Reset window scroll to top smoothly on route change (unless hash link)
+    if (!location.hash) {
+      scrollToTop(true);
+    }
+  }, [location.pathname, location.search, location.hash, revisionCount]);
 
   // Command / Search Pill click action
   const handleSearchPillClick = () => {
@@ -806,42 +958,38 @@ const AppShell = ({ children }) => {
           className="fixed bottom-0 inset-x-0 z-40 lg:hidden glass-bottom-nav border-t border-line/70 shadow-[0_-8px_30px_rgba(0,0,0,0.4)] pb-safe select-none"
         >
           <div className="grid grid-cols-4 items-center w-full max-w-md mx-auto px-2 py-1">
-            {NAV_LINKS.map(({ to, label, Icon }) => {
-              const isRevision = label === 'Revision';
-              const badge = isRevision ? revisionCount : 0;
+            {MOBILE_NAV_LINKS.map(({ to, label, Icon: TabIcon, hasBadge }) => {
+              const badge = hasBadge ? revisionCount : 0;
+              const active = checkIsActive(to, location);
 
               return (
                 <NavLink
                   key={to}
                   to={to}
-                  className={({ isActive }) => `
+                  className={`
                     relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all duration-200 min-h-[48px] cursor-pointer select-none active:scale-95
-                    ${isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-text'}
+                    ${active ? 'text-accent font-semibold' : 'text-text-secondary hover:text-text'}
                   `}
                 >
-                  {({ isActive }) => (
-                    <>
-                      {/* Illuminated Top Indicator Bar */}
-                      {isActive && (
-                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full bg-accent nav-active-glow" />
-                      )}
-
-                      {/* Icon Container with soft active pill */}
-                      <div className={`relative flex items-center justify-center w-10 h-7 rounded-lg transition-all duration-200 ${isActive ? 'bg-accent/12' : ''}`}>
-                        <Icon className={`w-5 h-5 transition-transform duration-200 ${isActive ? 'text-accent scale-110' : 'text-text-secondary'}`} />
-                        {badge > 0 && (
-                          <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-bg text-[10px] font-bold tabular-nums flex items-center justify-center border border-[#1e1e1e] shadow-xs">
-                            {badge > 9 ? '9+' : badge}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Tab label */}
-                      <span className={`text-[11px] tracking-tight mt-0.5 transition-colors ${isActive ? 'font-semibold text-accent' : 'font-medium text-text-secondary'}`}>
-                        {label}
-                      </span>
-                    </>
+                  {/* Illuminated Top Indicator Bar */}
+                  {active && (
+                    <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full bg-accent nav-active-glow" />
                   )}
+
+                  {/* Icon Container with soft active pill */}
+                  <div className={`relative flex items-center justify-center w-10 h-7 rounded-lg transition-all duration-200 ${active ? 'bg-accent/12' : ''}`}>
+                    <TabIcon className={`w-5 h-5 transition-transform duration-200 ${active ? 'text-accent scale-110' : 'text-text-secondary'}`} />
+                    {badge > 0 && (
+                      <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-bg text-[10px] font-bold tabular-nums flex items-center justify-center border border-[#1e1e1e] shadow-xs">
+                        {badge > 9 ? '9+' : badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tab label */}
+                  <span className={`text-[11px] tracking-tight mt-0.5 transition-colors ${active ? 'font-semibold text-accent' : 'font-medium text-text-secondary'}`}>
+                    {label}
+                  </span>
                 </NavLink>
               );
             })}

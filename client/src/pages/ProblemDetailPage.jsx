@@ -219,7 +219,7 @@ const ProblemDetailPage = () => {
         <h3 className="text-base font-semibold text-text mb-1">Problem Not Found</h3>
         <p className="text-xs text-muted mb-6 leading-relaxed">{error || 'This problem might have been removed or does not exist.'}</p>
         <Link to="/problems" className="btn-primary text-xs">
-          ← Return to Problems Catalog
+          ← Return to Practice Catalog
         </Link>
       </div>
     );

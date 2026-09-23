@@ -24,7 +24,13 @@ const DashboardPage = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    document.title = 'Dashboard · CodeFolio';
+    document.title = 'Overview · CodeFolio';
+    if (window.location.hash === '#skills') {
+      setTimeout(() => {
+        const el = document.getElementById('skills');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
   }, []);
 
   const [summary, setSummary] = useState(null);
@@ -385,9 +391,9 @@ const DashboardPage = () => {
             </div>
           </Reveal>
 
-          {/* Row 4: Full-Width Topic Mastery & Diagnostics Matrix */}
+          {/* Row 4: Full-Width Topic Mastery & Diagnostics Matrix (Skills) */}
           <Reveal delay={160} y={20}>
-            <div className="w-full">
+            <div id="skills" className="w-full scroll-mt-20">
               <TopicWeaknessChart
                 topics={topics}
                 isLoading={loadingTopics}

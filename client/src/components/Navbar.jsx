@@ -25,9 +25,9 @@ const Navbar = () => {
             {isAuthenticated && (
               <nav className="hidden md:flex items-center gap-1">
                 {[
-                  { to: '/dashboard', label: 'Dashboard' },
-                  { to: '/problems', label: 'Problems' },
-                  { to: '/revision', label: 'Revision Queue' },
+                  { to: '/dashboard', label: 'Overview' },
+                  { to: '/problems', label: 'Practice' },
+                  { to: '/revision', label: 'Review' },
                   { to: '/profile', label: 'Profile' },
                 ].map(({ to, label }) => (
                   <NavLink
@@ -76,9 +76,9 @@ const Navbar = () => {
         {isAuthenticated && (
           <nav className="flex md:hidden border-t border-line py-1.5 gap-1 overflow-x-auto">
             {[
-              { to: '/dashboard', label: 'Dashboard' },
-              { to: '/problems', label: 'Problems' },
-              { to: '/revision', label: 'Revision' },
+              { to: '/dashboard', label: 'Overview' },
+              { to: '/problems', label: 'Practice' },
+              { to: '/revision', label: 'Review' },
               { to: '/profile', label: 'Profile' },
             ].map(({ to, label }) => (
               <NavLink

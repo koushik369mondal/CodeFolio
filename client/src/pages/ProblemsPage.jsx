@@ -363,7 +363,7 @@ const useIsMobile = (breakpoint = 640) => {
 /* ── Main Page ────────────────────────────────────────────────────── */
 const ProblemsPage = () => {
   useEffect(() => {
-    document.title = 'Problems · CodeFolio';
+    document.title = 'Practice · CodeFolio';
   }, []);
 
   const toast = useToast();
@@ -628,7 +628,7 @@ const ProblemsPage = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl font-semibold tracking-tight text-text">Problems</h1>
+              <h1 className="text-xl font-semibold tracking-tight text-text">Practice</h1>
               <span className="text-xs text-muted bg-surface-2 border border-line px-2.5 py-0.5 rounded-lg tabular-nums">
                 {stats.total} total
               </span>

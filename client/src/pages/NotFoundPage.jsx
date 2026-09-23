@@ -25,10 +25,10 @@ const NotFoundPage = () => {
 
         <div className="flex items-center justify-center gap-3">
           <Link to="/dashboard" className="btn-primary text-xs">
-            ← Dashboard
+            ← Overview
           </Link>
           <Link to="/problems" className="btn-secondary text-xs">
-            Browse Problems
+            Browse Practice
           </Link>
         </div>
       </div>

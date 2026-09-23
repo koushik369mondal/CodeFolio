@@ -282,7 +282,7 @@ const LoginPage = () => {
                   </>
                 ) : (
                   <>
-                    <span>Sign in to Dashboard</span>
+                    <span>Sign in to Workspace</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}

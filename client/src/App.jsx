@@ -51,9 +51,17 @@ function App() {
                   {/* Protected routes */}
                   <Route element={<PrivateRoute />}>
                     <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/overview" element={<Navigate to="/dashboard" replace />} />
                     <Route path="/problems" element={<ProblemsPage />} />
+                    <Route path="/practice" element={<Navigate to="/problems" replace />} />
                     <Route path="/problems/:id" element={<ProblemDetailPage />} />
+                    <Route path="/practice/:id" element={<ProblemDetailPage />} />
                     <Route path="/revision" element={<RevisionPage />} />
+                    <Route path="/review" element={<Navigate to="/revision" replace />} />
+                    <Route path="/skills" element={<Navigate to="/dashboard#skills" replace />} />
+                    <Route path="/analytics" element={<Navigate to="/profile?tab=activity" replace />} />
+                    <Route path="/platforms" element={<Navigate to="/profile?tab=platforms" replace />} />
+                    <Route path="/settings" element={<Navigate to="/profile?tab=settings" replace />} />
                     <Route path="/profile" element={<ProfilePage />} />
                   </Route>
 

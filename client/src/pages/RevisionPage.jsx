@@ -105,7 +105,7 @@ const formatDaysAgo = (days) => {
 
 const RevisionPage = () => {
   useEffect(() => {
-    document.title = 'Revision · CodeFolio';
+    document.title = 'Review · CodeFolio';
   }, []);
 
   const toast = useToast();
@@ -256,7 +256,7 @@ const RevisionPage = () => {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text flex items-center gap-2">
-                <span>Revision Queue</span>
+                <span>Review Queue</span>
                 <RotateCcw className="w-4 h-4 text-accent" />
               </h1>
               {!isLoading && queue.length > 0 && (

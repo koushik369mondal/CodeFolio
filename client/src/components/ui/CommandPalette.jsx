@@ -19,7 +19,11 @@ import {
   Tag,
   ArrowRight,
   Globe,
-  X
+  X,
+  Code2,
+  Cpu,
+  BarChart3,
+  Settings,
 } from 'lucide-react';
 
 /* ── Platform styling constants ────────────────────────────────────── */
@@ -107,11 +111,11 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
     {
       id: 'action-dashboard',
       type: 'action',
-      title: 'Dashboard & Overview',
-      subtitle: 'Velocity chart, solve rates, and heatmap overview',
+      title: 'Overview',
+      subtitle: 'Workspace velocity, solve rates, and telemetry dashboard',
       icon: LayoutDashboard,
-      badge: 'Navigate',
-      shortcut: 'D',
+      badge: 'Workspace',
+      shortcut: 'O',
       action: () => {
         onClose();
         navigate('/dashboard');
@@ -120,10 +124,10 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
     {
       id: 'action-problems',
       type: 'action',
-      title: 'All Problems Catalog',
-      subtitle: 'Browse full table with filters, search, and CSV export',
-      icon: FolderOpen,
-      badge: 'Catalog',
+      title: 'Practice',
+      subtitle: 'Browse problem catalog with filters, search, and CSV export',
+      icon: Code2,
+      badge: 'Workspace',
       shortcut: 'P',
       action: () => {
         onClose();
@@ -133,10 +137,10 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
     {
       id: 'action-revision',
       type: 'action',
-      title: 'Spaced Repetition Queue',
-      subtitle: 'Smart recall queue ordered by priority and memory curve',
-      icon: Brain,
-      badge: 'Practice',
+      title: 'Review Queue',
+      subtitle: 'Spaced repetition queue prioritized by memory curve',
+      icon: RotateCcw,
+      badge: 'Workspace',
       shortcut: 'R',
       action: () => {
         onClose();
@@ -144,12 +148,53 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       }
     },
     {
+      id: 'action-skills',
+      type: 'action',
+      title: 'Skills',
+      subtitle: 'Topic mastery matrix, diagnostic weaknesses, and strength radar',
+      icon: Cpu,
+      badge: 'Insights',
+      shortcut: 'K',
+      action: () => {
+        onClose();
+        navigate('/dashboard#skills');
+        const el = document.getElementById('skills');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    {
+      id: 'action-analytics',
+      type: 'action',
+      title: 'Analytics',
+      subtitle: '365-day practice matrix, weekday rhythm, and cadence telemetry',
+      icon: BarChart3,
+      badge: 'Insights',
+      shortcut: 'A',
+      action: () => {
+        onClose();
+        navigate('/profile?tab=activity');
+      }
+    },
+    {
+      id: 'action-platforms',
+      type: 'action',
+      title: 'Platforms',
+      subtitle: 'Connect & sync LeetCode, Codeforces, GFG, and CodeChef',
+      icon: Globe,
+      badge: 'Connections',
+      shortcut: 'S',
+      action: () => {
+        onClose();
+        navigate('/profile?tab=platforms');
+      }
+    },
+    {
       id: 'action-profile',
       type: 'action',
-      title: 'Profile & Milestones',
-      subtitle: 'Account analytics, milestones, 365-day grid, and settings',
+      title: 'Profile',
+      subtitle: 'Developer rank tier, milestone hall of fame, and profile details',
       icon: User,
-      badge: 'Settings',
+      badge: 'Account',
       shortcut: 'U',
       action: () => {
         onClose();
@@ -157,16 +202,16 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       }
     },
     {
-      id: 'action-platforms',
+      id: 'action-settings',
       type: 'action',
-      title: 'Platform Sync & Integrations',
-      subtitle: 'Connect & sync LeetCode, Codeforces, GFG, and CodeChef',
-      icon: Globe,
-      badge: 'Sync',
-      shortcut: 'S',
+      title: 'Settings',
+      subtitle: 'Data backup, JSON/CSV exports, and security configuration',
+      icon: Settings,
+      badge: 'Account',
+      shortcut: ',',
       action: () => {
         onClose();
-        navigate('/profile?tab=platforms');
+        navigate('/profile?tab=settings');
       }
     }
   ], [navigate, onClose, onOpenQuickAdd]);
