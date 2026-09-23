@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CodeFolio · Modern Problem & Coding Tracker</title>
+    <meta name="description" content="CodeFolio — Elevate your problem-solving craft. Track consistency, master algorithmic patterns with deterministic spaced repetition, adaptive velocity, and real-time weakness analytics." />
+    <meta name="keywords" content="CodeFolio, LeetCode tracker, Data Structures, Algorithms, Coding Interview Prep, Spaced Repetition, Tech Interviews, FAANG preparation, Practice Tracker, Developer Portfolio" />
+    <meta name="author" content="CodeFolio" />
+
+    <!-- Open Graph / Facebook / WhatsApp / LinkedIn / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodeFolio" />
+    <meta property="og:title" content="CodeFolio — The Modern Problem & Coding Tracker" />
+    <meta property="og:description" content="Track your progress, stay consistent, and master coding interviews with deterministic spaced repetition, adaptive recommendations, and real-time weakness analytics." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:secure_url" content="/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="576" />
+    <meta property="og:image:alt" content="CodeFolio — The Modern Problem & Coding Tracker" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CodeFolio — The Modern Problem & Coding Tracker" />
+    <meta name="twitter:description" content="Track your progress, stay consistent, and master coding interviews with deterministic spaced repetition, adaptive recommendations, and real-time weakness analytics." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image:alt" content="CodeFolio — The Modern Problem & Coding Tracker" />
+
+    <!-- Schema.org JSON-LD for Google Rich Snippets -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CodeFolio",
+        "description": "Master Data Structures & Algorithms with deterministic spaced repetition, topic weakness analytics, and velocity tracking.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "image": "/og-image.png"
+      }
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0b0f17" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CodeFolio" />
+
+  </head>
+  <body class="bg-bg text-text antialiased min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js').catch(function(err) {
+            console.warn('SW registration skipped:', err);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
