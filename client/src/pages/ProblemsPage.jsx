@@ -84,7 +84,7 @@ const MobileProblemCard = ({ problem, onEdit, onDelete, onLog }) => {
       {/* Top Line: Title + Status Pill */}
       <div className="flex items-start justify-between gap-2">
         <Link
-          to={`/problems/${problem.id || problem._id}`}
+          to={`/practice/${problem.id || problem._id}`}
           className="text-sm font-semibold text-text leading-snug line-clamp-1 hover:text-accent active:text-accent transition-colors flex-1"
         >
           {problem.title}
@@ -147,7 +147,7 @@ const MobileProblemCard = ({ problem, onEdit, onDelete, onLog }) => {
             </a>
           )}
           <Link
-            to={`/problems/${problem.id || problem._id}`}
+            to={`/practice/${problem.id || problem._id}`}
             className="w-7 h-7 flex items-center justify-center rounded-md bg-surface-2 text-muted hover:text-text border border-line"
             title="View details"
           >
@@ -216,7 +216,7 @@ const MobileEmptyState = ({ onOpenAdd, hasFilters, onResetFilters }) => (
         <button onClick={onOpenAdd} className="btn-primary text-xs">
           + Add First Problem
         </button>
-        <Link to="/profile?tab=platforms" className="btn-secondary text-xs flex items-center justify-center gap-1.5">
+        <Link to="/platforms" className="btn-secondary text-xs flex items-center justify-center gap-1.5">
           <Globe className="w-3.5 h-3.5 text-accent" />
           <span>Sync from Platforms</span>
         </Link>
@@ -259,7 +259,7 @@ const ProblemCard = ({ problem, onEdit, onDelete, onLog }) => {
       {/* Problem Title & External Link */}
       <div className="flex items-start justify-between gap-2 relative z-10">
         <Link
-          to={`/problems/${problem.id || problem._id}`}
+          to={`/practice/${problem.id || problem._id}`}
           className="text-sm font-semibold text-text group-hover:text-accent transition-colors leading-snug line-clamp-2 flex-1 tracking-tight"
           title={problem.title}
         >
@@ -317,7 +317,7 @@ const ProblemCard = ({ problem, onEdit, onDelete, onLog }) => {
             </button>
           )}
           <Link
-            to={`/problems/${problem.id || problem._id}`}
+            to={`/practice/${problem.id || problem._id}`}
             className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-text hover:bg-surface-2 border border-line bg-surface transition-all"
             title="View Details"
           >
@@ -588,7 +588,7 @@ const ProblemsPage = () => {
 
     if (picked) {
       toast.success(`Picked: "${picked.title || 'Problem'}"`);
-      navigate(`/problems/${picked.id || picked._id}`);
+      navigate(`/practice/${picked.id || picked._id}`);
     }
   };
 

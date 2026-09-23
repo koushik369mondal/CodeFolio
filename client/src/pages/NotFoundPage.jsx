@@ -24,10 +24,10 @@ const NotFoundPage = () => {
         </p>
 
         <div className="flex items-center justify-center gap-3">
-          <Link to="/dashboard" className="btn-primary text-xs">
+          <Link to="/overview" className="btn-primary text-xs">
             ← Overview
           </Link>
-          <Link to="/problems" className="btn-secondary text-xs">
+          <Link to="/practice" className="btn-secondary text-xs">
             Browse Practice
           </Link>
         </div>

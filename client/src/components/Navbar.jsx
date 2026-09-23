@@ -18,16 +18,16 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-14">
           {/* Brand */}
           <div className="flex items-center gap-6">
-            <NavLink to="/dashboard" className="flex items-center">
+            <NavLink to="/overview" className="flex items-center">
               <BrandLogo size="md" />
             </NavLink>
 
             {isAuthenticated && (
               <nav className="hidden md:flex items-center gap-1">
                 {[
-                  { to: '/dashboard', label: 'Overview' },
-                  { to: '/problems', label: 'Practice' },
-                  { to: '/revision', label: 'Review' },
+                  { to: '/overview', label: 'Overview' },
+                  { to: '/practice', label: 'Practice' },
+                  { to: '/review', label: 'Review' },
                   { to: '/profile', label: 'Profile' },
                 ].map(({ to, label }) => (
                   <NavLink
@@ -76,9 +76,9 @@ const Navbar = () => {
         {isAuthenticated && (
           <nav className="flex md:hidden border-t border-line py-1.5 gap-1 overflow-x-auto">
             {[
-              { to: '/dashboard', label: 'Overview' },
-              { to: '/problems', label: 'Practice' },
-              { to: '/revision', label: 'Review' },
+              { to: '/overview', label: 'Overview' },
+              { to: '/practice', label: 'Practice' },
+              { to: '/review', label: 'Review' },
               { to: '/profile', label: 'Profile' },
             ].map(({ to, label }) => (
               <NavLink

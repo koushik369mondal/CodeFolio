@@ -154,7 +154,7 @@ const PracticeStudio = ({
 
               <h3 className="text-base sm:text-lg font-bold text-text tracking-tight leading-snug">
                 <Link
-                  to={`/problems/${dailyFocus.id}`}
+                  to={`/practice/${dailyFocus.id}`}
                   className="hover:text-accent transition-colors hover:underline"
                 >
                   {dailyFocus.title}
@@ -193,7 +193,7 @@ const PracticeStudio = ({
             {/* Action Buttons */}
             <div className="pt-0.5 flex flex-wrap items-center gap-2">
               <Link
-                to={`/problems/${dailyFocus.id}`}
+                to={`/practice/${dailyFocus.id}`}
                 className="btn-primary text-xs py-1.5 px-3.5 rounded-md font-semibold inline-flex items-center gap-1.5 shadow-none"
               >
                 <span>Solve & Log Attempt</span>
@@ -235,7 +235,7 @@ const PracticeStudio = ({
           </div>
 
           <Link
-            to="/revision"
+            to="/review"
             className="text-xs text-muted hover:text-accent transition-colors font-medium flex items-center gap-1 group"
           >
             <span>View all queue</span>
@@ -261,7 +261,7 @@ const PracticeStudio = ({
               return (
                 <Link
                   key={item.problemId}
-                  to={`/problems/${item.problemId}`}
+                  to={`/practice/${item.problemId}`}
                   className="px-3 py-2 rounded-lg bg-surface-2/30 hover:bg-surface-2/70 border border-line/40 hover:border-line transition-all flex items-center justify-between gap-3 group"
                 >
                   {/* Left info */}
@@ -300,7 +300,7 @@ const PracticeStudio = ({
         {queue.length > 3 && (
           <div className="pt-2 flex items-center justify-between text-[11px] text-muted">
             <span>+{queue.length - upcomingQueue.length} more in spaced recall queue</span>
-            <Link to="/revision" className="text-accent hover:underline font-medium">
+            <Link to="/review" className="text-accent hover:underline font-medium">
               Start revision session →
             </Link>
           </div>

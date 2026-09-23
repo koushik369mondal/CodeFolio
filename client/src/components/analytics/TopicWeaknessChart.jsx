@@ -89,7 +89,7 @@ const TopicWeaknessChart = ({ topics = [], isLoading = false, error = null, onRe
   const topMastery = [...topics].sort((a, b) => (a.struggleRatio || 0) - (b.struggleRatio || 0))[0];
 
   const handleTopicClick = (topicName) => {
-    navigate(`/problems?topic=${encodeURIComponent(topicName)}`);
+    navigate(`/practice?topic=${encodeURIComponent(topicName)}`);
   };
 
   return (

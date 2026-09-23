@@ -222,7 +222,7 @@ const RevisionTable = ({ queue, onOpenLog, onQuickLog, startIndex = 0 }) => {
                   <td className="py-3.5 px-3">
                     <div className="flex items-center gap-2 max-w-xs lg:max-w-sm">
                       <Link
-                        to={`/problems/${item.problemId}`}
+                        to={`/practice/${item.problemId}`}
                         className="font-semibold text-text group-hover:text-accent transition-colors line-clamp-1 text-sm tracking-tight leading-snug"
                         title={item.title}
                       >
@@ -337,7 +337,7 @@ const RevisionTable = ({ queue, onOpenLog, onQuickLog, startIndex = 0 }) => {
 
                       {/* View details */}
                       <Link
-                        to={`/problems/${item.problemId}`}
+                        to={`/practice/${item.problemId}`}
                         className="w-7.5 h-7.5 flex items-center justify-center rounded-lg bg-surface-2 text-muted hover:text-text border border-line hover:border-line/80 transition-all shrink-0"
                         title="View problem details"
                       >

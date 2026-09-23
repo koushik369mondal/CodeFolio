@@ -89,7 +89,7 @@ const RevisionPreview = ({ queue = [], isLoading = false, error = null, onRetry,
           </div>
         </div>
         <Link
-          to="/revision"
+          to="/review"
           className="text-xs text-muted hover:text-accent transition-colors font-medium flex items-center gap-1 group"
         >
           <span>View all</span>
@@ -119,7 +119,7 @@ const RevisionPreview = ({ queue = [], isLoading = false, error = null, onRetry,
               return (
                 <Link
                   key={item.problemId}
-                  to={`/problems/${item.problemId}`}
+                  to={`/practice/${item.problemId}`}
                   className="px-4 sm:px-5 py-3 block hover:bg-surface-2/50 transition-colors duration-150 group"
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -176,7 +176,7 @@ const RevisionPreview = ({ queue = [], isLoading = false, error = null, onRetry,
               {queue.length > 4 ? `+${queue.length - 4} more in backlog` : 'Spaced repetition active'}
             </span>
             <Link
-              to="/revision"
+              to="/review"
               className="text-accent hover:underline font-semibold inline-flex items-center gap-1 group"
             >
               <span>Start revision</span>

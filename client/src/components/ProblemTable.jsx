@@ -165,7 +165,7 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
           <button onClick={onOpenAdd} type="button" className="btn-primary text-xs">
             + Add First Problem
           </button>
-          <Link to="/profile?tab=platforms" className="btn-secondary text-xs flex items-center gap-1.5">
+          <Link to="/platforms" className="btn-secondary text-xs flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-accent" />
             <span>Sync from Platforms</span>
           </Link>
@@ -265,7 +265,7 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
                   <td className="py-3.5 px-3">
                     <div className="flex items-center gap-2 max-w-md lg:max-w-xl">
                       <Link
-                        to={`/problems/${problem.id || problem._id}`}
+                        to={`/practice/${problem.id || problem._id}`}
                         className="font-semibold text-text group-hover:text-accent transition-colors line-clamp-1 text-sm tracking-tight leading-snug"
                         title={problem.title}
                       >
@@ -366,7 +366,7 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
 
                       {/* View Action */}
                       <Link
-                        to={`/problems/${problem.id || problem._id}`}
+                        to={`/practice/${problem.id || problem._id}`}
                         title="View problem details"
                         className="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-muted hover:text-text hover:bg-surface-2 border border-line bg-surface transition-all"
                       >

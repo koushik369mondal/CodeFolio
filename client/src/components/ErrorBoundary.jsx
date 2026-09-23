@@ -20,7 +20,7 @@ class ErrorBoundary extends React.Component {
   };
 
   handleGoDashboard = () => {
-    window.location.href = '/dashboard';
+    window.location.href = '/overview';
   };
 
   render() {

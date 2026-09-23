@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fetchProfileAnalytics, fetchHeatmapAnalytics } from '../api/analytics';
 import { getErrorMessage } from '../utils/errorHandler';
@@ -602,7 +602,8 @@ const WeeklyMomentum = ({ heatmapData = [] }) => {
 };
 
 /* ── Main Page ────────────────────────────────────────────────────── */
-const ProfilePage = () => {
+const ProfilePage = ({ defaultTab }) => {
+  const location = useLocation();
   useEffect(() => {
     document.title = 'Profile · CodeFolio';
   }, []);
@@ -656,16 +657,30 @@ const ProfilePage = () => {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const validTabs = useMemo(() => ['overview', 'platforms', 'milestones', 'activity', 'settings'], []);
-  const initialTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(validTabs.includes(initialTab) ? initialTab : 'overview');
 
-  // Sync tab if URL search parameter changes
-  useEffect(() => {
-    const tab = searchParams.get('tab');
-    if (tab && validTabs.includes(tab) && tab !== activeTab) {
-      setActiveTab(tab);
+  const resolveTab = useCallback(() => {
+    const param = searchParams.get('tab');
+    if (param && validTabs.includes(param)) {
+      return param;
     }
-  }, [searchParams, validTabs, activeTab]);
+    if (defaultTab && validTabs.includes(defaultTab)) {
+      return defaultTab;
+    }
+    if (location.pathname === '/platforms') return 'platforms';
+    if (location.pathname === '/analytics') return 'activity';
+    if (location.pathname === '/settings') return 'settings';
+    return 'overview';
+  }, [searchParams, defaultTab, location.pathname, validTabs]);
+
+  const [activeTab, setActiveTab] = useState(resolveTab);
+
+  // Sync tab if URL route or search parameter changes
+  useEffect(() => {
+    const nextTab = resolveTab();
+    if (nextTab !== activeTab) {
+      setActiveTab(nextTab);
+    }
+  }, [resolveTab, activeTab]);
 
   const handleTabChange = useCallback((tabId) => {
     setActiveTab(tabId);
@@ -1060,7 +1075,7 @@ const ProfilePage = () => {
                   <p className="text-xs text-muted mt-0.5">Your practice rhythm & difficulty split</p>
                 </div>
                 <Link
-                  to="/problems"
+                  to="/practice"
                   className="text-xs text-accent hover:text-accent-hover transition-colors shrink-0 whitespace-nowrap flex items-center gap-1 group"
                 >
                   <span>View all</span>
@@ -1181,7 +1196,7 @@ const ProfilePage = () => {
                 <div className="border border-dashed border-line rounded-xl p-10 text-center">
                   <Target className="w-8 h-8 text-muted mx-auto mb-2" />
                   <p className="text-xs text-muted">No badges earned yet. Solve your first problem to kickstart your journey!</p>
-                  <Link to="/problems" className="btn-primary inline-flex mt-4 text-xs">
+                  <Link to="/practice" className="btn-primary inline-flex mt-4 text-xs">
                     + Catalog a Problem
                   </Link>
                 </div>

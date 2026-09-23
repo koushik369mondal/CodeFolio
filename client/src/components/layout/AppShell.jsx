@@ -36,29 +36,39 @@ export const checkIsActive = (to, location) => {
   const currentSearch = location.search;
   const currentHash = location.hash;
 
-  if (to === '/dashboard#skills') {
-    return (currentPath === '/dashboard' || currentPath === '/overview') && currentHash === '#skills';
+  if (to === '/overview#skills' || to === '/dashboard#skills') {
+    return (currentPath === '/overview' || currentPath === '/dashboard') && currentHash === '#skills';
   }
-  if (to === '/dashboard') {
-    return (currentPath === '/dashboard' || currentPath === '/overview') && currentHash !== '#skills';
+  if (to === '/overview' || to === '/dashboard') {
+    return (currentPath === '/overview' || currentPath === '/dashboard') && currentHash !== '#skills';
   }
-  if (to === '/problems') {
-    return currentPath === '/problems' || currentPath.startsWith('/problems/') || currentPath === '/practice' || currentPath.startsWith('/practice/');
+  if (to === '/practice' || to === '/problems') {
+    return (
+      currentPath === '/practice' ||
+      currentPath.startsWith('/practice/') ||
+      currentPath === '/problems' ||
+      currentPath.startsWith('/problems/')
+    );
   }
-  if (to === '/revision') {
-    return currentPath === '/revision' || currentPath === '/review';
+  if (to === '/review' || to === '/revision') {
+    return currentPath === '/review' || currentPath === '/revision';
   }
-  if (to === '/profile?tab=activity') {
-    return (currentPath === '/profile' || currentPath === '/analytics') && currentSearch.includes('tab=activity');
+  if (to === '/analytics' || to === '/profile?tab=activity') {
+    return currentPath === '/analytics' || (currentPath === '/profile' && currentSearch.includes('tab=activity'));
   }
-  if (to === '/profile?tab=platforms') {
-    return (currentPath === '/profile' || currentPath === '/platforms') && currentSearch.includes('tab=platforms');
+  if (to === '/platforms' || to === '/profile?tab=platforms') {
+    return currentPath === '/platforms' || (currentPath === '/profile' && currentSearch.includes('tab=platforms'));
   }
-  if (to === '/profile?tab=settings') {
-    return (currentPath === '/profile' || currentPath === '/settings') && currentSearch.includes('tab=settings');
+  if (to === '/settings' || to === '/profile?tab=settings') {
+    return currentPath === '/settings' || (currentPath === '/profile' && currentSearch.includes('tab=settings'));
   }
   if (to === '/profile') {
-    return currentPath === '/profile' && !currentSearch.includes('tab=activity') && !currentSearch.includes('tab=platforms') && !currentSearch.includes('tab=settings');
+    return (
+      currentPath === '/profile' &&
+      !currentSearch.includes('tab=activity') &&
+      !currentSearch.includes('tab=platforms') &&
+      !currentSearch.includes('tab=settings')
+    );
   }
   return false;
 };
@@ -68,32 +78,32 @@ export const NAV_SECTIONS = [
     id: 'workspace',
     title: '// Workspace',
     items: [
-      { to: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
-      { to: '/problems', label: 'Practice', Icon: Code2 },
-      { to: '/revision', label: 'Review', Icon: RotateCcw, hasBadge: true },
+      { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
+      { to: '/practice', label: 'Practice', Icon: Code2 },
+      { to: '/review', label: 'Review', Icon: RotateCcw, hasBadge: true },
     ],
   },
   {
     id: 'insights',
     title: '// Insights',
     items: [
-      { to: '/dashboard#skills', label: 'Skills', Icon: Cpu },
-      { to: '/profile?tab=activity', label: 'Analytics', Icon: BarChart3 },
+      { to: '/overview#skills', label: 'Skills', Icon: Cpu },
+      { to: '/analytics', label: 'Analytics', Icon: BarChart3 },
     ],
   },
   {
     id: 'connections',
     title: '// Connections',
     items: [
-      { to: '/profile?tab=platforms', label: 'Platforms', Icon: Globe },
+      { to: '/platforms', label: 'Platforms', Icon: Globe },
     ],
   },
 ];
 
 export const MOBILE_NAV_LINKS = [
-  { to: '/dashboard', label: 'Overview', Icon: LayoutDashboard },
-  { to: '/problems', label: 'Practice', Icon: Code2 },
-  { to: '/revision', label: 'Review', Icon: RotateCcw, hasBadge: true },
+  { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
+  { to: '/practice', label: 'Practice', Icon: Code2 },
+  { to: '/review', label: 'Review', Icon: RotateCcw, hasBadge: true },
   { to: '/profile', label: 'Profile', Icon: User },
 ];
 
@@ -189,7 +199,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
           </NavLink>
 
           <NavLink
-            to="/revision"
+            to="/review"
             onClick={onClose}
             className="flex items-center gap-2 p-2 rounded-xl bg-surface-2/80 border border-line/60 hover:bg-surface-2 transition-colors"
           >
@@ -206,7 +216,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
         {/* Menu Links */}
         <div className="space-y-0.5 border-t border-line/60 pt-2 mb-2">
           <NavLink
-            to="/dashboard"
+            to="/overview"
             onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -214,7 +224,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             <span>Overview</span>
           </NavLink>
           <NavLink
-            to="/problems"
+            to="/practice"
             onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -222,7 +232,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             <span>Practice</span>
           </NavLink>
           <NavLink
-            to="/revision"
+            to="/review"
             onClick={onClose}
             className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -237,7 +247,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             )}
           </NavLink>
           <NavLink
-            to="/profile?tab=activity"
+            to="/analytics"
             onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -245,7 +255,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             <span>Analytics</span>
           </NavLink>
           <NavLink
-            to="/profile?tab=platforms"
+            to="/platforms"
             onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -264,7 +274,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             <span>Profile</span>
           </NavLink>
           <NavLink
-            to="/profile?tab=settings"
+            to="/settings"
             onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
           >
@@ -312,7 +322,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
     : 'U';
 
   const handleNavClick = (to) => {
-    if (to === '/dashboard#skills') {
+    if (to === '/overview#skills' || to === '/dashboard#skills') {
       const el = document.getElementById('skills');
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -381,7 +391,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
     >
       {/* ── Logo ──────────────────────────────── */}
       <div className="flex items-center h-14 sm:h-[60px] px-3.5 border-b border-line/70 shrink-0">
-        <NavLink to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+        <NavLink to="/overview" className="flex items-center gap-2.5 min-w-0">
           <BrandLogo size="md" showText={!collapsed} />
         </NavLink>
         {!collapsed && (
@@ -500,7 +510,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               </span>
             </NavLink>
             <NavLink
-              to="/profile?tab=settings"
+              to="/settings"
               className="group relative p-2 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors cursor-pointer"
               aria-label="Settings"
             >
@@ -538,7 +548,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               </div>
             </NavLink>
             <NavLink
-              to="/profile?tab=settings"
+              to="/settings"
               className="p-1.5 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors shrink-0 cursor-pointer"
               title="Account Settings"
               aria-label="Settings"
@@ -666,31 +676,31 @@ const AppShell = ({ children }) => {
     const s = location.search;
     const h = location.hash;
 
-    if (p.startsWith('/dashboard') || p === '/overview') {
+    if (p.startsWith('/overview') || p.startsWith('/dashboard')) {
       if (h === '#skills') {
         return { section: 'Insights', page: 'Skills', subpage: 'Topic Diagnostics' };
       }
       return { section: 'Workspace', page: 'Overview', subpage: 'Cockpit & Velocity' };
     }
-    if (p === '/problems' || p === '/practice') {
+    if (p === '/practice' || p === '/problems') {
       return { section: 'Workspace', page: 'Practice', subpage: 'Catalog & Tracker' };
     }
-    if (p.startsWith('/problems/') || p.startsWith('/practice/')) {
+    if (p.startsWith('/practice/') || p.startsWith('/problems/')) {
       return { section: 'Workspace', page: 'Practice', subpage: 'Problem Details' };
     }
-    if (p.startsWith('/revision') || p === '/review') {
+    if (p.startsWith('/review') || p.startsWith('/revision')) {
       return { section: 'Workspace', page: 'Review', subpage: 'Spaced Repetition' };
     }
+    if (p === '/platforms' || s.includes('tab=platforms')) {
+      return { section: 'Connections', page: 'Platforms', subpage: 'Sync Hub' };
+    }
+    if (p === '/analytics' || s.includes('tab=activity')) {
+      return { section: 'Insights', page: 'Analytics', subpage: 'Activity Matrix' };
+    }
+    if (p === '/settings' || s.includes('tab=settings')) {
+      return { section: 'Account', page: 'Settings', subpage: 'Preferences & Backup' };
+    }
     if (p.startsWith('/profile')) {
-      if (s.includes('tab=platforms') || p === '/platforms') {
-        return { section: 'Connections', page: 'Platforms', subpage: 'Sync Hub' };
-      }
-      if (s.includes('tab=activity') || p === '/analytics') {
-        return { section: 'Insights', page: 'Analytics', subpage: 'Activity Matrix' };
-      }
-      if (s.includes('tab=settings') || p === '/settings') {
-        return { section: 'Account', page: 'Settings', subpage: 'Preferences & Backup' };
-      }
       return { section: 'Account', page: 'Profile', subpage: 'Developer Profile' };
     }
     return { section: 'Workspace', page: 'App', subpage: '' };
@@ -703,30 +713,28 @@ const AppShell = ({ children }) => {
     const h = location.hash;
     const base = ' · CodeFolio';
 
-    if (p.startsWith('/dashboard') || p === '/' || p === '/overview') {
+    if (p.startsWith('/overview') || p.startsWith('/dashboard') || p === '/') {
       if (h === '#skills') {
         document.title = `Skills${base}`;
       } else {
         document.title = `Overview${base}`;
       }
-    } else if (p === '/problems' || p === '/practice') {
+    } else if (p === '/practice' || p === '/problems') {
       document.title = `Practice${base}`;
-    } else if (p.startsWith('/problems/') || p.startsWith('/practice/')) {
+    } else if (p.startsWith('/practice/') || p.startsWith('/problems/')) {
       if (!document.title.includes('· CodeFolio') || document.title.startsWith('Overview') || document.title.startsWith('Dashboard')) {
         document.title = `Problem Details${base}`;
       }
-    } else if (p.startsWith('/revision') || p === '/review') {
+    } else if (p.startsWith('/review') || p.startsWith('/revision')) {
       document.title = revisionCount > 0 ? `(${revisionCount}) Review${base}` : `Review${base}`;
+    } else if (p === '/platforms' || s.includes('tab=platforms')) {
+      document.title = `Platforms${base}`;
+    } else if (p === '/analytics' || s.includes('tab=activity')) {
+      document.title = `Analytics${base}`;
+    } else if (p === '/settings' || s.includes('tab=settings')) {
+      document.title = `Settings${base}`;
     } else if (p.startsWith('/profile')) {
-      if (s.includes('tab=platforms') || p === '/platforms') {
-        document.title = `Platforms${base}`;
-      } else if (s.includes('tab=activity') || p === '/analytics') {
-        document.title = `Analytics${base}`;
-      } else if (s.includes('tab=settings') || p === '/settings') {
-        document.title = `Settings${base}`;
-      } else {
-        document.title = `Profile${base}`;
-      }
+      document.title = `Profile${base}`;
     }
 
     // Reset window scroll to top smoothly on route change (unless hash link)
@@ -751,7 +759,7 @@ const AppShell = ({ children }) => {
         return;
       }
 
-      const isProblemsPage = location.pathname === '/problems';
+      const isProblemsPage = location.pathname === '/practice' || location.pathname === '/problems';
       if (e.key === '/' && !isInputActive && !isQuickAddOpen && !isCommandPaletteOpen && !isProblemsPage) {
         e.preventDefault();
         setIsCommandPaletteOpen(true);
@@ -796,7 +804,7 @@ const AppShell = ({ children }) => {
 
           {/* Left: Mobile Brand Logo OR Desktop Breadcrumbs */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <NavLink to="/dashboard" className="flex items-center gap-2 lg:hidden shrink-0 select-none" title="CodeFolio">
+            <NavLink to="/overview" className="flex items-center gap-2 lg:hidden shrink-0 select-none" title="CodeFolio">
               <BrandLogo size="md" showText={true} textClassName="text-sm font-bold tracking-tight inline" />
             </NavLink>
 

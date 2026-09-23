@@ -116,7 +116,7 @@ const DifficultyChart = ({ breakdown = {}, isLoading = false, error = null, onRe
   const medHardRatio = total > 0 ? Math.round(((counts.medium + counts.hard) / total) * 100) : 0;
 
   const handleDifficultyClick = (diffKey) => {
-    navigate(`/problems?difficulty=${diffKey}`);
+    navigate(`/practice?difficulty=${diffKey}`);
   };
 
   return (

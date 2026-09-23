@@ -118,7 +118,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'O',
       action: () => {
         onClose();
-        navigate('/dashboard');
+        navigate('/overview');
       }
     },
     {
@@ -131,7 +131,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'P',
       action: () => {
         onClose();
-        navigate('/problems');
+        navigate('/practice');
       }
     },
     {
@@ -144,7 +144,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'R',
       action: () => {
         onClose();
-        navigate('/revision');
+        navigate('/review');
       }
     },
     {
@@ -157,7 +157,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'K',
       action: () => {
         onClose();
-        navigate('/dashboard#skills');
+        navigate('/overview#skills');
         const el = document.getElementById('skills');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -172,7 +172,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'A',
       action: () => {
         onClose();
-        navigate('/profile?tab=activity');
+        navigate('/analytics');
       }
     },
     {
@@ -185,7 +185,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: 'S',
       action: () => {
         onClose();
-        navigate('/profile?tab=platforms');
+        navigate('/platforms');
       }
     },
     {
@@ -211,7 +211,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       shortcut: ',',
       action: () => {
         onClose();
-        navigate('/profile?tab=settings');
+        navigate('/settings');
       }
     }
   ], [navigate, onClose, onOpenQuickAdd]);
@@ -289,7 +289,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       } else if (currentItem.kind === 'problem') {
         onClose();
         const targetId = currentItem.data.id || currentItem.data._id;
-        navigate(`/problems/${targetId}`);
+        navigate(`/practice/${targetId}`);
       }
     }
   };
@@ -438,7 +438,7 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
                           data-active={isSelected}
                           onClick={() => {
                             onClose();
-                            navigate(`/problems/${probId}`);
+                            navigate(`/practice/${probId}`);
                           }}
                           onMouseEnter={() => setSelectedIndex(itemGlobalIndex)}
                           className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${

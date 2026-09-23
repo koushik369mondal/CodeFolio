@@ -40,9 +40,9 @@ function App() {
             <AppShell>
               <Suspense fallback={<RouteLoader />}>
                 <Routes>
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/" element={<Navigate to="/overview" replace />} />
 
-                  {/* Public only (redirect to dashboard if logged in) */}
+                  {/* Public only (redirect to overview if logged in) */}
                   <Route element={<PublicOnlyRoute />}>
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/signup" element={<SignupPage />} />
@@ -50,19 +50,22 @@ function App() {
 
                   {/* Protected routes */}
                   <Route element={<PrivateRoute />}>
-                    <Route path="/dashboard" element={<DashboardPage />} />
-                    <Route path="/overview" element={<Navigate to="/dashboard" replace />} />
-                    <Route path="/problems" element={<ProblemsPage />} />
-                    <Route path="/practice" element={<Navigate to="/problems" replace />} />
-                    <Route path="/problems/:id" element={<ProblemDetailPage />} />
+                    {/* Primary Tab Routes */}
+                    <Route path="/overview" element={<DashboardPage />} />
+                    <Route path="/practice" element={<ProblemsPage />} />
                     <Route path="/practice/:id" element={<ProblemDetailPage />} />
-                    <Route path="/revision" element={<RevisionPage />} />
-                    <Route path="/review" element={<Navigate to="/revision" replace />} />
-                    <Route path="/skills" element={<Navigate to="/dashboard#skills" replace />} />
-                    <Route path="/analytics" element={<Navigate to="/profile?tab=activity" replace />} />
-                    <Route path="/platforms" element={<Navigate to="/profile?tab=platforms" replace />} />
-                    <Route path="/settings" element={<Navigate to="/profile?tab=settings" replace />} />
+                    <Route path="/review" element={<RevisionPage />} />
+                    <Route path="/analytics" element={<ProfilePage defaultTab="activity" />} />
+                    <Route path="/platforms" element={<ProfilePage defaultTab="platforms" />} />
+                    <Route path="/settings" element={<ProfilePage defaultTab="settings" />} />
                     <Route path="/profile" element={<ProfilePage />} />
+
+                    {/* Backward-Compatible Route Fallbacks */}
+                    <Route path="/dashboard" element={<Navigate to="/overview" replace />} />
+                    <Route path="/problems" element={<Navigate to="/practice" replace />} />
+                    <Route path="/problems/:id" element={<ProblemDetailPage />} />
+                    <Route path="/revision" element={<Navigate to="/review" replace />} />
+                    <Route path="/skills" element={<Navigate to="/overview#skills" replace />} />
                   </Route>
 
                   <Route path="*" element={<NotFoundPage />} />

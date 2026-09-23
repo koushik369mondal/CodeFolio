@@ -543,8 +543,8 @@ const RevisionPage = () => {
             All your cataloged problems are currently up to date with their optimal spaced-repetition recall cycles. Great job keeping your algorithmic recall sharp!
           </p>
           <div className="mt-5 flex items-center justify-center gap-3">
-            <Link to="/problems" className="btn-primary text-xs">
-              Browse Problems Catalog →
+            <Link to="/practice" className="btn-primary text-xs">
+              Browse Practice Catalog →
             </Link>
           </div>
         </div>
@@ -615,7 +615,7 @@ const RevisionPage = () => {
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <Link
-                            to={`/problems/${item.problemId}`}
+                            to={`/practice/${item.problemId}`}
                             className="text-sm font-semibold text-text hover:text-accent transition-colors line-clamp-2 leading-snug tracking-tight"
                           >
                             {item.title}
@@ -685,7 +685,7 @@ const RevisionPage = () => {
                           <span className="hidden sm:inline">Pass</span>
                         </button>
                         <Link
-                          to={`/problems/${item.problemId}`}
+                          to={`/practice/${item.problemId}`}
                           className="btn-secondary h-8 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1"
                         >
                           <span>Details</span>

@@ -140,7 +140,7 @@ const MilestoneDetailModal = ({ milestone, profile, isOpen, onClose }) => {
               Dismiss
             </button>
             <Link
-              to="/problems"
+              to="/practice"
               onClick={onClose}
               className="btn-primary flex-1 py-2 px-4 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >

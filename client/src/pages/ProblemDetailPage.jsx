@@ -163,7 +163,7 @@ const ProblemDetailPage = () => {
       await deleteProblem(delId);
       toast.success(`Problem "${problem.title}" deleted.`);
       window.dispatchEvent(new CustomEvent('problem-created'));
-      navigate('/problems', { replace: true });
+      navigate('/practice', { replace: true });
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to delete problem.'));
       setIsDeleting(false);
@@ -218,7 +218,7 @@ const ProblemDetailPage = () => {
         </div>
         <h3 className="text-base font-semibold text-text mb-1">Problem Not Found</h3>
         <p className="text-xs text-muted mb-6 leading-relaxed">{error || 'This problem might have been removed or does not exist.'}</p>
-        <Link to="/problems" className="btn-primary text-xs">
+        <Link to="/practice" className="btn-primary text-xs">
           ← Return to Practice Catalog
         </Link>
       </div>
@@ -281,8 +281,8 @@ const ProblemDetailPage = () => {
       {/* Top Navigation & Action Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <nav className="flex items-center gap-2 text-xs text-muted min-w-0">
-          <Link to="/problems" className="hover:text-text transition-colors flex items-center gap-1 shrink-0">
-            <span>Problems</span>
+          <Link to="/practice" className="hover:text-text transition-colors flex items-center gap-1 shrink-0">
+            <span>Practice</span>
           </Link>
           <ChevronRight className="w-3 h-3 text-muted shrink-0" />
           <span className="text-text font-medium truncate max-w-[200px] sm:max-w-md">{problem.title}</span>

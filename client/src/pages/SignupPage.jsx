@@ -86,7 +86,7 @@ const SignupPage = () => {
     setIsSubmitting(true);
     const result = await signup(name.trim(), email.trim(), password);
     setIsSubmitting(false);
-    if (result.success) navigate('/dashboard', { replace: true });
+    if (result.success) navigate('/overview', { replace: true });
     else setApiError(result.message);
   };
 
@@ -96,7 +96,7 @@ const SignupPage = () => {
     const result = await googleLogin(tokenPayload);
     setIsSubmitting(false);
     if (result.success) {
-      navigate('/dashboard', { replace: true });
+      navigate('/overview', { replace: true });
     } else {
       setApiError(result.message);
     }

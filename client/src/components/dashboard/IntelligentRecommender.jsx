@@ -135,7 +135,7 @@ const IntelligentRecommender = ({ className = '', onFocusLoaded = null }) => {
           {/* Problem Title */}
           <h3 className="text-base sm:text-lg font-bold text-text tracking-tight leading-snug">
             <Link
-              to={`/problems/${dailyFocus.id}`}
+              to={`/practice/${dailyFocus.id}`}
               className="hover:text-accent transition-colors hover:underline"
             >
               {dailyFocus.title}
@@ -178,7 +178,7 @@ const IntelligentRecommender = ({ className = '', onFocusLoaded = null }) => {
         {/* ── 4. Balanced Action CTAs ──────────────────────────────── */}
         <div className="pt-2 flex flex-wrap items-center gap-2.5">
           <Link
-            to={`/problems/${dailyFocus.id}`}
+            to={`/practice/${dailyFocus.id}`}
             className="btn-primary text-xs py-1.5 px-3.5 rounded-md font-semibold inline-flex items-center gap-1.5 shadow-none"
           >
             <span>Solve & Log Attempt</span>

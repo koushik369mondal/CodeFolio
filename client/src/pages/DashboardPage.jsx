@@ -146,7 +146,7 @@ const DashboardPage = () => {
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
-              to="/profile?tab=platforms"
+              to="/platforms"
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 border border-line hover:border-accent/40 text-xs text-text-secondary hover:text-text font-medium transition-all group shadow-xs"
               title="Manage connected coding platforms & auto-sync"
             >
@@ -159,7 +159,7 @@ const DashboardPage = () => {
 
             {revisionQueue.length > 0 && (
               <Link
-                to="/revision"
+                to="/review"
                 className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-accent/10 border border-accent/30 hover:bg-accent/18 text-xs text-text font-medium transition-all group shadow-[0_0_12px_rgba(245,158,11,0.15)]"
               >
                 <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
@@ -330,10 +330,10 @@ const DashboardPage = () => {
               Add your first problem and log practice sessions to unlock analytics.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
-              <Link to="/problems?new=1" className="btn-primary inline-flex text-xs">
+              <Link to="/practice?new=1" className="btn-primary inline-flex text-xs">
                 Add your first problem
               </Link>
-              <Link to="/profile?tab=platforms" className="btn-secondary inline-flex items-center gap-1.5 text-xs">
+              <Link to="/platforms" className="btn-secondary inline-flex items-center gap-1.5 text-xs">
                 <Globe className="w-3.5 h-3.5 text-accent" />
                 <span>Sync from Platforms</span>
               </Link>

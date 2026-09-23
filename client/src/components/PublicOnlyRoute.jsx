@@ -16,7 +16,7 @@ const PublicOnlyRoute = () => {
     );
   }
 
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  return isAuthenticated ? <Navigate to="/overview" replace /> : <Outlet />;
 };
 
 export default PublicOnlyRoute;
