@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import BrandLogo from '../components/ui/BrandLogo';
 
 const NotFoundPage = () => {
   useEffect(() => {
@@ -9,6 +10,10 @@ const NotFoundPage = () => {
   return (
     <div className="min-h-[calc(100vh-120px)] flex items-center justify-center animate-fade-up px-4 bg-bg">
       <div className="text-center max-w-md">
+        <div className="flex justify-center mb-6">
+          <BrandLogo size="lg" />
+        </div>
+
         <div className="mb-6">
           <span className="font-bold text-8xl text-accent tabular-nums block">404</span>
         </div>

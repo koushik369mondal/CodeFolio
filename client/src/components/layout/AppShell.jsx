@@ -189,6 +189,15 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             <span>Sign Out</span>
           </button>
         </div>
+
+        {/* Brand Footer */}
+        <div className="mt-2 pt-2 border-t border-line/40 flex items-center justify-between text-[11px] text-muted px-1 select-none">
+          <div className="flex items-center gap-1.5">
+            <img src="/logo.png" alt="CodeFolio" className="w-3.5 h-3.5 rounded object-cover" />
+            <span className="font-mono font-medium">CodeFolio</span>
+          </div>
+          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-2 border border-line/60">DEV SUITE</span>
+        </div>
       </div>
     </div>,
     document.body

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="client/public/logo.png" alt="CodeFolio Logo" width="140" style="border-radius: 20px;" />
+</p>
+
 # CodeFolio · Modern Problem & Coding Tracker
 
 A sleek, developer-grade problem solving and coding tracker designed to help software engineers systematically manage problem-solving history, track multi-attempt velocity, highlight topic-wise weaknesses, and prioritize revision using an interval-based spaced repetition model.

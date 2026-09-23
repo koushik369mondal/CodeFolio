@@ -1,64 +1,47 @@
 import React from 'react';
 
-const BrandLogo = ({ size = 'md', showText = true, className = '', textClassName = '' }) => {
+const BrandLogo = ({
+  size = 'md',
+  showText = true,
+  className = '',
+  textClassName = '',
+  imageOnly = false,
+}) => {
   const sizeMap = {
-    sm: { box: 'w-8 h-8', icon: 18, text: 'text-sm' },
-    md: { box: 'w-9 h-9', icon: 20, text: 'text-base' },
-    lg: { box: 'w-10 h-10', icon: 22, text: 'text-lg' },
+    xs: { box: 'w-6 h-6', text: 'text-xs', rounded: 'rounded-md' },
+    sm: { box: 'w-8 h-8', text: 'text-sm', rounded: 'rounded-lg' },
+    md: { box: 'w-9 h-9', text: 'text-base', rounded: 'rounded-xl' },
+    lg: { box: 'w-10 h-10', text: 'text-lg', rounded: 'rounded-xl' },
+    xl: { box: 'w-12 h-12', text: 'text-xl', rounded: 'rounded-2xl' },
   };
 
   const currentSize = sizeMap[size] || sizeMap.md;
 
+  if (imageOnly) {
+    return (
+      <div className={`relative ${currentSize.box} ${currentSize.rounded} overflow-hidden shadow-sm shrink-0 ${className}`}>
+        <img
+          src="/logo.png"
+          alt="CodeFolio"
+          className="w-full h-full object-cover select-none pointer-events-none"
+          draggable={false}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`flex items-center gap-2.5 group cursor-pointer select-none ${className}`}>
-      {/* High-Tech CodeFolio Emblem */}
+      {/* High-Tech CodeFolio Emblem with logo.png */}
       <div
-        className={`relative ${currentSize.box} rounded-xl bg-gradient-to-b from-surface-2 to-surface border border-line p-1 flex items-center justify-center transition-all duration-200 group-hover:border-accent group-hover:shadow-[0_0_16px_rgba(245,158,11,0.28)] shrink-0`}
+        className={`relative ${currentSize.box} ${currentSize.rounded} bg-surface-2 border border-line/90 p-0.5 overflow-hidden flex items-center justify-center transition-all duration-200 group-hover:border-accent group-hover:shadow-[0_0_16px_rgba(245,158,11,0.28)] shrink-0`}
       >
-        <svg
-          viewBox="0 0 32 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full"
-        >
-          {/* Folio / Terminal Window Frame */}
-          <rect
-            x="5.5"
-            y="5"
-            width="21"
-            height="22"
-            rx="3"
-            stroke="var(--line)"
-            strokeWidth="1.5"
-            fill="var(--surface-2)"
-            fillOpacity="0.4"
-          />
-
-          {/* Window Header Bar */}
-          <line x1="5.5" y1="11.5" x2="26.5" y2="11.5" stroke="var(--line)" strokeWidth="1" />
-
-          {/* 3 Terminal Dots */}
-          <circle cx="9" cy="8.25" r="1.2" fill="#f43f5e" />
-          <circle cx="12.5" cy="8.25" r="1.2" fill="#f59e0b" />
-          <circle cx="16" cy="8.25" r="1.2" fill="#10b981" />
-
-          {/* Code Prompt > */}
-          <path
-            d="M10 16.5L13.5 19L10 21.5"
-            stroke="var(--accent)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Cursor Underscore _ */}
-          <path
-            d="M16 21.5H21"
-            stroke="var(--text)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
+        <img
+          src="/logo.png"
+          alt="CodeFolio"
+          className="w-full h-full object-cover rounded-[7px] select-none pointer-events-none transition-transform duration-300 group-hover:scale-105"
+          draggable={false}
+        />
       </div>
 
       {/* Brand Typography */}
@@ -77,3 +60,4 @@ const BrandLogo = ({ size = 'md', showText = true, className = '', textClassName
 };
 
 export default BrandLogo;
+

@@ -2,9 +2,7 @@ const CACHE_NAME = 'codefolio-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/favicon.svg',
-  '/icon-192.svg',
-  '/icon-512.svg',
+  '/logo.png',
   '/manifest.json'
 ];
 

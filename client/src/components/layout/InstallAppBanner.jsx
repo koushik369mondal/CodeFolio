@@ -58,8 +58,8 @@ const InstallAppBanner = () => {
   return (
     <div className="fixed bottom-20 lg:bottom-5 right-4 sm:right-5 z-50 max-w-sm w-[calc(100vw-32px)] sm:w-[calc(100vw-40px)] animate-fade-up mb-safe">
       <div className="p-4 rounded-xl bg-surface border border-line shadow-dropdown flex items-start gap-3.5 relative overflow-hidden">
-        <div className="w-9 h-9 rounded-lg bg-surface-2 border border-line flex items-center justify-center text-accent shrink-0">
-          <Download className="w-4 h-4" />
+        <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-surface-2 border border-line shadow-sm shrink-0 flex items-center justify-center p-0.5">
+          <img src="/logo.png" alt="CodeFolio" className="w-full h-full object-cover rounded-[7px]" />
         </div>
 
         <div className="flex-1 min-w-0 pr-4">
