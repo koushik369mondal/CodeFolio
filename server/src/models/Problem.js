@@ -72,6 +72,38 @@ const problemSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    description: {
+      type: String,
+      default: '',
+    },
+    examples: [
+      {
+        input: { type: String, default: '' },
+        output: { type: String, default: '' },
+        explanation: { type: String, default: '' },
+      },
+    ],
+    constraints: {
+      type: [String],
+      default: [],
+    },
+    testCases: [
+      {
+        input: { type: String, required: true },
+        expectedOutput: { type: String, required: true },
+        isHidden: { type: Boolean, default: false },
+      },
+    ],
+    starterCode: {
+      cpp: { type: String, default: '' },
+      java: { type: String, default: '' },
+      python: { type: String, default: '' },
+      javascript: { type: String, default: '' },
+    },
+    isCompilerReady: {
+      type: Boolean,
+      default: false,
+    },
     createdAt: {
       type: Date,
       default: Date.now,

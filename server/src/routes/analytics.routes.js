@@ -7,6 +7,7 @@ const {
   getHeatmap,
   getRevisionQueue,
   getProfile,
+  getRecentActivity,
 } = require('../controllers/analytics.controller');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -21,5 +22,6 @@ router.get('/heatmap', getHeatmap);
 router.get('/revision-queue', getRevisionQueue);
 router.get('/revision', getRevisionQueue);
 router.get('/profile', getProfile);
+router.get('/recent-activity', getRecentActivity);
 
 module.exports = router;

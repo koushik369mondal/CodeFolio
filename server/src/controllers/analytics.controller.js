@@ -626,6 +626,42 @@ const getProfile = async (req, res, next) => {
   }
 };
 
+/**
+ * @route   GET /api/analytics/recent-activity
+ * @desc    Get chronological recent practice attempts with problem metadata
+ * @access  Private
+ */
+const getRecentActivity = async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+    const attempts = await Attempt.find({ userId })
+      .populate('problemId', 'title difficulty topics platform link')
+      .sort({ attemptedAt: -1 })
+      .limit(10);
+
+    const formatted = attempts
+      .filter((a) => a.problemId)
+      .map((a) => ({
+        id: a._id.toString(),
+        problemId: a.problemId._id.toString(),
+        title: a.problemId.title,
+        difficulty: a.problemId.difficulty,
+        topics: a.problemId.topics || [],
+        platform: a.problemId.platform,
+        status: a.status,
+        timeTakenMinutes: a.timeTakenMinutes,
+        attemptedAt: a.attemptedAt,
+      }));
+
+    return res.status(200).json({
+      success: true,
+      data: formatted,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getSummary,
   getTopics,
@@ -633,4 +669,5 @@ module.exports = {
   getHeatmap,
   getRevisionQueue,
   getProfile,
+  getRecentActivity,
 };

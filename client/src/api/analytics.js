@@ -53,3 +53,12 @@ export const fetchProfileAnalytics = async () => {
   const response = await api.get('/analytics/profile');
   return response.data;
 };
+
+/**
+ * Fetch recent practice attempts with problem metadata.
+ * @returns {Promise<Object>} API response data object
+ */
+export const fetchRecentActivity = async () => {
+  const response = await api.get('/analytics/recent-activity');
+  return response.data;
+};

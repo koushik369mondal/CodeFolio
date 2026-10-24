@@ -29,6 +29,14 @@ export function SmoothScrollProvider({ children }) {
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 1.5,
+      prevent: (node) => {
+        return (
+          node?.hasAttribute?.('data-lenis-prevent') ||
+          Boolean(node?.closest?.('[data-lenis-prevent]')) ||
+          Boolean(node?.closest?.('.monaco-editor')) ||
+          Boolean(node?.closest?.('[data-scroll-pane]'))
+        );
+      },
     });
 
     window.__lenis = lenis;

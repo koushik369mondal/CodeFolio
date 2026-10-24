@@ -24,6 +24,7 @@ import {
   Cpu,
   BarChart3,
   Settings,
+  Terminal,
 } from 'lucide-react';
 
 /* ── Platform styling constants ────────────────────────────────────── */
@@ -122,16 +123,29 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       }
     },
     {
+      id: 'action-compiler',
+      type: 'action',
+      title: 'Compiler',
+      subtitle: 'Interactive Monaco code sandbox with Judge0 multi-language execution',
+      icon: Terminal,
+      badge: 'Workspace',
+      shortcut: 'C',
+      action: () => {
+        onClose();
+        navigate('/compiler');
+      }
+    },
+    {
       id: 'action-problems',
       type: 'action',
-      title: 'Practice',
+      title: 'Problems',
       subtitle: 'Browse problem catalog with filters, search, and CSV export',
       icon: Code2,
       badge: 'Workspace',
       shortcut: 'P',
       action: () => {
         onClose();
-        navigate('/practice');
+        navigate('/problems');
       }
     },
     {
@@ -153,13 +167,11 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       title: 'Skills',
       subtitle: 'Topic mastery matrix, diagnostic weaknesses, and strength radar',
       icon: Cpu,
-      badge: 'Insights',
+      badge: 'Progress',
       shortcut: 'K',
       action: () => {
         onClose();
-        navigate('/overview#skills');
-        const el = document.getElementById('skills');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        navigate('/skills');
       }
     },
     {

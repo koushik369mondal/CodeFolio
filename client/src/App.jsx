@@ -9,9 +9,12 @@ import PublicOnlyRoute from './components/PublicOnlyRoute';
 
 // Route-level code splitting with lazy loading
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CompilerPage = lazy(() => import('./pages/CompilerPage'));
 const ProblemsPage = lazy(() => import('./pages/ProblemsPage'));
 const ProblemDetailPage = lazy(() => import('./pages/ProblemDetailPage'));
 const RevisionPage = lazy(() => import('./pages/RevisionPage'));
+const SkillsPage = lazy(() => import('./pages/SkillsPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SignupPage = lazy(() => import('./pages/SignupPage'));
@@ -52,20 +55,22 @@ function App() {
                   <Route element={<PrivateRoute />}>
                     {/* Primary Tab Routes */}
                     <Route path="/overview" element={<DashboardPage />} />
+                    <Route path="/compiler" element={<CompilerPage />} />
+                    <Route path="/compiler/:id" element={<CompilerPage />} />
+                    <Route path="/problems" element={<ProblemsPage />} />
+                    <Route path="/problems/:id" element={<ProblemDetailPage />} />
                     <Route path="/practice" element={<ProblemsPage />} />
                     <Route path="/practice/:id" element={<ProblemDetailPage />} />
                     <Route path="/review" element={<RevisionPage />} />
-                    <Route path="/analytics" element={<ProfilePage defaultTab="activity" />} />
+                    <Route path="/skills" element={<SkillsPage />} />
+                    <Route path="/analytics" element={<AnalyticsPage />} />
                     <Route path="/platforms" element={<ProfilePage defaultTab="platforms" />} />
                     <Route path="/settings" element={<ProfilePage defaultTab="settings" />} />
                     <Route path="/profile" element={<ProfilePage />} />
 
                     {/* Backward-Compatible Route Fallbacks */}
                     <Route path="/dashboard" element={<Navigate to="/overview" replace />} />
-                    <Route path="/problems" element={<Navigate to="/practice" replace />} />
-                    <Route path="/problems/:id" element={<ProblemDetailPage />} />
                     <Route path="/revision" element={<Navigate to="/review" replace />} />
-                    <Route path="/skills" element={<Navigate to="/overview#skills" replace />} />
                   </Route>
 
                   <Route path="*" element={<NotFoundPage />} />

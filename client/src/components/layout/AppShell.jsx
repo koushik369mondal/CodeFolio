@@ -25,6 +25,7 @@ import {
   BarChart3,
   Settings,
   Repeat,
+  Terminal,
 } from 'lucide-react';
 import { scrollToTop } from '../common/SmoothScroll';
 import Backdrop from '../common/Backdrop';
@@ -35,24 +36,26 @@ import Backdrop from '../common/Backdrop';
 export const checkIsActive = (to, location) => {
   const currentPath = location.pathname;
   const currentSearch = location.search;
-  const currentHash = location.hash;
 
-  if (to === '/overview#skills' || to === '/dashboard#skills') {
-    return (currentPath === '/overview' || currentPath === '/dashboard') && currentHash === '#skills';
+  if (to === '/compiler') {
+    return currentPath === '/compiler' || currentPath.startsWith('/compiler/');
   }
   if (to === '/overview' || to === '/dashboard') {
-    return (currentPath === '/overview' || currentPath === '/dashboard') && currentHash !== '#skills';
+    return currentPath === '/overview' || currentPath === '/dashboard';
   }
-  if (to === '/practice' || to === '/problems') {
+  if (to === '/problems' || to === '/practice') {
     return (
-      currentPath === '/practice' ||
-      currentPath.startsWith('/practice/') ||
       currentPath === '/problems' ||
-      currentPath.startsWith('/problems/')
+      currentPath.startsWith('/problems/') ||
+      currentPath === '/practice' ||
+      currentPath.startsWith('/practice/')
     );
   }
   if (to === '/review' || to === '/revision') {
     return currentPath === '/review' || currentPath === '/revision';
+  }
+  if (to === '/skills') {
+    return currentPath === '/skills';
   }
   if (to === '/analytics' || to === '/profile?tab=activity') {
     return currentPath === '/analytics' || (currentPath === '/profile' && currentSearch.includes('tab=activity'));
@@ -80,15 +83,16 @@ export const NAV_SECTIONS = [
     title: 'Workspace',
     items: [
       { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
-      { to: '/practice', label: 'Practice', Icon: Code2 },
+      { to: '/compiler', label: 'Compiler', Icon: Terminal },
+      { to: '/problems', label: 'Problems', Icon: Code2 },
       { to: '/review', label: 'Review', Icon: RotateCcw, hasBadge: true },
     ],
   },
   {
-    id: 'insights',
-    title: 'Insights',
+    id: 'progress',
+    title: 'Progress',
     items: [
-      { to: '/overview#skills', label: 'Skills', Icon: Cpu },
+      { to: '/skills', label: 'Skills', Icon: Cpu },
       { to: '/analytics', label: 'Analytics', Icon: BarChart3 },
     ],
   },
@@ -99,11 +103,19 @@ export const NAV_SECTIONS = [
       { to: '/platforms', label: 'Platforms', Icon: Globe },
     ],
   },
+  {
+    id: 'account',
+    title: 'Account',
+    items: [
+      { to: '/settings', label: 'Settings', Icon: Settings },
+    ],
+  },
 ];
 
 export const MOBILE_NAV_LINKS = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
-  { to: '/practice', label: 'Practice', Icon: Code2 },
+  { to: '/compiler', label: 'Compiler', Icon: Terminal },
+  { to: '/problems', label: 'Problems', Icon: Code2 },
   { to: '/review', label: 'Review', Icon: RotateCcw, hasBadge: true },
   { to: '/profile', label: 'Profile', Icon: User },
 ];
@@ -476,17 +488,6 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
         )
       )}
 
-      {/* ── System Telemetry Status (Expanded only) ── */}
-      {!collapsed && (
-        <div className="mx-2.5 mb-2 px-2.5 py-1.5 rounded-lg bg-surface-2/40 border border-line/50 font-mono text-[10px] text-muted flex items-center justify-between select-none">
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-text-secondary font-medium">SYSTEM ONLINE</span>
-          </div>
-          <span className="text-[10px] text-accent font-semibold">24ms</span>
-        </div>
-      )}
-
       {/* ── User footer ───────────────────────── */}
       <div className={`shrink-0 border-t border-line/70 p-2.5 ${collapsed ? 'flex flex-col items-center gap-1.5' : ''}`}>
         {collapsed ? (
@@ -674,29 +675,32 @@ const AppShell = ({ children }) => {
     const s = location.search;
     const h = location.hash;
 
+    if (p.startsWith('/compiler')) {
+      return { section: 'Workspace', page: 'Compiler', subpage: 'Interactive Sandbox' };
+    }
     if (p.startsWith('/overview') || p.startsWith('/dashboard')) {
-      if (h === '#skills') {
-        return { section: 'Insights', page: 'Skills', subpage: 'Topic Diagnostics' };
-      }
       return { section: 'Workspace', page: 'Overview', subpage: 'Cockpit & Velocity' };
     }
     if (p === '/practice' || p === '/problems') {
-      return { section: 'Workspace', page: 'Practice', subpage: 'Catalog & Tracker' };
+      return { section: 'Workspace', page: 'Problems', subpage: 'Catalog & Tracker' };
     }
     if (p.startsWith('/practice/') || p.startsWith('/problems/')) {
-      return { section: 'Workspace', page: 'Practice', subpage: 'Problem Details' };
+      return { section: 'Workspace', page: 'Problems', subpage: 'Problem Details' };
     }
     if (p.startsWith('/review') || p.startsWith('/revision')) {
       return { section: 'Workspace', page: 'Review', subpage: 'Spaced Repetition' };
     }
+    if (p.startsWith('/skills')) {
+      return { section: 'Progress', page: 'Skills', subpage: 'Topic Diagnostics' };
+    }
+    if (p === '/analytics' || s.includes('tab=activity')) {
+      return { section: 'Progress', page: 'Analytics', subpage: 'Activity Matrix' };
+    }
     if (p === '/platforms' || s.includes('tab=platforms')) {
       return { section: 'Connections', page: 'Platforms', subpage: 'Sync Hub' };
     }
-    if (p === '/analytics' || s.includes('tab=activity')) {
-      return { section: 'Insights', page: 'Analytics', subpage: 'Activity Matrix' };
-    }
     if (p === '/settings' || s.includes('tab=settings')) {
-      return { section: 'Account', page: 'Settings', subpage: 'Preferences & Backup' };
+      return { section: 'Account', page: 'Settings', subpage: 'Preferences & Data' };
     }
     if (p.startsWith('/profile')) {
       return { section: 'Account', page: 'Profile', subpage: 'Developer Profile' };
@@ -708,23 +712,25 @@ const AppShell = ({ children }) => {
   useEffect(() => {
     const p = location.pathname;
     const s = location.search;
-    const h = location.hash;
     const base = ' · CodeFolio';
 
-    if (p.startsWith('/overview') || p.startsWith('/dashboard') || p === '/') {
-      if (h === '#skills') {
-        document.title = `Skills${base}`;
-      } else {
-        document.title = `Overview${base}`;
+    if (p.startsWith('/compiler')) {
+      // Set by CompilerPage dynamically if problem is loaded
+      if (!document.title.includes('· Compiler')) {
+        document.title = `Compiler${base}`;
       }
+    } else if (p.startsWith('/overview') || p.startsWith('/dashboard') || p === '/') {
+      document.title = `Overview${base}`;
     } else if (p === '/practice' || p === '/problems') {
-      document.title = `Practice${base}`;
+      document.title = `Problems${base}`;
     } else if (p.startsWith('/practice/') || p.startsWith('/problems/')) {
       if (!document.title.includes('· CodeFolio') || document.title.startsWith('Overview') || document.title.startsWith('Dashboard')) {
         document.title = `Problem Details${base}`;
       }
     } else if (p.startsWith('/review') || p.startsWith('/revision')) {
       document.title = revisionCount > 0 ? `(${revisionCount}) Review${base}` : `Review${base}`;
+    } else if (p.startsWith('/skills')) {
+      document.title = `Skills${base}`;
     } else if (p === '/platforms' || s.includes('tab=platforms')) {
       document.title = `Platforms${base}`;
     } else if (p === '/analytics' || s.includes('tab=activity')) {
@@ -949,74 +955,86 @@ const AppShell = ({ children }) => {
           </div>
         </header>
 
-        {/* ── Scrollable Body Area with ChaiUI Backdrop ────────────────────────── */}
-        <div className="relative isolate overflow-x-clip flex-1 flex flex-col">
-          <Backdrop />
+        {/* ── Main Content Area ─────────────────────────────────── */}
+        {location.pathname.startsWith('/compiler') ? (
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 sm:pb-24 md:pb-28 lg:pb-12 max-w-6xl w-full mx-auto outline-none focus:outline-none"
+            className="flex-1 w-full h-[calc(100dvh-56px)] sm:h-[calc(100dvh-60px)] overflow-hidden p-0 m-0 outline-none"
           >
             {children}
           </main>
+        ) : (
+          <div className="relative isolate overflow-x-hidden flex-1 flex flex-col min-h-0">
+            <Backdrop />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex-1 w-full max-w-[1560px] mx-auto p-4 sm:p-6 lg:p-8 xl:p-10 pb-24 lg:pb-12 outline-none focus:outline-none"
+            >
+              {children}
+            </main>
 
-          {/* ChaiUI Footer with 10% faded hairline */}
-          <footer className="relative max-w-6xl w-full mx-auto px-6 py-8 mt-auto text-xs text-muted chai-footer-hairline flex flex-col sm:flex-row items-center justify-between gap-3 select-none">
-            <div className="flex items-center gap-2">
-              <span className="font-brand text-sm font-medium text-foreground">codefolio<span className="text-orange-500 font-bold">.</span></span>
-              <span className="text-muted/60">·</span>
-              <span>Consistent problem solving and spaced recall.</span>
-            </div>
-            <div className="flex items-center gap-4 text-muted/70 text-[11px]">
-              <span>Dark default</span>
-              <span>v2.4</span>
-            </div>
-          </footer>
-        </div>
+            {/* ChaiUI Footer with 10% faded hairline */}
+            <footer className="relative max-w-[1560px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 mt-auto text-xs text-muted chai-footer-hairline flex flex-col sm:flex-row items-center justify-between gap-3 select-none">
+              <div className="flex items-center gap-2">
+                <span className="font-brand text-sm font-medium text-foreground">codefolio<span className="text-orange-500 font-bold">.</span></span>
+                <span className="text-muted/60">·</span>
+                <span>Consistent problem solving and spaced recall.</span>
+              </div>
+              <div className="flex items-center gap-4 text-muted/70 text-[11px]">
+                <span>Dark default</span>
+                <span>v2.4</span>
+              </div>
+            </footer>
+          </div>
+        )}
 
         {/* ── Fixed Bottom Tab Bar Navigation (< lg) ── */}
-        <nav
-          aria-label="Bottom Tab Navigation"
-          className="fixed bottom-0 inset-x-0 z-40 lg:hidden glass-bottom-nav border-t border-line/70 shadow-[0_-8px_30px_rgba(0,0,0,0.4)] pb-safe select-none"
-        >
-          <div className="grid grid-cols-4 items-center w-full max-w-md mx-auto px-2 py-1">
-            {MOBILE_NAV_LINKS.map(({ to, label, Icon: TabIcon, hasBadge }) => {
-              const badge = hasBadge ? revisionCount : 0;
-              const active = checkIsActive(to, location);
+        {!location.pathname.startsWith('/compiler') && (
+          <nav
+            aria-label="Bottom Tab Navigation"
+            className="fixed bottom-0 inset-x-0 z-40 lg:hidden glass-bottom-nav border-t border-line/70 shadow-[0_-8px_30px_rgba(0,0,0,0.4)] pb-safe select-none"
+          >
+            <div className="grid grid-cols-5 items-center w-full max-w-lg mx-auto px-1 py-1">
+              {MOBILE_NAV_LINKS.map(({ to, label, Icon: TabIcon, hasBadge }) => {
+                const badge = hasBadge ? revisionCount : 0;
+                const active = checkIsActive(to, location);
 
-              return (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={`
-                    relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all duration-200 min-h-[48px] cursor-pointer select-none active:scale-95
-                    ${active ? 'text-accent font-semibold' : 'text-text-secondary hover:text-text'}
-                  `}
-                >
-                  {/* Illuminated Top Indicator Bar */}
-                  {active && (
-                    <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full bg-accent nav-active-glow" />
-                  )}
-
-                  {/* Icon Container with soft active pill */}
-                  <div className={`relative flex items-center justify-center w-10 h-7 rounded-lg transition-all duration-200 ${active ? 'bg-accent/12' : ''}`}>
-                    <TabIcon className={`w-5 h-5 transition-transform duration-200 ${active ? 'text-accent scale-110' : 'text-text-secondary'}`} />
-                    {badge > 0 && (
-                      <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-bg text-[10px] font-bold tabular-nums flex items-center justify-center border border-[#1e1e1e] shadow-xs">
-                        {badge > 9 ? '9+' : badge}
-                      </span>
+                return (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={`
+                      relative flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all duration-200 min-h-[48px] cursor-pointer select-none active:scale-95
+                      ${active ? 'text-accent font-semibold' : 'text-text-secondary hover:text-text'}
+                    `}
+                  >
+                    {/* Illuminated Top Indicator Bar */}
+                    {active && (
+                      <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-8 h-[2.5px] rounded-full bg-accent nav-active-glow" />
                     )}
-                  </div>
 
-                  {/* Tab label */}
-                  <span className={`text-[11px] tracking-tight mt-0.5 transition-colors ${active ? 'font-semibold text-accent' : 'font-medium text-text-secondary'}`}>
-                    {label}
-                  </span>
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
+                    {/* Icon Container with soft active pill */}
+                    <div className={`relative flex items-center justify-center w-9 h-7 rounded-lg transition-all duration-200 ${active ? 'bg-accent/12' : ''}`}>
+                      <TabIcon className={`w-4.5 h-4.5 transition-transform duration-200 ${active ? 'text-accent scale-110' : 'text-text-secondary'}`} />
+                      {badge > 0 && (
+                        <span className="absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-bg text-[10px] font-bold tabular-nums flex items-center justify-center border border-[#1e1e1e] shadow-xs">
+                          {badge > 9 ? '9+' : badge}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Tab label */}
+                    <span className={`text-[10px] tracking-tight mt-0.5 transition-colors ${active ? 'font-semibold text-accent' : 'font-medium text-text-secondary'}`}>
+                      {label}
+                    </span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
 
       {/* Quick Add Problem Modal */}
