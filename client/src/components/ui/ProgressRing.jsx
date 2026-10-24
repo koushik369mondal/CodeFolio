@@ -2,12 +2,12 @@ import React from 'react';
 import { accent, line } from '../../theme/colors';
 
 /**
- * ProgressRing — SVG circular progress indicator.
- * @param {number} value   — 0–100 percentage
- * @param {number} size    — diameter in px (default 64)
- * @param {number} stroke  — stroke width (default 5)
- * @param {string} color   — stroke hex color
- * @param {node}   label   — center label override
+ * ProgressRing: SVG circular progress indicator.
+ * @param {number} value: 0-100 percentage
+ * @param {number} size: diameter in px (default 64)
+ * @param {number} stroke: stroke width (default 5)
+ * @param {string} color: stroke hex color
+ * @param {node} label: center label override
  */
 const ProgressRing = ({
   value = 0,

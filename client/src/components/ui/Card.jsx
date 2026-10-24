@@ -1,17 +1,21 @@
 import React from 'react';
 
 /**
- * Card — flat LeetCode-style surface container.
- * @param {string} className — extra classes
- * @param {bool}   hover     — adds subtle hover border transition
- * @param {string} padding   — tailwind padding class, default 'p-5'
+ * ChaiUI Card
+ * Warm hairline card with no drop shadow, faint fill, subtle blur, and smooth opacity transition.
  */
-const Card = ({ className = '', hover = false, glow = false, padding = 'p-5', children, ...props }) => {
+const Card = ({
+  className = '',
+  hover = true,
+  padding = 'p-5',
+  children,
+  ...props
+}) => {
   return (
     <div
       className={`
-        border border-line bg-surface rounded-xl relative
-        ${hover ? 'transition-colors duration-150 hover:border-line' : ''}
+        card-chai rounded-xl relative
+        ${hover ? 'sm:opacity-95 sm:hover:opacity-100' : ''}
         ${padding}
         ${className}
       `}
@@ -23,23 +27,29 @@ const Card = ({ className = '', hover = false, glow = false, padding = 'p-5', ch
 };
 
 /**
- * CardHeader — card title + description block
+ * CardHeader: title in Montserrat with sentence case
  */
 Card.Header = ({ title, description, action, className = '' }) => (
-  <div className={`flex items-start justify-between mb-5 ${className}`}>
+  <div className={`flex items-start justify-between gap-4 mb-4 ${className}`}>
     <div>
-      <h3 className="text-sm font-semibold text-text">{title}</h3>
-      {description && <p className="text-xs text-text-secondary mt-0.5">{description}</p>}
+      <h3 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
+        {title}
+      </h3>
+      {description && (
+        <p className="text-xs text-muted mt-1 leading-relaxed">
+          {description}
+        </p>
+      )}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
 );
 
 /**
- * CardDivider — subtle horizontal rule
+ * CardDivider: subtle hairline rule
  */
 Card.Divider = ({ className = '' }) => (
-  <div className={`border-t border-line -mx-5 my-4 ${className}`} />
+  <div className={`border-t border-card-edge -mx-5 my-4 ${className}`} />
 );
 
 export default Card;

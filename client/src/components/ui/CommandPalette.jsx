@@ -298,25 +298,25 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-8 sm:pt-24 px-3 sm:px-4 bg-black/70 animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-8 sm:pt-24 px-3 sm:px-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
       onClick={onClose}
     >
       <div
         data-lenis-prevent
-        className="relative w-full max-w-2xl rounded-xl bg-surface border border-line shadow-modal overflow-hidden flex flex-col max-h-[85dvh] transition-all"
+        className="relative w-full max-w-2xl rounded-2xl card-chai border border-card-edge-hover bg-card overflow-hidden flex flex-col max-h-[85dvh] transition-all"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* ── Search Input Header ─────────────────────────────────── */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-line bg-surface-2">
-          <Search className="w-5 h-5 text-accent shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-card-edge bg-transparent">
+          <Search className="w-5 h-5 text-muted shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search problems, topics, difficulty, or run actions..."
-            className="flex-1 bg-transparent text-sm text-text placeholder:text-muted focus:outline-none font-medium"
+            className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none font-medium"
           />
           {query && (
             <button

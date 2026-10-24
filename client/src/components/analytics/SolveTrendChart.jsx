@@ -36,7 +36,7 @@ const CustomTooltip = ({ active, payload, label, maxDaySolved }) => {
   const isPeak = data.solved > 0 && data.solved === maxDaySolved;
 
   return (
-    <div className="rounded-xl p-3 shadow-xl border border-line text-xs min-w-[190px] bg-surface/95 backdrop-blur-md text-text">
+    <div className="rounded-xl p-3 border border-card-edge text-xs min-w-[190px] bg-card/95 backdrop-blur-md text-text">
       <div className="flex items-center justify-between pb-2 border-b border-line mb-2">
         <span className="text-xs font-semibold text-text">
           {formatFullDate(label || data.date)}
@@ -165,7 +165,7 @@ const SolveTrendChart = ({ trendData = [], isLoading = false, error = null, onRe
       iter.setDate(iter.getDate() + 1);
     }
 
-    const rangeLabel = `${formatDateTick(result[0]?.date)} — ${formatDateTick(result[result.length - 1]?.date)}`;
+    const rangeLabel = `${formatDateTick(result[0]?.date)} - ${formatDateTick(result[result.length - 1]?.date)}`;
 
     return {
       filledData: result,

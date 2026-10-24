@@ -26,7 +26,7 @@ import {
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
 const fmtDate = (d) => {
-  if (!d) return '—';
+  if (!d) return '-';
   const dt = new Date(d);
   return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
@@ -141,7 +141,7 @@ const YearlyHeatmap = ({ heatmapData = [], currentStreak = 0, longestStreak = 0 
   const busiestMonth = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0];
   const busiestMonthLabel = busiestMonth
     ? (() => { const [y, m] = busiestMonth[0].split('-'); return `${MONTHS[parseInt(m, 10) - 1]} ${y}`; })()
-    : '—';
+    : '-';
   const busiestMonthCount = busiestMonth ? busiestMonth[1] : 0;
 
   // Best day of week
@@ -149,7 +149,7 @@ const YearlyHeatmap = ({ heatmapData = [], currentStreak = 0, longestStreak = 0 
   for (let i = 1; i < 7; i++) {
     if (dayCounts[i] > dayCounts[bestDayIdx]) bestDayIdx = i;
   }
-  const bestDayName = dayCounts[bestDayIdx] > 0 ? DAYS_FULL[bestDayIdx] : '—';
+  const bestDayName = dayCounts[bestDayIdx] > 0 ? DAYS_FULL[bestDayIdx] : '-';
   const bestDaySessions = dayCounts[bestDayIdx];
 
   // Build weeks array (Sun–Sat columns)
@@ -651,7 +651,7 @@ const ProfilePage = ({ defaultTab }) => {
     [profile?.effectiveTotalSolved, profile?.totalSolved]
   );
 
-  // Member since — use createdAt from user if available
+  // Member since: use createdAt from user if available
   const memberSince = user?.createdAt ? fmtMonthYear(user.createdAt) : null;
 
   const toast = useToast();
@@ -781,7 +781,7 @@ const ProfilePage = ({ defaultTab }) => {
 
       {/* ── Hero Banner ─────────────────────────────────────────── */}
       <Reveal delay={0} y={15}>
-        <div className="bg-gradient-to-br from-surface via-surface to-surface-2/60 border border-line/90 shadow-md rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+        <div className="card-chai rounded-2xl p-5 sm:p-7 relative overflow-hidden">
           {/* Ambient Lighting Gradients */}
           <div className="absolute -top-24 -right-24 w-80 h-80 bg-accent/8 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-easy/6 rounded-full blur-3xl pointer-events-none" />
@@ -797,7 +797,7 @@ const ProfilePage = ({ defaultTab }) => {
                     <img
                       src={user.avatar}
                       alt={user?.name || 'User'}
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 shadow-sm transition-all"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-card-edge transition-all"
                       style={{
                         borderColor: rank.color,
                         boxShadow: `0 0 20px -4px ${rank.color}35`,
@@ -806,7 +806,7 @@ const ProfilePage = ({ defaultTab }) => {
                     />
                   ) : (
                     <div
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold transition-all bg-surface-2 border-2 shadow-sm"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold transition-all bg-surface-2 border border-card-edge"
                       style={{
                         borderColor: rank.color,
                         color: rank.color,
@@ -922,7 +922,7 @@ const ProfilePage = ({ defaultTab }) => {
                   onClick={() => handleTabChange('platforms')}
                   className={`text-xs flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 rounded-xl font-medium transition-all cursor-pointer ${
                     activeTab === 'platforms'
-                      ? 'btn-primary shadow-sm'
+                      ? 'btn-asym'
                       : 'btn-secondary text-text hover:border-accent/40'
                   }`}
                   title="Connect and manage LeetCode, Codeforces, GFG, CodeChef"
@@ -964,49 +964,49 @@ const ProfilePage = ({ defaultTab }) => {
 
       {/* ── Workspace Tab Strip ─────────────────────────────────── */}
       <Reveal delay={20} y={10}>
-        <div className="flex items-center gap-2 p-1.5 bg-surface border border-line/80 rounded-2xl overflow-x-auto no-scrollbar shadow-xs">
+        <div className="flex items-center gap-1.5 p-1.5 bg-surface-2 border border-line rounded-xl overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => handleTabChange('overview')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'overview'
-                ? 'bg-accent text-white shadow-md shadow-accent/25'
-                : 'text-secondary hover:text-text hover:bg-surface-2'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Target className="w-3.5 h-3.5" />
-            <span>Overview & Goals</span>
+            <span>Overview & goals</span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange('platforms')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'platforms'
-                ? 'bg-accent text-white shadow-md shadow-accent/25'
-                : 'text-secondary hover:text-text hover:bg-surface-2'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
-            <span>Connected Platforms</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-              activeTab === 'platforms' ? 'bg-white/20 text-white' : 'bg-accent/15 text-accent'
+            <span>Connected platforms</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-medium ${
+              activeTab === 'platforms' ? 'bg-accent/15 text-accent border border-accent/25' : 'bg-surface-3 text-muted'
             }`}>
-              4 Hubs
+              4 hubs
             </span>
           </button>
           <button
             type="button"
             onClick={() => handleTabChange('milestones')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'milestones'
-                ? 'bg-accent text-white shadow-md shadow-accent/25'
-                : 'text-secondary hover:text-text hover:bg-surface-2'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Trophy className="w-3.5 h-3.5" />
-            <span>Milestones & Badges</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-              activeTab === 'milestones' ? 'bg-white/20 text-white' : 'bg-surface-2 text-secondary'
+            <span>Milestones & badges</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-medium ${
+              activeTab === 'milestones' ? 'bg-accent/15 text-accent border border-accent/25' : 'bg-surface-3 text-muted'
             }`}>
               {profile?.badges?.length ?? 0}/{ALL_MILESTONES.length}
             </span>
@@ -1014,16 +1014,16 @@ const ProfilePage = ({ defaultTab }) => {
           <button
             type="button"
             onClick={() => handleTabChange('activity')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'activity'
-                ? 'bg-accent text-white shadow-md shadow-accent/25'
-                : 'text-secondary hover:text-text hover:bg-surface-2'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>Activity & Analytics</span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-              activeTab === 'activity' ? 'bg-white/20 text-white' : 'bg-surface-2 text-secondary'
+            <span>Activity & analytics</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-medium ${
+              activeTab === 'activity' ? 'bg-accent/15 text-accent border border-accent/25' : 'bg-surface-3 text-muted'
             }`}>
               {heatmap.length}d
             </span>
@@ -1031,14 +1031,14 @@ const ProfilePage = ({ defaultTab }) => {
           <button
             type="button"
             onClick={() => handleTabChange('settings')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-accent text-white shadow-md shadow-accent/25'
-                : 'text-secondary hover:text-text hover:bg-surface-2'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Data & Settings</span>
+            <span>Data & settings</span>
           </button>
         </div>
       </Reveal>
@@ -1089,7 +1089,7 @@ const ProfilePage = ({ defaultTab }) => {
                     : '0';
                   const attPerSolve = profile?.totalSolved > 0
                     ? (profile.totalAttempts / profile.totalSolved).toFixed(1)
-                    : '—';
+                    : '-';
                   const easy = profile?.solvedByDifficulty?.easy ?? 0;
                   const med = profile?.solvedByDifficulty?.medium ?? 0;
                   const hard = profile?.solvedByDifficulty?.hard ?? 0;
@@ -1358,7 +1358,7 @@ const ProfilePage = ({ defaultTab }) => {
                 </div>
                 <div className="p-3 rounded-lg bg-surface-2/40 border border-line">
                   <span className="text-xs text-muted block">Email Address</span>
-                  <span className="text-xs font-semibold text-text mt-0.5 block truncate">{user?.email || '—'}</span>
+                  <span className="text-xs font-semibold text-text mt-0.5 block truncate">{user?.email || '-'}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-2/40 border border-line">
                   <span className="text-xs text-muted block">Account Status</span>

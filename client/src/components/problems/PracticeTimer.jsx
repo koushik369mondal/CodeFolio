@@ -193,7 +193,7 @@ const PracticeTimer = ({ onLogWithTime, problemTitle = '' }) => {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className={`h-14 px-8 rounded-2xl text-sm font-bold flex items-center gap-2.5 transition-all cursor-pointer shadow-lg active:scale-95 ${
+            className={`h-14 px-8 rounded-2xl text-sm font-bold flex items-center gap-2.5 transition-all cursor-pointer active:scale-95 ${
               isRunning
                 ? 'bg-surface-2 border border-line text-text hover:bg-surface-3'
                 : 'btn-primary'
@@ -243,8 +243,8 @@ const PracticeTimer = ({ onLogWithTime, problemTitle = '' }) => {
   ) : null;
 
   return (
-    <div className={`overflow-hidden border border-line bg-surface rounded-2xl transition-all duration-300 shadow-sm ${
-      isRunning ? 'border-accent/50 shadow-[0_0_24px_rgba(255,161,22,0.12)]' : ''
+    <div className={`overflow-hidden card-chai rounded-2xl transition-all duration-300 ${
+      isRunning ? 'border-accent/50' : ''
     }`}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3.5 border-b border-line bg-surface-2/30 gap-3">
@@ -382,9 +382,9 @@ const PracticeTimer = ({ onLogWithTime, problemTitle = '' }) => {
             <button
               type="button"
               onClick={handleTogglePlay}
-              className={`h-11 px-5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-sm active:scale-95 ${
+              className={`h-11 px-5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer active:scale-95 ${
                 isRunning
-                  ? 'bg-accent text-bg hover:brightness-110 shadow-accent/20'
+                  ? 'bg-accent text-bg hover:brightness-110'
                   : 'btn-primary'
               }`}
             >
@@ -417,7 +417,7 @@ const PracticeTimer = ({ onLogWithTime, problemTitle = '' }) => {
               <button
                 type="button"
                 onClick={handleLogAttempt}
-                className="h-11 px-4 rounded-xl bg-success/15 hover:bg-success/25 border border-success/35 text-success text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+                className="h-11 px-4 rounded-xl bg-success/15 hover:bg-success/25 border border-success/35 text-success text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Log Attempt ({elapsedMinutes}m)</span>

@@ -2,11 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 /**
- * AnimatedNumber — animates from start to target value using GSAP power2.out easing.
- * @param {number} value      — target number
- * @param {number} duration   — duration in ms or seconds (default 0.9s / 900ms)
- * @param {string} suffix     — e.g. '%'
- * @param {string} className  — extra classes
+ * AnimatedNumber: animates from start to target value using GSAP power2.out easing.
+ * @param {number} value: target number
+ * @param {number} duration: duration in ms or seconds (default 0.9s / 900ms)
+ * @param {string} suffix: e.g. '%'
+ * @param {string} className: extra classes
  */
 const AnimatedNumber = ({ value = 0, duration = 900, suffix = '', className = '' }) => {
   const [display, setDisplay] = useState(0);

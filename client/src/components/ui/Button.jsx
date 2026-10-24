@@ -1,47 +1,52 @@
 import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
+/**
+ * ChaiUI Button
+ * - solid: White on dark asymmetric button (btn-asym), one per screen, with ArrowUpRight
+ * - outline: Mirrored asymmetric corners (btn-asym-mirror)
+ * - secondary: Neutral soft button for cards and toolbars
+ * - ghost: Minimal transparent action
+ * - danger: Red fill only for destructive confirmations
+ */
 const variants = {
-  primary:   'bg-accent text-bg font-semibold hover:bg-accent-hover active:opacity-95 transition-colors cursor-pointer',
-  secondary: 'bg-surface-2 text-text border border-line hover:bg-surface active:opacity-95 transition-colors cursor-pointer',
-  ghost:     'bg-transparent hover:bg-surface-2 border border-transparent text-text-secondary hover:text-text transition-colors cursor-pointer',
-  danger:    'bg-danger/10 hover:bg-danger/20 border border-danger/30 text-danger transition-colors cursor-pointer',
-  outline:   'bg-transparent border border-line hover:border-accent text-text-secondary hover:text-accent transition-colors cursor-pointer',
-  success:   'bg-success/10 hover:bg-success/20 border border-success/30 text-success transition-colors cursor-pointer',
+  solid:     'btn-primary bg-accent text-white hover:bg-accent-hover font-medium rounded-lg shadow-sm transition-all',
+  primary:   'btn-primary bg-accent text-white hover:bg-accent-hover font-medium rounded-lg shadow-sm transition-all',
+  outline:   'border border-line bg-transparent text-foreground hover:bg-surface-2 hover:border-accent/40 font-medium rounded-lg transition-all',
+  secondary: 'bg-surface-2 text-text border border-line hover:bg-surface-3 hover:border-accent/30 font-medium rounded-lg transition-all',
+  soft:      'bg-surface-2 text-text border border-line hover:bg-surface-3 hover:border-accent/30 font-medium rounded-lg transition-all',
+  ghost:     'bg-transparent text-text-secondary hover:text-text hover:bg-surface-2 font-medium rounded-lg transition-all',
+  danger:    'bg-red-600 text-white hover:bg-red-700 font-medium rounded-lg transition-all',
 };
 
 const sizes = {
-  xs: 'px-2.5 py-1 text-xs gap-1 rounded-lg',
-  sm: 'px-3 py-1.5 text-xs gap-1.5 rounded-lg',
-  md: 'px-4 py-2 text-sm gap-2 rounded-lg',
-  lg: 'px-5 py-2.5 text-sm gap-2 rounded-lg',
+  xs: 'px-2.5 py-1 text-xs gap-1 min-h-[1.75rem]',
+  sm: 'px-3 py-1.5 text-xs gap-1.5 min-h-[2rem]',
+  md: 'px-4 py-2 text-sm gap-2 min-h-[2.25rem]',
+  lg: 'px-5 py-2.5 text-base gap-2.5 min-h-[2.5rem]',
 };
 
-/**
- * Button — unified interactive button component.
- * @param {string} variant — primary | secondary | ghost | danger | outline | success
- * @param {string} size    — xs | sm | md | lg
- * @param {bool}   loading — shows spinner
- * @param {bool}   fullWidth — w-full
- */
 const Button = ({
-  variant = 'primary',
-  size = 'sm',
+  variant = 'secondary',
+  size = 'md',
   loading = false,
   fullWidth = false,
   disabled = false,
+  showArrow = false,
   className = '',
   children,
   ...props
 }) => {
+  const shouldRenderArrow = showArrow;
+
   return (
     <button
       disabled={disabled || loading}
       className={`
-        inline-flex items-center justify-center font-medium font-sans
-        transition-all duration-150 active:scale-[0.98] select-none
-        disabled:opacity-50 disabled:pointer-events-none
-        ${variants[variant] ?? variants.primary}
-        ${sizes[size] ?? sizes.sm}
+        inline-flex items-center justify-center select-none
+        transition-colors duration-200 disabled:opacity-50 disabled:pointer-events-none cursor-pointer
+        ${variants[variant] ?? variants.secondary}
+        ${sizes[size] ?? sizes.md}
         ${fullWidth ? 'w-full' : ''}
         ${className}
       `}
@@ -55,7 +60,14 @@ const Button = ({
           </svg>
           <span>Loading…</span>
         </>
-      ) : children}
+      ) : (
+        <>
+          {children}
+          {shouldRenderArrow && (
+            <ArrowUpRight className="size-4 shrink-0 -mr-0.5 opacity-80" aria-hidden="true" />
+          )}
+        </>
+      )}
     </button>
   );
 };

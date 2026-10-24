@@ -12,17 +12,18 @@ import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import PaginationBar from '../components/ui/PaginationBar';
 import Reveal from '../components/common/Reveal';
 import TiltCard from '../components/common/TiltCard';
+import Highlight from '../components/ui/Highlight';
 
-/* ── Difficulty / Status maps ─────────────────────────────────────── */
+/* ── Difficulty / Status maps (ChaiUI thin outlines) ────────────────────────── */
 const DIFF_STYLE = {
-  easy:   { text: 'text-easy',   bg: 'bg-easy/12 border-easy/25',   dot: 'bg-easy' },
-  medium: { text: 'text-medium', bg: 'bg-medium/12 border-medium/25', dot: 'bg-medium' },
-  hard:   { text: 'text-hard',   bg: 'bg-hard/12 border-hard/25',   dot: 'bg-hard' },
+  easy:   { text: 'text-emerald-400', bg: 'border-emerald-500/30 bg-transparent', dot: 'bg-emerald-400' },
+  medium: { text: 'text-yellow-400',  bg: 'border-yellow-500/30 bg-transparent',  dot: 'bg-yellow-400' },
+  hard:   { text: 'text-rose-400',    bg: 'border-rose-500/30 bg-transparent',    dot: 'bg-rose-400' },
 };
 const STATUS_CFG = {
-  solved:         { label: 'Solved',   dot: 'bg-success', text: 'text-success', bg: 'bg-success/12 border-success/25' },
-  struggled:      { label: 'Struggled',dot: 'bg-danger',  text: 'text-danger',  bg: 'bg-danger/12 border-danger/25' },
-  revisit_needed: { label: 'Revisit',  dot: 'bg-medium',  text: 'text-medium',  bg: 'bg-medium/12 border-medium/25' },
+  solved:         { label: 'Solved',   dot: 'bg-emerald-400', text: 'text-emerald-400', bg: 'border-emerald-500/30 bg-transparent' },
+  struggled:      { label: 'Struggled',dot: 'bg-rose-400',    text: 'text-rose-400',    bg: 'border-rose-500/30 bg-transparent' },
+  revisit_needed: { label: 'Revisit',  dot: 'bg-yellow-400',  text: 'text-yellow-400',  bg: 'border-yellow-500/30 bg-transparent' },
 };
 const PLATFORM_LABELS = {
   leetcode:   { label: 'LeetCode', short: 'LC', style: 'text-accent bg-accent/10 border-accent/20', dot: 'bg-accent' },
@@ -628,49 +629,57 @@ const ProblemsPage = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl font-semibold tracking-tight text-text">Practice</h1>
-              <span className="text-xs text-muted bg-surface-2 border border-line px-2.5 py-0.5 rounded-lg tabular-nums">
+              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">Practice</h1>
+              <span className="text-xs text-muted border border-card-edge px-2.5 py-0.5 rounded-full tabular-nums">
                 {stats.total} total
               </span>
 
-              {/* Quick Stat Chips — scrollable on mobile, inline on desktop */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-easy/12 border border-easy/25 text-easy shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-easy inline-block mr-1.5" />
+              {/* Quick Stat Chips (LeetCode developer palette) */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full font-mono">
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#00b8a3]/25 bg-[#00b8a3]/10 text-[#00b8a3] shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00b8a3] inline-block mr-1.5" />
                   <span>{stats.easy} Easy</span>
                 </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-medium/12 border border-medium/25 text-medium shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-medium inline-block mr-1.5" />
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#ffc01e]/25 bg-[#ffc01e]/10 text-[#ffc01e] shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ffc01e] inline-block mr-1.5" />
                   <span>{stats.medium} Med</span>
                 </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-hard/12 border border-hard/25 text-hard shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-hard inline-block mr-1.5" />
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#ff375f]/25 bg-[#ff375f]/10 text-[#ff375f] shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff375f] inline-block mr-1.5" />
                   <span>{stats.hard} Hard</span>
                 </span>
-                <span className="inline-flex text-xs px-2.5 py-0.5 rounded-full bg-success/12 border border-success/25 text-success items-center gap-1 shrink-0 tabular-nums">
-                  <CheckCircle2 className="w-3 h-3 text-success" />
+                <span className="inline-flex text-xs px-2.5 py-0.5 rounded-full border border-[#00b8a3]/25 bg-[#00b8a3]/10 text-[#00b8a3] items-center gap-1 shrink-0 tabular-nums">
+                  <CheckCircle2 className="w-3 h-3 text-[#00b8a3]" />
                   {stats.solved} Solved
                 </span>
               </div>
             </div>
-            <p className="text-xs text-muted mt-1">
-              Your centralized repository across topics, platforms, and difficulty tiers.
+            <p className="text-sm text-text-secondary mt-1">
+              Your centralized repository across topics, platforms, and <Highlight>difficulty tiers</Highlight>.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {/* View toggle (desktop only) */}
-            <div className="hidden sm:flex items-center gap-0.5 p-1 rounded-lg bg-surface-2 border border-line h-9">
+            {/* View toggle (Segmented control) */}
+            <div className="hidden sm:flex items-center p-1 rounded-lg border border-line bg-surface-2 h-9">
               <button
                 onClick={() => toggleView('table')}
-                className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'table' ? 'bg-accent text-bg font-semibold shadow-xs' : 'text-muted hover:text-text'}`}
+                className={`p-1.5 px-2.5 rounded text-xs transition-colors cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-surface text-accent font-semibold border border-line'
+                    : 'text-text-secondary hover:text-text'
+                }`}
                 title="Table view"
               >
                 <TableIcon />
               </button>
               <button
                 onClick={() => toggleView('grid')}
-                className={`p-1.5 rounded-md transition-all cursor-pointer ${viewMode === 'grid' ? 'bg-accent text-bg font-semibold shadow-xs' : 'text-muted hover:text-text'}`}
+                className={`p-1.5 px-2.5 rounded text-xs transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-surface text-accent font-semibold border border-line'
+                    : 'text-text-secondary hover:text-text'
+                }`}
                 title="Grid view"
               >
                 <GridIcon />
@@ -695,24 +704,25 @@ const ProblemsPage = () => {
               title="Pick a random problem to practice"
             >
               <Dices className="w-3.5 h-3.5 text-accent" />
-              <span className="hidden sm:inline">Pick Random</span>
+              <span className="hidden sm:inline">Pick random</span>
             </button>
 
+            {/* Add Problem Button */}
             <button
               onClick={handleOpenAdd}
               type="button"
-              className="btn-primary text-xs flex items-center gap-1"
+              className="btn-primary inline-flex h-9 items-center justify-center gap-1.5 px-4 text-xs font-medium cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Problem</span>
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Add problem</span>
             </button>
           </div>
         </div>
       </Reveal>
 
-      {/* ── Unified Modern Command & Filter Toolbar (Compact 1-Row Desktop) ── */}
+      {/* ── Unified Modern Command & Filter Toolbar ── */}
       <Reveal delay={50} y={12}>
-        <div className="p-2.5 sm:p-3 border border-line bg-surface rounded-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 shadow-xs">
+        <div className="card-chai p-2.5 sm:p-3 rounded-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
           {/* Search Bar with Shortcut Badge */}
           <div className="relative flex-1 min-w-[220px] max-w-full lg:max-w-md">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none flex items-center justify-center">

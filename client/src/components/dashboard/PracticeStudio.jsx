@@ -108,7 +108,7 @@ const PracticeStudio = ({
     .slice(0, 3);
 
   return (
-    <div className={`panel p-4 sm:p-5 flex flex-col justify-between h-full transition-all shadow-sm ${className}`}>
+    <div className={`card-chai p-4 sm:p-5 flex flex-col justify-between h-full transition-all ${className}`}>
       
       {/* ── ZONE 1: Today's Featured Problem (Hero Practice Target) ──── */}
       <div>

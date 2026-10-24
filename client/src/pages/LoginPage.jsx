@@ -161,32 +161,32 @@ const LoginPage = () => {
             <BrandLogo size="lg" />
           </div>
 
-          {/* High-Tech Auth Card */}
-          <div className="relative p-6 sm:p-7 rounded-2xl bg-surface/90 backdrop-blur-xl border border-line shadow-2xl overflow-hidden">
+          {/* ChaiUI Auth Card (No shadow, warm hairline) */}
+          <div className="relative p-6 sm:p-7 rounded-2xl card-chai overflow-hidden">
             {/* Terminal Window Header Bar */}
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-line/60 font-mono text-[11px] text-muted select-none">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-card-edge font-mono text-[11px] text-muted select-none">
               <div className="terminal-dots">
                 <span className="terminal-dot bg-rose-500/80" />
                 <span className="terminal-dot bg-amber-500/80" />
                 <span className="terminal-dot bg-emerald-500/80" />
               </div>
-              <span className="text-muted/70">session::auth_login.sh</span>
+              <span className="text-muted/70">auth_login.sh</span>
             </div>
 
             {/* Header */}
             <div className="mb-4 sm:mb-5">
-              <h1 className="text-2xl font-bold text-text tracking-tight">
+              <h1 className="text-2xl font-semibold text-foreground tracking-tight">
                 Welcome back
               </h1>
-              <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
+              <p className="text-xs text-muted mt-1 leading-relaxed">
                 Sign in to your account to continue your preparation
               </p>
             </div>
 
             {apiError && (
-              <div className="mb-3.5 flex items-start gap-2.5 p-3 rounded-lg bg-danger/10 border border-danger/25">
-                <span className="w-1.5 h-1.5 rounded-full bg-danger mt-1 shrink-0" />
-                <p className="text-xs text-danger leading-tight">{apiError}</p>
+              <div className="mb-3.5 flex items-start gap-2.5 p-3 rounded-lg border border-red-500/20 bg-red-500/[0.05]">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400 mt-1 shrink-0" />
+                <p className="text-xs text-red-400 leading-tight">{apiError}</p>
               </div>
             )}
 
@@ -201,9 +201,9 @@ const LoginPage = () => {
             {/* Hairline Divider */}
             <div className="relative my-4 text-center">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-line" />
+                <div className="w-full border-t border-card-edge" />
               </div>
-              <span className="relative px-3 text-xs uppercase tracking-wider text-text-secondary bg-surface">
+              <span className="relative px-3 text-xs text-muted bg-card">
                 or continue with email
               </span>
             </div>
@@ -211,11 +211,11 @@ const LoginPage = () => {
             {/* Email & Password Form */}
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               <div>
-                <label htmlFor="email" className="block text-xs font-medium text-text-secondary mb-1.5">
+                <label htmlFor="email" className="block text-xs font-medium text-muted mb-1.5">
                   Email address
                 </label>
                 <div className="relative group">
-                  <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-accent transition-colors" />
+                  <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-foreground transition-colors" />
                   <input
                     id="email"
                     type="email"
@@ -233,19 +233,19 @@ const LoginPage = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="password" className="text-xs font-medium text-text-secondary">
+                  <label htmlFor="password" className="text-xs font-medium text-muted">
                     Password
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(true)}
-                    className="text-xs text-accent hover:text-accent-hover transition-colors font-medium cursor-pointer"
+                    className="text-xs text-muted hover:text-foreground transition-colors font-medium cursor-pointer"
                   >
                     Forgot password?
                   </button>
                 </div>
                 <div className="relative group">
-                  <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-accent transition-colors" />
+                  <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none group-focus-within:text-foreground transition-colors" />
                   <input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -269,20 +269,20 @@ const LoginPage = () => {
                 {errors.password && <p className="mt-1.5 text-xs text-danger">{errors.password}</p>}
               </div>
 
-              {/* Submit Button */}
+              {/* Developer Action Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-primary w-full h-10 text-xs font-semibold"
+                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-bg/30 border-t-bg rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     <span>Signing in…</span>
                   </>
                 ) : (
                   <>
-                    <span>Sign in to Workspace</span>
+                    <span>Sign in to workspace</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -290,21 +290,21 @@ const LoginPage = () => {
             </form>
 
             {/* Instant 1-Click Demo Guest Access Card */}
-            <div className="mt-5 p-4 rounded-xl bg-surface-2 border border-line">
+            <div className="mt-5 p-4 rounded-xl border border-card-edge bg-white/[0.02]">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-surface border border-line flex items-center justify-center text-accent shrink-0">
+                  <div className="w-6 h-6 rounded-lg border border-card-edge flex items-center justify-center text-muted shrink-0">
                     <Zap className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-xs font-semibold text-text">Demo Guest Access</span>
+                  <span className="text-xs font-semibold text-foreground">Demo guest access</span>
                 </div>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-accent/12 text-accent border border-accent/25 tracking-wide shrink-0">
-                  1-CLICK
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-card-edge text-muted">
+                  1-click
                 </span>
               </div>
               
-              <p className="text-xs text-text-secondary mb-3 leading-relaxed">
-                Explore full developer dashboard with 35 preloaded coding problems & streaks without signing up.
+              <p className="text-xs text-muted mb-3 leading-relaxed">
+                Explore full developer dashboard with 35 preloaded coding problems and streaks without signing up.
               </p>
 
               <button
@@ -313,7 +313,7 @@ const LoginPage = () => {
                 onClick={handleInstantDemoLogin}
                 className="btn-secondary w-full h-9 text-xs font-medium"
               >
-                <span>Launch Instant Demo</span>
+                <span>Launch instant demo</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

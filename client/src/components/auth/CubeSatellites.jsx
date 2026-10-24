@@ -288,7 +288,7 @@ const CubeSatellites = ({
             }}
           >
             <span
-              className="absolute -left-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full shadow-sm"
+              className="absolute -left-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
               style={{
                 backgroundColor: data.accent,
                 boxShadow: `0 0 6px ${data.accent}`,
@@ -361,7 +361,7 @@ const CubeSatellites = ({
             }}
           >
             <span
-              className="absolute -right-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full shadow-sm"
+              className="absolute -right-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
               style={{
                 backgroundColor: data.accent,
                 boxShadow: `0 0 6px ${data.accent}`,
@@ -407,7 +407,7 @@ const CubeSatellites = ({
             }}
           >
             <span
-              className="absolute -right-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full shadow-sm"
+              className="absolute -right-0.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
               style={{
                 backgroundColor: data.accent,
                 boxShadow: `0 0 6px ${data.accent}`,

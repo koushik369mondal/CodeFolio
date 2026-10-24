@@ -24,21 +24,21 @@ const DIFFICULTY_CONFIG = {
 const STATUS_CONFIG = {
   solved: {
     label: 'Solved',
-    text: 'text-success',
-    bg: 'bg-success/12 border-success/25',
-    dot: 'bg-success',
+    text: 'text-emerald-400',
+    bg: 'border-emerald-500/30 bg-transparent',
+    dot: 'bg-emerald-400',
   },
   struggled: {
     label: 'Struggled',
-    text: 'text-danger',
-    bg: 'bg-danger/12 border-danger/25',
-    dot: 'bg-danger',
+    text: 'text-rose-400',
+    bg: 'border-rose-500/30 bg-transparent',
+    dot: 'bg-rose-400',
   },
   revisit_needed: {
-    label: 'Revisit Needed',
-    text: 'text-medium',
-    bg: 'bg-medium/12 border-medium/25',
-    dot: 'bg-medium',
+    label: 'Revisit',
+    text: 'text-yellow-400',
+    bg: 'border-yellow-500/30 bg-transparent',
+    dot: 'bg-yellow-400',
   },
 };
 
@@ -175,7 +175,7 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
   }
 
   return (
-    <div className="panel overflow-hidden border-line rounded-xl bg-surface shadow-md">
+    <div className="overflow-hidden border border-card-edge rounded-xl bg-card">
       {/* Table Terminal Window Top Bar */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-line bg-surface-2/60 font-mono text-xs select-none">
         <div className="flex items-center gap-2.5">
@@ -307,7 +307,7 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
                         )}
                       </div>
                     ) : (
-                      <span className="text-xs text-muted">—</span>
+                      <span className="text-xs text-muted">-</span>
                     )}
                   </td>
 

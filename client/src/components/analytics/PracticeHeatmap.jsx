@@ -137,7 +137,7 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
     if (consistencyPct >= 75) return { grade: 'A', label: 'Consistent', color: 'text-easy', bg: 'bg-easy/10', border: 'border-easy/30' };
     if (consistencyPct >= 55) return { grade: 'B', label: 'Regular', color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30' };
     if (consistencyPct >= 35) return { grade: 'C', label: 'Developing', color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/30' };
-    if (consistencyPct >= 15) return { grade: 'D', label: 'Sporadic', color: 'text-orange-400', bg: 'bg-orange-400/10', border: 'border-orange-400/30' };
+    if (consistencyPct >= 15) return { grade: 'D', label: 'Sporadic', color: 'text-yellow-500', bg: 'bg-transparent', border: 'border-yellow-500/30' };
     return { grade: 'F', label: 'Inactive', color: 'text-muted', bg: 'bg-surface-2', border: 'border-line' };
   }, [consistencyPct]);
 

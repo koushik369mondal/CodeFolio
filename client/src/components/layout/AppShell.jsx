@@ -27,6 +27,7 @@ import {
   Repeat,
 } from 'lucide-react';
 import { scrollToTop } from '../common/SmoothScroll';
+import Backdrop from '../common/Backdrop';
 
 /**
  * Universal active-state resolver supporting tab query parameters and hash anchors.
@@ -76,7 +77,7 @@ export const checkIsActive = (to, location) => {
 export const NAV_SECTIONS = [
   {
     id: 'workspace',
-    title: '// Workspace',
+    title: 'Workspace',
     items: [
       { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
       { to: '/practice', label: 'Practice', Icon: Code2 },
@@ -85,7 +86,7 @@ export const NAV_SECTIONS = [
   },
   {
     id: 'insights',
-    title: '// Insights',
+    title: 'Insights',
     items: [
       { to: '/overview#skills', label: 'Skills', Icon: Cpu },
       { to: '/analytics', label: 'Analytics', Icon: BarChart3 },
@@ -93,7 +94,7 @@ export const NAV_SECTIONS = [
   },
   {
     id: 'connections',
-    title: '// Connections',
+    title: 'Connections',
     items: [
       { to: '/platforms', label: 'Platforms', Icon: Globe },
     ],
@@ -144,7 +145,7 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
       <div
         onClick={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
-        className="relative z-50 mx-3 mt-16 sm:mx-0 sm:mt-[62px] sm:self-end sm:mr-4 w-auto sm:w-80 rounded-2xl bg-surface/98 backdrop-blur-2xl border border-line shadow-2xl p-3 animate-in fade-in zoom-in-95 duration-150 select-none max-w-sm"
+        className="relative z-50 mx-3 mt-16 sm:mx-0 sm:mt-[62px] sm:self-end sm:mr-4 w-auto sm:w-80 rounded-2xl bg-card/98 backdrop-blur-2xl border border-card-edge p-3 animate-in fade-in zoom-in-95 duration-150 select-none max-w-sm"
       >
         {/* User Info Header with Close (X) button */}
         <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-2/60 border border-line/50 mb-2.5">
@@ -339,17 +340,14 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
         to={to}
         onClick={() => handleNavClick(to)}
         className={`
-          group relative flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-xs
+          group relative flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-xs
           transition-all duration-150 select-none
           ${active
-            ? 'bg-gradient-to-r from-accent/15 via-accent/6 to-transparent text-accent font-semibold border border-accent/25 shadow-[0_0_12px_rgba(245,158,11,0.12)]'
-            : 'text-text-secondary hover:text-text hover:bg-surface-2/60 border border-transparent'
+            ? 'bg-accent/12 text-accent font-semibold border border-accent/25'
+            : 'text-text-secondary hover:text-text hover:bg-surface-2 border border-transparent'
           }
         `}
       >
-        {active && (
-          <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-accent shadow-[0_0_8px_#f59e0b]" />
-        )}
         <span className={`shrink-0 transition-colors ${active ? 'text-accent' : 'text-text-secondary group-hover:text-text'}`}>
           <NavIcon className="w-4 h-4" />
         </span>
@@ -357,7 +355,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
           <>
             <span className="truncate flex-1 tracking-tight">{label}</span>
             {badge > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent text-bg tabular-nums shadow-xs leading-none">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-accent/15 text-accent border border-accent/25 tabular-nums leading-none">
                 {badge > 99 ? '99+' : badge}
               </span>
             )}
@@ -365,9 +363,9 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
         ) : (
           <>
             {badge > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent nav-active-glow" />
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-neutral-300" />
             )}
-            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50 flex items-center gap-2">
+            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50 flex items-center gap-2">
               <span>{label}</span>
               {badge > 0 && (
                 <span className="px-1.5 py-0.5 rounded-md bg-accent/20 text-accent text-[10px] font-mono font-bold">
@@ -415,7 +413,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
             aria-label="Expand sidebar"
           >
             <ChevronRight className="w-4 h-4" />
-            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+            <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
               Expand sidebar
             </span>
           </button>
@@ -505,7 +503,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
                   {initials}
                 </div>
               )}
-              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                 {user?.name || 'Profile'}
               </span>
             </NavLink>
@@ -515,7 +513,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               aria-label="Settings"
             >
               <Settings className="w-4 h-4" />
-              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                 Settings
               </span>
             </NavLink>
@@ -525,7 +523,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               aria-label="Sign out"
             >
               <LogOut className="w-4 h-4" />
-              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-surface border border-line text-text text-xs font-medium whitespace-nowrap shadow-xl opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
+              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
                 Sign out
               </span>
             </button>
@@ -570,7 +568,7 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
   );
 };
 
-/* ── AppShell — top-level layout wrapper ─────────────────────────── */
+/* ── AppShell: top-level layout wrapper ─────────────────────────── */
 const AppShell = ({ children }) => {
   const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
@@ -773,7 +771,7 @@ const AppShell = ({ children }) => {
     window.dispatchEvent(new CustomEvent('problem-created'));
   };
 
-  // Public pages — no sidebar
+// Public pages: no sidebar
   if (!isAuthenticated) {
     return (
       <div className="min-h-dvh flex flex-col text-text bg-bg">
@@ -873,24 +871,24 @@ const AppShell = ({ children }) => {
             {streak != null && streak > 0 && (
               <NavLink
                 to="/profile"
-                className="hidden min-[380px]:flex items-center gap-1.5 h-9 px-2.5 rounded-full bg-accent/12 hover:bg-accent/20 border border-accent/30 text-xs font-semibold tabular-nums text-accent transition-all duration-150 shadow-xs hover:shadow-[0_0_10px_rgba(255,161,22,0.2)] active:scale-95"
+                className="hidden min-[380px]:flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-line bg-surface-2 text-xs font-mono font-medium tabular-nums text-text-secondary hover:text-text hover:border-accent/40 transition-colors"
                 title={`${streak} day practice streak`}
               >
-                <Flame className="w-4 h-4 text-accent animate-pulse" />
+                <Flame className="w-3.5 h-3.5 text-accent" />
                 <span>{streak}d</span>
               </NavLink>
             )}
 
-            {/* Quick Add Problem Button: glowing circular beacon on mobile, pill on sm+ */}
+            {/* Quick Add Problem Button */}
             <button
               type="button"
               onClick={() => setIsQuickAddOpen(true)}
-              className="flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3.5 sm:py-1.5 rounded-full sm:rounded-xl bg-gradient-to-tr from-accent via-[#ffaa2b] to-[#ffb84d] hover:brightness-105 active:scale-90 text-[#1a1a1a] text-xs font-bold transition-all duration-150 cursor-pointer shadow-[0_2px_10px_rgba(255,161,22,0.3)] hover:shadow-[0_2px_14px_rgba(255,161,22,0.45)] gap-1.5 border border-accent/50 group"
+              className="btn-primary inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-xs font-medium cursor-pointer shrink-0"
               aria-label="Create new problem"
               title="Create new problem"
             >
-              <Plus className="w-4 h-4 stroke-[3] transition-transform duration-200 group-hover:rotate-90" />
-              <span className="hidden sm:inline font-semibold">New Problem</span>
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="hidden sm:inline">New problem</span>
             </button>
 
             {/* User Profile Avatar & Dropdown Trigger */}
@@ -951,14 +949,30 @@ const AppShell = ({ children }) => {
           </div>
         </header>
 
-        {/* ── Scrollable Body Area ────────────────────────── */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="flex-1 p-3.5 sm:p-5 md:p-6 lg:p-8 pb-20 sm:pb-24 md:pb-28 lg:pb-8 max-w-7xl w-full mx-auto outline-none focus:outline-none"
-        >
-          {children}
-        </main>
+        {/* ── Scrollable Body Area with ChaiUI Backdrop ────────────────────────── */}
+        <div className="relative isolate overflow-x-clip flex-1 flex flex-col">
+          <Backdrop />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 sm:pb-24 md:pb-28 lg:pb-12 max-w-6xl w-full mx-auto outline-none focus:outline-none"
+          >
+            {children}
+          </main>
+
+          {/* ChaiUI Footer with 10% faded hairline */}
+          <footer className="relative max-w-6xl w-full mx-auto px-6 py-8 mt-auto text-xs text-muted chai-footer-hairline flex flex-col sm:flex-row items-center justify-between gap-3 select-none">
+            <div className="flex items-center gap-2">
+              <span className="font-brand text-sm font-medium text-foreground">codefolio<span className="text-orange-500 font-bold">.</span></span>
+              <span className="text-muted/60">·</span>
+              <span>Consistent problem solving and spaced recall.</span>
+            </div>
+            <div className="flex items-center gap-4 text-muted/70 text-[11px]">
+              <span>Dark default</span>
+              <span>v2.4</span>
+            </div>
+          </footer>
+        </div>
 
         {/* ── Fixed Bottom Tab Bar Navigation (< lg) ── */}
         <nav

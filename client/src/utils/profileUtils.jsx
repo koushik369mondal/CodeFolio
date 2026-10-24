@@ -19,7 +19,7 @@ export const RANKS = [
 
 /**
  * Get current rank + next rank info for a given solved count.
- * @param {number} solved — total problems solved
+ * @param {number} solved: total problems solved
  * @returns {{ label, Icon, color, min, next, progress }}
  */
 export const getRank = (solved) => {

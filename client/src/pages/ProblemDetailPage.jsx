@@ -65,49 +65,42 @@ const PLATFORM_CONFIG = {
     label: 'LeetCode',
     short: 'LC',
     style: 'text-accent bg-accent/10 border-accent/20',
-    glow: 'shadow-[0_0_25px_rgba(255,161,22,0.10)]',
     ring: 'border-accent/25',
   },
   codeforces: {
     label: 'Codeforces',
     short: 'CF',
     style: 'text-[#2196F3] bg-[#2196F3]/10 border-[#2196F3]/20',
-    glow: 'shadow-[0_0_25px_rgba(33,150,243,0.10)]',
     ring: 'border-[#2196F3]/25',
   },
   gfg: {
     label: 'GeeksforGeeks',
     short: 'GFG',
     style: 'text-easy bg-easy/10 border-easy/20',
-    glow: 'shadow-[0_0_25px_rgba(16,185,129,0.10)]',
     ring: 'border-easy/25',
   },
   codechef: {
     label: 'CodeChef',
     short: 'CC',
     style: 'text-[#D4A373] bg-[#8B572A]/15 border-[#8B572A]/30',
-    glow: 'shadow-[0_0_25px_rgba(212,163,115,0.10)]',
     ring: 'border-[#8B572A]/30',
   },
   hackerrank: {
     label: 'HackerRank',
     short: 'HR',
     style: 'text-success bg-success/10 border-success/20',
-    glow: 'shadow-[0_0_25px_rgba(22,163,74,0.10)]',
     ring: 'border-success/25',
   },
   atcoder: {
     label: 'AtCoder',
     short: 'AC',
     style: 'text-medium bg-medium/10 border-medium/20',
-    glow: 'shadow-[0_0_25px_rgba(99,102,241,0.10)]',
     ring: 'border-medium/25',
   },
   other: {
     label: 'External',
     short: 'Ext',
     style: 'text-muted bg-surface-2 border-line',
-    glow: '',
     ring: 'border-line',
   },
 };
@@ -325,7 +318,7 @@ const ProblemDetailPage = () => {
       </div>
 
       {/* Main Problem Telemetry HUD Banner */}
-      <div className={`p-4 sm:p-5 relative overflow-hidden bg-surface rounded-xl border transition-all duration-300 ${platformCfg.ring} ${platformCfg.glow} space-y-4`}>
+      <div className="card-chai rounded-xl p-4 sm:p-5 relative overflow-hidden space-y-4">
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={diffCfg.variant} size="sm">{diffCfg.label}</Badge>
@@ -460,15 +453,17 @@ const ProblemDetailPage = () => {
           <button
             type="button"
             onClick={() => setActiveTab('practice')}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-md text-xs font-medium flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'practice'
-                ? 'bg-surface text-text shadow-xs border border-line'
-                : 'text-muted hover:text-text'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>Practice & History</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-surface-3 text-muted tabular-nums">
+            <span>Practice & history</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
+              activeTab === 'practice' ? 'bg-accent/15 text-accent border border-accent/25' : 'bg-surface-3 text-muted'
+            }`}>
               {attempts.length}
             </span>
           </button>
@@ -476,14 +471,14 @@ const ProblemDetailPage = () => {
           <button
             type="button"
             onClick={() => setActiveTab('solution')}
-            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-md text-xs font-medium flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'solution'
-                ? 'bg-surface text-text shadow-xs border border-line'
-                : 'text-muted hover:text-text'
+                ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                : 'text-text-secondary hover:text-text'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>Optimal Solution</span>
+            <span>Optimal solution</span>
             {problem.solutionCode && (
               <span className="text-[10px] px-1.5 py-0.2 rounded bg-success/15 text-success font-mono font-medium">
                 Saved
@@ -503,7 +498,7 @@ const ProblemDetailPage = () => {
             className="btn-primary text-xs flex items-center justify-center gap-1.5 cursor-pointer h-8.5 px-3 self-stretch sm:self-auto"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Log Practice Attempt</span>
+            <span>Log practice attempt</span>
           </button>
         )}
       </div>

@@ -50,19 +50,19 @@ const STATUS_CONFIG = {
 const getUrgencyBadge = (score) => {
   if (score >= 3.0) {
     return {
-      label: 'Critical Overdue',
-      style: 'bg-danger/12 text-danger border-danger/25',
+      label: 'Critical overdue',
+      style: 'border-rose-500/30 text-rose-400 bg-transparent',
     };
   }
   if (score >= 2.0) {
     return {
-      label: 'High Urgency',
-      style: 'bg-medium/12 text-medium border-medium/25',
+      label: 'High urgency',
+      style: 'border-yellow-500/30 text-yellow-400 bg-transparent',
     };
   }
   return {
-    label: 'Recall Due',
-    style: 'bg-success/12 text-success border-success/25',
+    label: 'Recall due',
+    style: 'border-emerald-500/30 text-emerald-400 bg-transparent',
   };
 };
 
@@ -264,7 +264,7 @@ const RevisionTable = ({ queue, onOpenLog, onQuickLog, startIndex = 0 }) => {
                         )}
                       </div>
                     ) : (
-                      <span className="text-xs text-muted">—</span>
+                      <span className="text-xs text-muted">-</span>
                     )}
                   </td>
 

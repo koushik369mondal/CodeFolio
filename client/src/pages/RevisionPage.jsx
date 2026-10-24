@@ -10,6 +10,7 @@ import RevisionTable from '../components/RevisionTable';
 import PaginationBar from '../components/ui/PaginationBar';
 import Reveal from '../components/common/Reveal';
 import TiltCard from '../components/common/TiltCard';
+import Highlight from '../components/ui/Highlight';
 import {
   CheckCircle2,
   Flame,
@@ -23,6 +24,7 @@ import {
   Search,
   X,
   ArrowRight,
+  ArrowUpRight,
   Filter,
   Globe,
 } from 'lucide-react';
@@ -256,7 +258,7 @@ const RevisionPage = () => {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text flex items-center gap-2">
-                <span>Review Queue</span>
+                <span>Review queue</span>
                 <RotateCcw className="w-4 h-4 text-accent" />
               </h1>
               {!isLoading && queue.length > 0 && (
@@ -266,7 +268,7 @@ const RevisionPage = () => {
               )}
             </div>
             <p className="text-xs text-muted mt-1">
-              Spaced repetition schedules prioritized by forgetting curves and past struggle.
+              Spaced repetition schedules prioritized by <Highlight>forgetting curves</Highlight> and past struggle.
             </p>
           </div>
 
@@ -285,7 +287,7 @@ const RevisionPage = () => {
       {/* ── Spaced Repetition Formula Explainer ───────────────────────── */}
       {showFormula && (
         <Reveal delay={40} y={12}>
-          <div className="p-5 sm:p-6 space-y-4 border border-line bg-surface rounded-xl animate-fade-in">
+          <div className="p-5 sm:p-6 space-y-4 card-chai rounded-xl animate-fade-in">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-text tracking-tight flex items-center gap-2">
                 <span>Deterministic Spaced Repetition Engine</span>
@@ -348,7 +350,7 @@ const RevisionPage = () => {
       {/* ── Unified Revision Command & Filter Panel ─────────────────── */}
       {!isLoading && !error && queue.length > 0 && (
         <Reveal delay={60} y={12}>
-          <div className="p-3.5 sm:p-4 border border-line bg-surface rounded-xl space-y-3.5">
+          <div className="p-3.5 sm:p-4 card-chai rounded-xl space-y-3.5">
             {/* Top Row: Overdue Count & Status Recall Drill Filters */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -357,34 +359,34 @@ const RevisionPage = () => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-text text-lg sm:text-xl leading-none tabular-nums">{summaryMetrics.total}</span>
-                    <span className="text-xs text-muted font-medium">Problems Overdue</span>
+                    <span className="font-bold text-text text-lg sm:text-xl leading-none tabular-nums font-mono">{summaryMetrics.total}</span>
+                    <span className="text-xs text-text-secondary font-medium">Problems overdue</span>
                   </div>
                   <p className="text-xs text-muted mt-0.5">Click a tier below to filter recall drill</p>
                 </div>
               </div>
 
               {/* Interactive Status Segmented Filter */}
-              <div className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-2 border border-line rounded-lg">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-surface-2 border border-line rounded-lg">
                 <button
                   type="button"
                   onClick={() => setStatusFilter('all')}
-                  className={`px-2.5 py-1 rounded-md text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === 'all'
-                      ? 'bg-surface text-text font-semibold border border-line shadow-xs'
-                      : 'text-muted hover:text-text'
+                      ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
+                      : 'text-text-secondary hover:text-text'
                   }`}
                 >
                   <span>All</span>
-                  <span className="text-xs px-1.5 py-0.2 rounded bg-surface tabular-nums">{summaryMetrics.total}</span>
+                  <span className="text-xs px-1.5 py-0.2 rounded bg-surface-3 tabular-nums">{summaryMetrics.total}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setStatusFilter('struggled')}
-                  className={`px-2.5 py-1 rounded-md text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === 'struggled'
-                      ? 'bg-danger/15 text-danger font-semibold border border-danger/30 shadow-xs'
+                      ? 'bg-danger/20 text-danger font-semibold border border-danger/40'
                       : 'text-danger/80 hover:text-danger'
                   }`}
                 >
@@ -395,9 +397,9 @@ const RevisionPage = () => {
                 <button
                   type="button"
                   onClick={() => setStatusFilter('revisit_needed')}
-                  className={`px-2.5 py-1 rounded-md text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === 'revisit_needed'
-                      ? 'bg-medium/15 text-medium font-semibold border border-medium/30 shadow-xs'
+                      ? 'bg-medium/20 text-medium font-semibold border border-medium/40'
                       : 'text-medium/80 hover:text-medium'
                   }`}
                 >
@@ -408,9 +410,9 @@ const RevisionPage = () => {
                 <button
                   type="button"
                   onClick={() => setStatusFilter('solved')}
-                  className={`px-2.5 py-1 rounded-md text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
                     statusFilter === 'solved'
-                      ? 'bg-success/15 text-success font-semibold border border-success/30 shadow-xs'
+                      ? 'bg-success/20 text-success font-semibold border border-success/40'
                       : 'text-success/80 hover:text-success'
                   }`}
                 >
@@ -534,17 +536,18 @@ const RevisionPage = () => {
 
       {/* ── Empty Queue (All Done!) ─────────────────────────────────── */}
       {!isLoading && !error && queue.length === 0 && (
-        <div className="border border-dashed p-12 sm:p-14 text-center border-line bg-surface rounded-xl">
+        <div className="card-chai p-12 sm:p-14 text-center rounded-xl">
           <div className="w-12 h-12 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center mx-auto mb-4 text-success">
             <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h2 className="text-base font-semibold text-text tracking-tight">Revision Queue is Completely Clear!</h2>
+          <h2 className="text-base font-semibold text-text tracking-tight">Revision queue is completely clear</h2>
           <p className="text-xs text-muted mt-1.5 max-w-md mx-auto leading-relaxed">
             All your cataloged problems are currently up to date with their optimal spaced-repetition recall cycles. Great job keeping your algorithmic recall sharp!
           </p>
           <div className="mt-5 flex items-center justify-center gap-3">
-            <Link to="/practice" className="btn-primary text-xs">
-              Browse Practice Catalog →
+            <Link to="/practice" className="btn-primary text-xs inline-flex items-center gap-1.5 px-4 py-2">
+              <span>Browse practice catalog</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
@@ -552,7 +555,7 @@ const RevisionPage = () => {
 
       {/* ── Empty Filter Results ─────────────────────────────────────── */}
       {!isLoading && !error && queue.length > 0 && filteredQueue.length === 0 && (
-        <div className="p-10 text-center border border-line bg-surface rounded-xl">
+        <div className="p-10 text-center card-chai rounded-xl">
           <p className="text-xs text-muted">No overdue problems match your selected filters.</p>
           <button
             type="button"
@@ -560,7 +563,7 @@ const RevisionPage = () => {
             className="btn-secondary text-xs mt-3.5 inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5 text-accent" />
-            <span>Reset Filters</span>
+            <span>Reset filters</span>
           </button>
         </div>
       )}

@@ -99,7 +99,7 @@ const PlatformConnectInput = ({
           type="button"
           disabled={isConnecting || !safeVal.trim()}
           onClick={onConnect}
-          className="btn-primary h-10 px-4 text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap active:scale-95 transition-transform flex items-center justify-center gap-1.5 shadow-sm"
+          className="btn-asym h-10 px-4 text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap active:scale-95 transition-transform flex items-center justify-center gap-1.5"
         >
           {isConnecting ? (
             <>
@@ -161,7 +161,7 @@ const BatchImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fade-in">
-      <div className="w-full max-w-lg bg-surface border border-line rounded-2xl p-6 shadow-2xl space-y-4">
+      <div className="w-full max-w-lg bg-card border border-card-edge rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-line/60 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
@@ -433,7 +433,7 @@ const PlatformSyncHub = ({ onSyncSuccess }) => {
   return (
     <div className="space-y-6">
       {/* ── Top Command Hub Ribbon ────────────────────────────────── */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-surface via-surface to-surface-2 border border-line/80 shadow-md relative overflow-hidden">
+      <div className="p-5 rounded-2xl card-chai relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-full bg-accent/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
@@ -465,7 +465,7 @@ const PlatformSyncHub = ({ onSyncSuccess }) => {
                 type="button"
                 disabled={isAnySyncing}
                 onClick={handleSyncAll}
-                className="btn-primary min-h-[40px] px-4.5 py-2 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 active:scale-95 shadow-md shadow-accent/20"
+                className="btn-asym min-h-[40px] px-4.5 py-2 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 active:scale-95"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing.all ? 'animate-spin' : ''}`} />
                 <span>{syncing.all ? 'Syncing All Accounts...' : `Sync All (${connectedCount} Linked)`}</span>
@@ -707,7 +707,7 @@ const PlatformSyncHub = ({ onSyncSuccess }) => {
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
                     <span className="text-[10px] text-muted font-mono block">Max Rating</span>
                     <span className="text-sm font-bold text-[#2196F3] tabular-nums">
-                      {status.codeforces.stats?.maxRating ?? '—'}
+                      {status.codeforces.stats?.maxRating ?? '-'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
@@ -834,7 +834,7 @@ const PlatformSyncHub = ({ onSyncSuccess }) => {
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
                     <span className="text-[10px] text-muted font-mono block">Inst. Rank</span>
                     <span className="text-sm font-bold text-text tabular-nums">
-                      {status.gfg.stats?.instituteRank ? `#${status.gfg.stats.instituteRank}` : '—'}
+                      {status.gfg.stats?.instituteRank ? `#${status.gfg.stats.instituteRank}` : '-'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
@@ -961,13 +961,13 @@ const PlatformSyncHub = ({ onSyncSuccess }) => {
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
                     <span className="text-[10px] text-muted font-mono block">Max Rating</span>
                     <span className="text-sm font-bold text-text tabular-nums">
-                      {status.codechef.stats?.highestRating ?? '—'}
+                      {status.codechef.stats?.highestRating ?? '-'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">
                     <span className="text-[10px] text-muted font-mono block">Global Rank</span>
                     <span className="text-sm font-bold text-text tabular-nums">
-                      {status.codechef.stats?.globalRank ? `#${status.codechef.stats.globalRank}` : '—'}
+                      {status.codechef.stats?.globalRank ? `#${status.codechef.stats.globalRank}` : '-'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-surface-2/40 border border-line/50 text-center">

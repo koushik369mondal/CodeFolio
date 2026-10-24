@@ -1,32 +1,35 @@
 import React from 'react';
 
+/**
+ * ChaiUI Badge
+ * Meaning uses colour as text or a thin outline (never heavy filled pills).
+ */
 const variantMap = {
-  default:  'bg-surface-2 border-line text-text-secondary',
-  accent:   'bg-accent/12 border-accent/25 text-accent',
-  easy:     'bg-easy/12 border-easy/25 text-easy',
-  medium:   'bg-medium/12 border-medium/25 text-medium',
-  hard:     'bg-hard/12 border-hard/25 text-hard',
-  emerald:  'bg-success/12 border-success/25 text-success',
-  amber:    'bg-medium/12 border-medium/25 text-medium',
-  red:      'bg-danger/12 border-danger/25 text-danger',
-  sapphire: 'bg-surface-2 border-line text-text',
-  gold:     'bg-medium/12 border-medium/25 text-medium',
-  online:   'bg-success/12 border-success/25 text-success',
+  default:  'border-line text-text-secondary bg-surface-2',
+  easy:     'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
+  medium:   'border-[#ffc01e]/25 text-[#ffc01e] bg-[#ffc01e]/10 font-mono',
+  hard:     'border-[#ff375f]/25 text-[#ff375f] bg-[#ff375f]/10 font-mono',
+  success:  'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
+  danger:   'border-[#ff375f]/25 text-[#ff375f] bg-[#ff375f]/10 font-mono',
+  special:  'border-purple-500/25 text-purple-400 bg-purple-500/10 font-mono',
+  accent:   'border-accent/25 text-accent bg-accent/10 font-mono',
+  online:   'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
 };
 
 const sizeMap = {
-  xs: 'px-2 py-0.5 text-xs gap-1',
-  sm: 'px-2.5 py-0.5 text-xs gap-1',
+  xs: 'px-2 py-0.5 text-[11px] gap-1',
+  sm: 'px-2.5 py-0.5 text-xs gap-1.5',
   md: 'px-3 py-1 text-xs gap-1.5',
 };
 
-/**
- * Badge — inline semantic label component.
- * @param {string} variant — default | accent | easy | medium | hard | emerald | amber | red | sapphire | gold | online
- * @param {string} size    — xs | sm | md
- * @param {node}   dot     — if truthy, renders a pulsing dot before children
- */
-const Badge = ({ variant = 'default', size = 'sm', dot = false, className = '', children, ...props }) => {
+const Badge = ({
+  variant = 'default',
+  size = 'sm',
+  dot = false,
+  className = '',
+  children,
+  ...props
+}) => {
   return (
     <span
       className={`inline-flex items-center font-medium rounded-full border whitespace-nowrap
@@ -37,12 +40,8 @@ const Badge = ({ variant = 'default', size = 'sm', dot = false, className = '', 
     >
       {dot && (
         <span className="relative flex h-1.5 w-1.5 shrink-0">
-          <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-            variant === 'online' ? 'bg-success' : 'bg-current'
-          }`} />
-          <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${
-            variant === 'online' ? 'bg-success' : 'bg-current'
-          }`} />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-current" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-current" />
         </span>
       )}
       {children}

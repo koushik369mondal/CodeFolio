@@ -1,11 +1,20 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from './ui/BrandLogo';
+import { ArrowUpRight } from 'lucide-react';
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -13,17 +22,23 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-surface">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-14">
-          {/* Brand */}
-          <div className="flex items-center gap-6">
+    <header
+      className={`sticky top-0 z-50 transition-[backdrop-filter,background,border-color] duration-300 ${
+        scrolled
+          ? 'bg-background/80 backdrop-blur-md border-b border-card-edge'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-6 sm:px-12">
+        <div className="flex items-center justify-between h-16">
+          {/* Brand & Desktop Navigation */}
+          <div className="flex items-center gap-8">
             <NavLink to="/overview" className="flex items-center">
               <BrandLogo size="md" />
             </NavLink>
 
             {isAuthenticated && (
-              <nav className="hidden md:flex items-center gap-1">
+              <nav className="hidden md:flex items-center gap-1.5">
                 {[
                   { to: '/overview', label: 'Overview' },
                   { to: '/practice', label: 'Practice' },
@@ -34,7 +49,11 @@ const Navbar = () => {
                     key={to}
                     to={to}
                     className={({ isActive }) =>
-                      `nav-item ${isActive ? 'nav-active' : ''}`
+                      `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'text-foreground bg-white/[0.06] border border-card-edge'
+                          : 'text-muted hover:text-foreground hover:bg-white/[0.03]'
+                      }`
                     }
                   >
                     {label}
@@ -44,37 +63,48 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Right */}
+          {/* Right Action Area */}
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                {/* User Status Badge */}
-                <NavLink to="/profile" className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-2 border border-line hover:border-line transition-colors">
-                  <span className="text-xs text-text-secondary max-w-[140px] truncate">
+                <NavLink
+                  to="/profile"
+                  className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-card-edge bg-white/[0.02] hover:bg-white/[0.05] transition-colors"
+                >
+                  <span className="text-xs text-muted max-w-[140px] truncate">
                     {user?.name || user?.email}
                   </span>
                 </NavLink>
-                <button type="button" onClick={handleLogout} className="btn-ghost">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="text-xs text-muted hover:text-foreground px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+                >
                   Sign out
                 </button>
               </>
             ) : (
               <>
-                <NavLink to="/login" className="btn-ghost">Log in</NavLink>
+                <NavLink
+                  to="/login"
+                  className="text-sm font-medium text-muted hover:text-foreground px-3 py-1.5 transition-colors"
+                >
+                  Log in
+                </NavLink>
                 <NavLink
                   to="/signup"
-                  className="btn-primary inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs"
+                  className="btn-primary inline-flex h-9 items-center gap-1.5 px-4 text-xs font-medium"
                 >
-                  Get started
+                  Get started <ArrowUpRight className="size-3.5 -mr-0.5" aria-hidden="true" />
                 </NavLink>
               </>
             )}
           </div>
         </div>
 
-        {/* Mobile nav */}
+        {/* Mobile Navigation */}
         {isAuthenticated && (
-          <nav className="flex md:hidden border-t border-line py-1.5 gap-1 overflow-x-auto">
+          <nav className="flex md:hidden border-t border-card-edge py-2 gap-1 overflow-x-auto">
             {[
               { to: '/overview', label: 'Overview' },
               { to: '/practice', label: 'Practice' },
@@ -85,8 +115,10 @@ const Navbar = () => {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `flex-shrink-0 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                    isActive ? 'text-accent bg-accent/12' : 'text-text-secondary hover:text-text'
+                  `shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'text-foreground bg-white/[0.08] border border-card-edge'
+                      : 'text-muted hover:text-foreground'
                   }`
                 }
               >

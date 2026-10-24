@@ -125,7 +125,7 @@ const TopicWeaknessChart = ({ topics = [], isLoading = false, error = null, onRe
               onClick={() => setViewMode('struggle')}
               className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer text-xs ${
                 viewMode === 'struggle'
-                  ? 'bg-danger/15 text-danger font-semibold border border-danger/30 shadow-xs'
+                  ? 'bg-danger/15 text-danger font-semibold border border-danger/30'
                   : 'text-muted hover:text-text'
               }`}
             >
@@ -144,7 +144,7 @@ const TopicWeaknessChart = ({ topics = [], isLoading = false, error = null, onRe
               onClick={() => setViewMode('mastery')}
               className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer text-xs ${
                 viewMode === 'mastery'
-                  ? 'bg-easy/15 text-easy font-semibold border border-easy/30 shadow-xs'
+                  ? 'bg-easy/15 text-easy font-semibold border border-easy/30'
                   : 'text-muted hover:text-text'
               }`}
             >

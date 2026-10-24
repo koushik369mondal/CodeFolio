@@ -9,6 +9,7 @@ function withOpacity(variableName) {
 }
 
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -16,16 +17,34 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"JetBrains Mono Variable"', '"Geist Mono"', 'ui-monospace', 'monospace'],
+        display: ['Inter', 'system-ui', 'sans-serif'],
+        montserrat: ['Montserrat', 'system-ui', 'sans-serif'],
+        brand: ['Onest', 'system-ui', 'sans-serif'],
       },
       colors: {
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
+        primary: {
+          DEFAULT: 'var(--primary)',
+          foreground: 'var(--primary-foreground)',
+        },
+        brand: 'var(--brand)',
+        highlight: 'var(--highlight)',
+        'card-edge': 'var(--card-edge)',
+        'card-edge-hover': 'var(--card-edge-hover)',
+        'card-fill': 'var(--card-fill)',
+
+        // Application semantic color mappings
         bg: withOpacity('--bg'),
         surface: {
           DEFAULT: withOpacity('--surface'),
           2: withOpacity('--surface-2'),
+          3: withOpacity('--surface-3'),
         },
         'surface-2': withOpacity('--surface-2'),
+        'surface-3': withOpacity('--surface-3'),
         line: withOpacity('--line'),
         text: {
           DEFAULT: withOpacity('--text'),
@@ -44,9 +63,10 @@ export default {
         success: withOpacity('--success'),
         danger: withOpacity('--danger'),
       },
-      boxShadow: {
-        modal: '0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
-        dropdown: '0 4px 12px rgba(0, 0, 0, 0.35)',
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
       },
     },
   },

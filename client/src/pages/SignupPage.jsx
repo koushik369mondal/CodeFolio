@@ -159,24 +159,24 @@ const SignupPage = () => {
             <BrandLogo size="lg" />
           </div>
 
-          {/* High-Tech Auth Card */}
-          <div className="relative p-7 sm:p-8 rounded-2xl bg-surface/90 backdrop-blur-xl border border-line shadow-2xl overflow-hidden">
+          {/* ChaiUI Auth Card (No shadow, warm hairline) */}
+          <div className="relative p-6 sm:p-7 rounded-2xl card-chai overflow-hidden">
             {/* Terminal Window Header Bar */}
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-line/60 font-mono text-[11px] text-muted select-none">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-card-edge font-mono text-[11px] text-muted select-none">
               <div className="terminal-dots">
                 <span className="terminal-dot bg-rose-500/80" />
                 <span className="terminal-dot bg-amber-500/80" />
                 <span className="terminal-dot bg-emerald-500/80" />
               </div>
-              <span className="text-muted/70">session::create_user.sh</span>
+              <span className="text-muted/70">create_user.sh</span>
             </div>
 
             {/* Header */}
             <div className="mb-6">
-              <h1 className="text-2xl font-bold text-text tracking-tight">
+              <h1 className="text-2xl font-semibold text-foreground tracking-tight">
                 Create your account
               </h1>
-              <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
+              <p className="text-xs text-muted mt-1 leading-relaxed">
                 Join engineers leveling up their algorithmic retention.
               </p>
             </div>
@@ -321,20 +321,20 @@ const SignupPage = () => {
                 )}
               </div>
 
-              {/* Submit Button */}
+              {/* Developer Action Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-primary w-full h-10 text-xs font-semibold"
+                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
-                    <span className="w-4 h-4 border-2 border-bg/30 border-t-bg rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     <span>Creating account…</span>
                   </>
                 ) : (
                   <>
-                    <span>Create Free Account</span>
+                    <span>Create free account</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
