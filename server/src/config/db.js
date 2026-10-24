@@ -10,8 +10,9 @@ const connectDB = async () => {
 
   if (mongoURI) {
     try {
-      // Use a fast timeout (2.5s) so developer startup isn't delayed if local MongoDB daemon is not running
-      const conn = await mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 2500 });
+      // Use a responsive timeout: 10s for remote cloud clusters (Atlas) or 2.5s for local daemon
+      const isRemote = mongoURI.includes('mongodb+srv') || !mongoURI.includes('localhost');
+      const conn = await mongoose.connect(mongoURI, { serverSelectionTimeoutMS: isRemote ? 10000 : 2500 });
       console.log(`✅ [Database]: MongoDB Connected: ${conn.connection.host}`);
       return;
     } catch (error) {
