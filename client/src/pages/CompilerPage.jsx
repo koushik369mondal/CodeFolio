@@ -22,6 +22,11 @@ import {
   Flame,
   ArrowRight,
   Filter,
+  Briefcase,
+  BookOpen,
+  Video,
+  ExternalLink,
+  Bookmark,
 } from 'lucide-react';
 import {
   fetchCompilerProblems,
@@ -30,9 +35,11 @@ import {
   submitCompilerSolution,
   fetchProblemSubmissions,
   saveCodeDraft,
+  updatePlacementProblemStatus,
 } from '../api/compiler';
 import { useToast } from '../context/ToastContext';
 import Badge from '../components/ui/Badge';
+import PlacementPracticeModal from '../components/compiler/PlacementPracticeModal';
 
 const LANGUAGES = [
   { id: 'python', label: 'Python 3', monaco: 'python', ext: 'py' },
@@ -88,8 +95,24 @@ const CompilerPage = () => {
   // Mobile layout tab switcher: 'problem' | 'code' | 'console'
   const [mobileTab, setMobileTab] = useState('code');
 
+  // Placement Practice Sheet Modal State
+  const [isPlacementPracticeOpen, setIsPlacementPracticeOpen] = useState(false);
+
   const editorRef = useRef(null);
   const autoSaveTimeoutRef = useRef(null);
+
+  // Update placement problem status handler
+  const handleUpdateProblemStatus = async (newStatus) => {
+    if (!selectedProblem?.id) return;
+    try {
+      setSelectedProblem((prev) => ({ ...prev, status: newStatus }));
+      await updatePlacementProblemStatus(selectedProblem.id, { status: newStatus });
+      showToast(`Problem status updated to "${newStatus}"`, 'success');
+    } catch (err) {
+      console.error('Failed to update problem status:', err);
+      showToast('Could not update problem status', 'error');
+    }
+  };
 
   // 1. Load Problem Library
   const loadProblemList = useCallback(async () => {
@@ -487,6 +510,21 @@ const CompilerPage = () => {
               {problems.findIndex((p) => p.id === selectedProblem?.id) + 1} / {problems.length}
             </span>
           </div>
+
+          {/* Placement Practice PRIME 150 Sheet Button */}
+          <button
+            type="button"
+            onClick={() => setIsPlacementPracticeOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-semibold transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+            title="Open Placement Practice - PRIME 150 DSA Sheet"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-accent" />
+            <span className="hidden md:inline">Placement Practice</span>
+            <span className="md:hidden">Placement</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-accent/20 text-accent border border-accent/30 font-bold">
+              150 Qs
+            </span>
+          </button>
         </div>
 
         {/* Center: Language Selector */}
@@ -673,9 +711,16 @@ const CompilerPage = () => {
                 {/* Title and Metadata */}
                 <div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h1 className="text-xl font-bold tracking-tight text-foreground">
-                      {selectedProblem.title}
-                    </h1>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {selectedProblem.sequence > 0 && (
+                        <span className="text-xs font-mono font-bold text-accent px-1.5 py-0.5 rounded bg-accent/10 border border-accent/25">
+                          #{String(selectedProblem.sequence).padStart(3, '0')}
+                        </span>
+                      )}
+                      <h1 className="text-xl font-bold tracking-tight text-foreground">
+                        {selectedProblem.title}
+                      </h1>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -691,15 +736,91 @@ const CompilerPage = () => {
                       {selectedProblem.difficulty}
                     </span>
 
-                    {(selectedProblem.topics || []).map((topic) => (
-                      <span
-                        key={topic}
-                        className="text-xs text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-card-edge"
-                      >
-                        {topic}
+                    {selectedProblem.chapter && (
+                      <span className="text-xs text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-card-edge">
+                        {selectedProblem.chapter} {selectedProblem.pattern ? `· ${selectedProblem.pattern}` : ''}
                       </span>
-                    ))}
+                    )}
+
+                    {(selectedProblem.topics || [])
+                      .filter((t) => t !== selectedProblem.chapter && t !== selectedProblem.pattern)
+                      .map((topic) => (
+                        <span
+                          key={topic}
+                          className="text-xs text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-card-edge"
+                        >
+                          {topic}
+                        </span>
+                      ))}
                   </div>
+
+                  {/* Placement Practice Info Strip (Companies, Article, Video, Status) */}
+                  {(selectedProblem.companyTags?.length > 0 ||
+                    selectedProblem.articleUrl ||
+                    selectedProblem.videoUrl) && (
+                    <div className="mt-3 p-3 rounded-xl bg-surface-2/60 border border-card-edge space-y-2.5">
+                      {/* Top Companies Asked By */}
+                      {selectedProblem.companyTags?.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="text-muted font-medium text-[11px]">Asked By:</span>
+                          {selectedProblem.companyTags.map((company) => (
+                            <span
+                              key={company}
+                              className="px-2 py-0.5 rounded-md bg-surface border border-line text-xs font-medium text-foreground shadow-2xs"
+                            >
+                              {company}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Editorial Article, Video Solution & Practice Status Selector */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-card-edge/60">
+                        <div className="flex items-center gap-2">
+                          {selectedProblem.articleUrl && (
+                            <a
+                              href={selectedProblem.articleUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface border border-line hover:border-accent text-text-secondary hover:text-text transition-colors"
+                            >
+                              <BookOpen className="w-3.5 h-3.5 text-accent" />
+                              <span>Article</span>
+                              <ExternalLink className="w-3 h-3 opacity-60" />
+                            </a>
+                          )}
+
+                          {selectedProblem.videoUrl && (
+                            <a
+                              href={selectedProblem.videoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface border border-line hover:border-red-500 text-text-secondary hover:text-red-400 transition-colors"
+                            >
+                              <Video className="w-3.5 h-3.5 text-red-500" />
+                              <span>Video Solution</span>
+                              <ExternalLink className="w-3 h-3 opacity-60" />
+                            </a>
+                          )}
+                        </div>
+
+                        {/* Status Toggle */}
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-muted">Status:</span>
+                          <select
+                            value={selectedProblem.status || 'Not Attempted'}
+                            onChange={(e) => handleUpdateProblemStatus(e.target.value)}
+                            className="text-xs font-semibold px-2 py-1 rounded-lg bg-surface border border-card-edge text-foreground focus:outline-none focus:border-accent cursor-pointer"
+                          >
+                            <option value="Not Attempted">Not Attempted</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Revisit">Revisit</option>
+                            <option value="Solved">Solved</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Problem Statement */}
@@ -1084,6 +1205,17 @@ const CompilerPage = () => {
           </div>
         </div>
       </div>
+
+      {/* ── Placement Practice PRIME 150 Sheet Modal ───────────────────────── */}
+      <PlacementPracticeModal
+        isOpen={isPlacementPracticeOpen}
+        onClose={() => setIsPlacementPracticeOpen(false)}
+        onSelectProblem={(problemId) => {
+          navigate(`/compiler/${problemId}`);
+          loadProblemDetail(problemId);
+        }}
+        activeProblemId={selectedProblem?.id}
+      />
     </div>
   );
 };

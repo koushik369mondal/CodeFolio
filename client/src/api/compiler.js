@@ -49,3 +49,37 @@ export const saveCodeDraft = async (problemId, language, code) => {
   const response = await api.post(`/compiler/draft/${problemId}`, { language, code });
   return response.data;
 };
+
+/**
+ * Fetch Placement Practice DSA questions with search, difficulty, company, status, and progress metrics
+ */
+export const fetchPlacementProblems = async (params = {}) => {
+  const query = new URLSearchParams(params).toString();
+  const url = query ? `/compiler/placement/problems?${query}` : '/compiler/placement/problems';
+  const response = await api.get(url);
+  return response.data;
+};
+
+/**
+ * Import or re-sync Placement Practice questions from CSV content or Google Sheet URL
+ */
+export const importPlacementCSV = async ({ csvContent, sheetUrl, overwriteStatus = false }) => {
+  const response = await api.post('/compiler/placement/import-csv', {
+    csvContent,
+    sheetUrl,
+    overwriteStatus,
+  });
+  return response.data;
+};
+
+/**
+ * Update a placement problem's practice status or bookmark
+ */
+export const updatePlacementProblemStatus = async (problemId, { status, bookmarked }) => {
+  const response = await api.patch(`/compiler/placement/problems/${problemId}/status`, {
+    status,
+    bookmarked,
+  });
+  return response.data;
+};
+

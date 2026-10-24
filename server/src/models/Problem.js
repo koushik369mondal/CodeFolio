@@ -104,6 +104,49 @@ const problemSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Placement Practice Sheet metadata
+    companyTags: {
+      type: [String],
+      default: [],
+    },
+    articleUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    videoUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ['Not Attempted', 'In Progress', 'Solved', 'Revisit'],
+      default: 'Not Attempted',
+      trim: true,
+    },
+    chapter: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    pattern: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    sequence: {
+      type: Number,
+      default: 0,
+    },
+    isPlacementSheet: {
+      type: Boolean,
+      default: false,
+    },
+    bookmarked: {
+      type: Boolean,
+      default: false,
+    },
     createdAt: {
       type: Date,
       default: Date.now,

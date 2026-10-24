@@ -1,0 +1,205 @@
+Sequence,Problem Name,Difficulty,Top Companies,Article,Video Solution,Status,Bookmark,Notes,Chapter,Pattern
+FOUNDATIONS,,,,,,,,,,
+Arrays,,,,,,,,,,
+1,Move Zeroes,Easy,"Meta, Google, Amazon",Read the article,Watch the solution,Solved,TRUE,,Foundations,Arrays
+2,Majority Element,Easy,"Amazon, Google, Bloomberg",Read the article,Watch the solution,Solved,TRUE,,Foundations,Arrays
+3,Rotate Array,Medium,"Apple, Google, Amazon",Read the article,Watch the solution,Solved,TRUE,,Foundations,Arrays
+4,Next Permutation,Medium,"Meta, JPMorgan, Amazon",Read the article,Watch the solution,In Progress,TRUE,,Foundations,Arrays
+5,First Missing Positive,Hard,"Amazon, Google, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Arrays
+Strings,,,,,,,,,,
+6,Roman to Integer,Easy,"Amazon, Google, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+7,Isomorphic Strings,Easy,"LinkedIn, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+8,Group Anagrams,Medium,"Amazon, Microsoft, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+9,Encode and Decode Strings,Medium,"Meta, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+10,String to Integer (atoi),Medium,"Meta, Amazon, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+11,Text Justification,Hard,"Moveworks, Twilio, LinkedIn",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Strings
+String Matching,,,,,,,,,,
+12,Find the Index of the First Occurrence in a String,Easy,"Amazon, Bloomberg,  Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,String Matching
+13,Shortest Palindrome,Hard,"Microsoft, Accenture, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,String Matching
+Hashing,,,,,,,,,,
+14,Two Sum,Easy,"Amazon, Google, Microsoft",Read the article,Watch the solution,Solved,TRUE,,Foundations,Hashing
+15,Longest Consecutive Sequence,Medium,"Amazon, Google, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Hashing
+16,LRU Cache,Medium,"Meta, Microsoft, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Hashing
+Prefix Sums,,,,,,,,,,
+17,Subarray Sum Equals K,Medium,"Meta, Yandex, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Prefix Sums
+18,Product of Array Except Self,Medium,"Amazon, Microsoft, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Prefix Sums
+Two Pointers,,,,,,,,,,
+19,Valid Palindrome,Easy,"Meta, Yandex, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Two Pointers
+20,3Sum,Medium,"Meta, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Two Pointers
+21,Trapping Rain Water,Medium,"Goldman Sachs, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Two Pointers
+Sliding Window,,,,,,,,,,
+22,Longest Substring Without Repeating Characters,Medium,"Amazon, Microsoft, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+23,Minimum Size Subarray Sum,Medium,"Meta, Amazon, Citadel",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+24,Permutation In String,Medium,"Yandex, Adobe, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+25,Longest Repeating Character Replacement,Medium,"Google, Meta, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+26,Minimum Window Substring,Hard,"Meta, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+27,Sliding Window Maximum,Hard,"Amazon, Microsoft, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Sliding Window
+Matrices,,,,,,,,,,
+28,Spiral Matrix,Medium,"Amazon, Microsoft, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Foundations,Matrices
+29,Set Matrix Zeroes,Medium,"Meta, Amazon, Adobe",Read the article,Watch the solution,Revisit,TRUE,,Foundations,Matrices
+LINEAR STRUCTURES,,,,,,,,,,
+Stacks,,,,,,,,,,
+30,Valid Parentheses,Easy,"Amazon, BlackRock, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Stacks
+31,Min Stack,Medium,"Bloomberg, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Stacks
+32,Evaluate Reverse Polish Notation,Medium,"Amazon, Google, LinkedIn",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Stacks
+33,Basic Calculator,Hard,"Meta, Microsoft, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Stacks
+Monotonic Stacks,,,,,,,,,,
+34,Next Greater Element I,Easy,"Amazon, Apple, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Monotonic Stacks
+35,Daily Temperatures,Medium,"Amazon, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Monotonic Stacks
+36,Largest Rectangle In Histogram,Hard,"Amazon, Zynga, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Monotonic Stacks
+37,Maximal Rectangle,Hard,"Amazon, Meta, Zoho",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Monotonic Stacks
+Queues,,,,,,,,,,
+38,Implement Queue using Stacks,Easy,"Google, Bloomberg, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Queues
+Linked Lists,,,,,,,,,,
+39,Reverse Linked List,Easy,"Microsoft, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Linked Lists
+40,Merge Two Sorted Lists,Easy,"Meta, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Linked Lists
+41,Linked List Cycle II,Medium,"TikTok, Google, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Linked Lists
+42,Add Two Numbers,Medium,"Amazon, Google, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Linked Lists
+43,Reverse Nodes in k-Group,Hard,"Microsoft, Snowflake, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Linear Structures,Linked Lists
+"SEARCHING, SORTING & HEAPS",,,,,,,,,,
+Sorting,,,,,,,,,,
+44,Sort Colors,Medium,"TikTok, Bloomberg, Google",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Sorting
+Binary Search on 1D Arrays,,,,,,,,,,
+45,Binary Search,Easy,"Google, Apple, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 1D Arrays
+46,Find First and Last Position of Element in Sorted Array,Medium,"Google, Meta, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 1D Arrays
+47,Search In Rotated Sorted Array,Medium,"Amazon, Meta, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 1D Arrays
+48,Find Minimum in Rotated Sorted Array,Medium,"Bloomberg, Apple, Goldman Sachs",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 1D Arrays
+Binary Search on 2D Array,,,,,,,,,,
+49,Search a 2D Matrix,Medium,"Amazon, Meta, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 2D Array
+50,Search a 2D Matrix II,Medium,"Oracle, Meta, Motive",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on 2D Array
+Binary Search on Answer,,,,,,,,,,
+51,Koko Eating Bananas,Medium,"Amazon, Google, DoorDash",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on Answer
+52,Capacity To Ship Packages Within D Days,Medium,"TikTok, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on Answer
+53,Split Array Largest Sum,Hard,"Google, Microsoft, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on Answer
+54,Median of Two Sorted Arrays,Hard,"Amazon, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Binary Search on Answer
+Intervals,,,,,,,,,,
+55,Merge Intervals,Medium,"Meta, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Intervals
+56,Insert Interval,Medium,"Meta, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Intervals
+57,Non-Overlapping Intervals,Medium,"Meta, Microsoft, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Intervals
+Heaps (Priority Queue),,,,,,,,,,
+58,Kth Largest Element in an Array,Medium,"Meta, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Heaps (Priority Queue)
+59,Top K Frequent Elements,Medium,"Meta, Amazon, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Heaps (Priority Queue)
+60,Merge k Sorted Lists,Hard,"Meta, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Heaps (Priority Queue)
+61,Task Scheduler,Medium,"TikTok, Google, DoorDash",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Heaps (Priority Queue)
+62,Find Median From Data Stream,Hard,"Amazon, Meta, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,"Searching, Sorting & Heaps",Heaps (Priority Queue)
+RECURSION,,,,,,,,,,
+Recursion and Backtracking,,,,,,,,,,
+63,Subsets,Medium,"Meta, Amazon, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+64,Permutations,Medium,"Amazon, Apple, Yahoo",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+65,Combination Sum,Medium,"TikTok, Walmart Labs, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+66,Word Search,Medium,"Amazon, Meta, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+67,N-Queens,Hard,"Amazon, Bloomberg, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+68,Sudoku Solver,Hard,"Intuit, Bloomberg, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Recursion and Backtracking
+Divide and Conquer,,,,,,,,,,
+69,Sort List,Medium,"Amazon, Meta, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Divide and Conquer
+70,Count Inversions,Medium,"Flipkart, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Recursion,Divide and Conquer
+TREES & TRIES,,,,,,,,,,
+DFS on Trees,,,,,,,,,,
+71,Maximum Depth of Binary Tree,Easy,"Amazon, Google, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,DFS on Trees
+72,Invert Binary Tree,Easy,"Apple, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,DFS on Trees
+73,Diameter of Binary Tree,Easy,"Meta, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,DFS on Trees
+74,Path Sum,Easy,"Google, Amazon, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,DFS on Trees
+75,Count Good Nodes In Binary Tree,Medium,"Microsoft, Amazon, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,DFS on Trees
+BFS on Trees,,,,,,,,,,
+76,Binary Tree Level Order Traversal,Medium,"Amazon, Bloomberg, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,BFS on Trees
+77,Binary Tree Right Side View,Medium,"Meta, Amazon, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,BFS on Trees
+78,Vertical Order Traversal of a Binary Tree,Hard,"Microsoft, DoorDash, Oracle",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,BFS on Trees
+Binary Search Trees (BST),,,,,,,,,,
+79,Validate Binary Search Tree,Medium,"Amazon, TikTok, SIG",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Binary Search Trees (BST)
+80,Kth Smallest Element In a BST,Medium,"Uber, Bloomberg, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Binary Search Trees (BST)
+81,Lowest Common Ancestor of a Binary Search Tree,Medium,"Amazon, LinkedIn, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Binary Search Trees (BST)
+82,Recover Binary Search Tree,Medium,"Microsoft, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Binary Search Trees (BST)
+Tree Construction,,,,,,,,,,
+83,Construct Binary Tree From Preorder And Inorder Traversal,Medium,"Bloomberg, Amazon, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tree Construction
+84,Serialize And Deserialize Binary Tree,Hard,"Microsoft, Amazon, DoorDash",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tree Construction
+Advanced Trees,,,,,,,,,,
+85,Lowest Common Ancestor of a Binary Tree,Medium,"Meta, Amazon, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Advanced Trees
+86,Binary Tree Maximum Path Sum,Hard,"Citadel, DoorDash, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Advanced Trees
+87,All Nodes Distance K in Binary Tree,Medium,"Meta, Amazon, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Advanced Trees
+88,Maximum Sum BST in Binary Tree,Hard,"Meta, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Advanced Trees
+Tries,,,,,,,,,,
+89,Implement Trie (Prefix Tree),Medium,"Google, Square, Pinterest",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tries
+90,Design Add And Search Words Data Structure,Medium,"Amazon, Google, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tries
+91,Maximum XOR of Two Numbers in an Array,Medium,"Microsoft, Goldman Sachs, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tries
+92,Word Search II,Hard,"Uber, Amazon, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Trees & Tries,Tries
+GRAPHS,,,,,,,,,,
+Graphs,,,,,,,,,,
+93,Find if Path Exists in Graph,Easy,"Google, Microsoft, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graphs
+94,Is Graph Bipartite?,Medium,"Meta, Uber, Samsung",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graphs
+95,Evaluate Division,Medium,"BlackRock, Uber, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graphs
+DFS on Graphs,,,,,,,,,,
+96,Number of Islands,Medium,"Amazon, Meta, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,DFS on Graphs
+97,Surrounded Regions,Medium,"Bloomberg, TikTok, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,DFS on Graphs
+98,Clone Graph,Medium,"Meta, Apple, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,DFS on Graphs
+99,Pacific Atlantic Water Flow,Medium,"Google, Amazon, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,DFS on Graphs
+BFS on Graphs,,,,,,,,,,
+100,Rotting Oranges,Medium,"Amazon, TikTok, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,BFS on Graphs
+101,01 Matrix,Medium,"Bloomberg, DoorDash, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,BFS on Graphs
+102,Snakes and Ladders,Medium,"Cisco, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,BFS on Graphs
+103,Word Ladder,Hard,"Amazon, Meta, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,BFS on Graphs
+Union-Find (DSU),,,,,,,,,,
+104,Redundant Connection,Medium,"Apple, TikTok,  Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Union-Find (DSU)
+105,Accounts Merge,Medium,"Apple, Meta, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Union-Find (DSU)
+106,Making A Large Island,Hard,"Meta, DoorDash, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Union-Find (DSU)
+Topological Sort,,,,,,,,,,
+107,Course Schedule,Medium,"Meta, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Topological Sort
+108,Alien Dictionary,Hard,"Amazon, Meta, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Topological Sort
+Graph Algorithms,,,,,,,,,,
+109,Network Delay Time,Medium,"Amazon, Google, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graph Algorithms
+110,Cheapest Flights Within K Stops,Medium,"Amazon, TikTok, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graph Algorithms
+111,Min Cost to Connect All Points,Medium,"Microsoft, Amazon, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graph Algorithms
+112,Critical Connections in a Network,Hard,"Bloomberg, Flipkart, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Graphs,Graph Algorithms
+"GREEDY, BITS & MATH",,,,,,,,,,
+Greedy Algorithms,,,,,,,,,,
+113,Jump Game,Medium,"Amazon, Goldman Sachs, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Greedy Algorithms
+114,Gas Station,Medium,"Microsoft, Amazon, Oracle",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Greedy Algorithms
+115,Partition Labels,Medium,"Amazon, LinkedIn, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Greedy Algorithms
+116,Candy,Hard,"Amazon, Microsoft, Uber",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Greedy Algorithms
+Bit Manipulation,,,,,,,,,,
+117,Single Number,Easy,"Amazon, Adobe, Meta",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Bit Manipulation
+118,Number of 1 Bits,Easy,"Amazon, Box, Qualcomm",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Bit Manipulation
+119,Sum of Two Integers,Medium,"Microsoft, Apple, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Bit Manipulation
+Mathematics,,,,,,,,,,
+120,Happy Number,Easy,"Accenture, BlackRock, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Mathematics
+121,"Pow(x, n)",Medium,"Meta, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Mathematics
+122,Count Primes,Medium,"Meta, Intel, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,"Greedy, Bits & Math",Mathematics
+DYNAMIC PROGRAMMING,,,,,,,,,,
+Kadane's Algorithm,,,,,,,,,,
+123,Maximum Subarray,Medium,"Microsoft, Amazon, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,Kadane's Algorithm
+124,Maximum Product Subarray,Medium,"Wayfair, Amazon, LinkedIn",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,Kadane's Algorithm
+1D DP,,,,,,,,,,
+125,Climbing Stairs,Easy,"Google, Apple, Adobe",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,1D DP
+126,House Robber,Medium,"Cisco, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,1D DP
+127,House Robber II,Medium,"Google, Apple, PhonePe",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,1D DP
+128,Decode Ways,Medium,"Amazon, Cisco, Commvault",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,1D DP
+DP on Grids,,,,,,,,,,
+129,Unique Paths,Medium,"Amazon, Meta, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Grids
+130,Minimum Path Sum,Medium,"Goldman Sachs, Google, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Grids
+131,Maximal Square,Medium,"Google, Adobe, Booking[.]com",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Grids
+132,Longest Increasing Path In a Matrix,Hard,"DoorDash, Meta, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Grids
+DP on Subsequences,,,,,,,,,,
+133,0/1 Knapsack Problem,Medium,"Flipkart, Morgan Stanley, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Subsequences
+134,Coin Change,Medium,"Amazon, Google, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Subsequences
+135,Partition Equal Subset Sum,Medium,"Google, Apple, Expedia",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Subsequences
+DP on Strings,,,,,,,,,,
+136,Longest Common Subsequence,Medium,"Amazon, Apple, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Strings
+137,Edit Distance,Medium,"Google, Amazon, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Strings
+138,Word Break,Medium,"Meta, Microsoft, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Strings
+139,Regular Expression Matching,Hard,"Amazon, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Strings
+DP on LIS,,,,,,,,,,
+140,Longest Increasing Subsequence,Medium,"Amazon, Google, TikTok",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on LIS
+141,Maximum Profit in Job Scheduling,Hard,"DoorDash, Pinterest, Airbnb",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on LIS
+DP on Stocks,,,,,,,,,,
+142,Best Time to Buy and Sell Stock,Easy,"Amazon, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Stocks
+143,Best Time to Buy and Sell Stock with Cooldown,Medium,"Amazon, Google, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Stocks
+144,Best Time to Buy and Sell Stock III,Hard,"Bolt, Google, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Stocks
+DP on Partitioning,,,,,,,,,,
+145,Longest Palindromic Substring,Medium,"Amazon, Cisco, Microsoft",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Partitioning
+146,Palindrome Partitioning,Medium,"Meta, Amazon, Apple",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Partitioning
+147,Burst Balloons,Hard,"PhonePe, Uber, Amazon",Read the article,Watch the solution,Not Attempted,FALSE,,Dynamic Programming,DP on Partitioning
+ADVANCED STRUCTURES,,,,,,,,,,
+Segment Trees,,,,,,,,,,
+148,Range Sum Query - Mutable,Medium,"Amazon, TikTok, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Advanced Structures,Segment Trees
+149,Count of Smaller Numbers After Self,Hard,"Google, Apple, Bloomberg",Read the article,Watch the solution,Not Attempted,FALSE,,Advanced Structures,Segment Trees
+Fenwick Trees (BITs),,,,,,,,,,
+150,Reverse Pairs,Hard,"Bloomberg, Meta, Google",Read the article,Watch the solution,Not Attempted,FALSE,,Advanced Structures,Fenwick Trees (BITs)

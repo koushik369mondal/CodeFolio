@@ -166,6 +166,15 @@ const getCompilerProblemById = async (req, res, next) => {
         sampleTestCases: sanitizedTestCases.filter((tc) => !tc.isHidden),
         starterCode: problem.starterCode || {},
         drafts: draftMap,
+        companyTags: problem.companyTags || [],
+        articleUrl: problem.articleUrl || '',
+        videoUrl: problem.videoUrl || '',
+        status: problem.status || 'Not Attempted',
+        chapter: problem.chapter || '',
+        pattern: problem.pattern || '',
+        sequence: problem.sequence || 0,
+        isPlacementSheet: Boolean(problem.isPlacementSheet),
+        bookmarked: Boolean(problem.bookmarked),
         latestSubmission: latestSubmission
           ? {
               status: latestSubmission.status,
@@ -285,8 +294,9 @@ const submitSolution = async (req, res, next) => {
       if (!problem.solutionCode) {
         problem.solutionCode = code;
         problem.solutionLanguage = language.toLowerCase();
-        await problem.save();
       }
+      problem.status = 'Solved';
+      await problem.save();
     } else {
       // Record a struggled attempt
       await Attempt.create({
@@ -296,6 +306,11 @@ const submitSolution = async (req, res, next) => {
         notes: `Attempted in Compiler: ${evaluation.status} (${evaluation.testCasesPassed}/${evaluation.totalTestCases} passed)`,
         attemptedAt: new Date(),
       });
+
+      if (problem.isPlacementSheet && problem.status === 'Not Attempted') {
+        problem.status = 'In Progress';
+        await problem.save();
+      }
     }
 
     res.status(200).json({
@@ -378,6 +393,268 @@ const saveDraft = async (req, res, next) => {
   }
 };
 
+/**
+ * Ensures placement practice problems are seeded for user
+ */
+const fs = require('fs');
+const path = require('path');
+const {
+  importPlacementCSV,
+  fetchGoogleSheetCSV,
+  DEFAULT_SHEET_URL,
+} = require('../services/placementImportService');
+
+async function ensurePlacementProblemsForUser(userId) {
+  const existingCount = await Problem.countDocuments({ userId, isPlacementSheet: true });
+  if (existingCount > 0) return existingCount;
+
+  const csvPath = path.join(__dirname, '../data/prime150_dsa_sheet.csv');
+  let csvContent = '';
+  if (fs.existsSync(csvPath)) {
+    csvContent = fs.readFileSync(csvPath, 'utf-8');
+  } else {
+    try {
+      csvContent = await fetchGoogleSheetCSV();
+    } catch {
+      // ignore network errors if offline
+    }
+  }
+
+  if (csvContent) {
+    await importPlacementCSV({ userId, csvContent, overwriteStatus: false });
+  }
+
+  return await Problem.countDocuments({ userId, isPlacementSheet: true });
+}
+
+/**
+ * @route   GET /api/compiler/placement/problems
+ * @desc    Get placement practice problems with comprehensive filters and progress summary
+ * @access  Private
+ */
+const getPlacementProblems = async (req, res, next) => {
+  try {
+    await ensurePlacementProblemsForUser(req.user._id);
+
+    const { search, difficulty, company, chapter, pattern, status, bookmarked } = req.query;
+
+    const filter = {
+      userId: req.user._id,
+      isPlacementSheet: true,
+    };
+
+    if (difficulty && ['easy', 'medium', 'hard'].includes(difficulty.toLowerCase())) {
+      filter.difficulty = difficulty.toLowerCase();
+    }
+
+    if (company && company.trim()) {
+      filter.companyTags = { $regex: new RegExp(company.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') };
+    }
+
+    if (chapter && chapter.trim()) {
+      filter.chapter = { $regex: new RegExp(chapter.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') };
+    }
+
+    if (pattern && pattern.trim()) {
+      filter.pattern = { $regex: new RegExp(pattern.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') };
+    }
+
+    if (status && status.trim()) {
+      filter.status = status.trim();
+    }
+
+    if (bookmarked === 'true' || bookmarked === true) {
+      filter.bookmarked = true;
+    }
+
+    if (search && search.trim()) {
+      const esc = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = [
+        { title: { $regex: new RegExp(esc, 'i') } },
+        { companyTags: { $regex: new RegExp(esc, 'i') } },
+        { chapter: { $regex: new RegExp(esc, 'i') } },
+        { pattern: { $regex: new RegExp(esc, 'i') } },
+      ];
+    }
+
+    const problems = await Problem.find(filter)
+      .select('title difficulty topics companyTags articleUrl videoUrl status chapter pattern sequence bookmarked link createdAt')
+      .sort({ sequence: 1, title: 1 });
+
+    // Aggregate overall placement progress metrics for this user
+    const allPlacementProblems = await Problem.find({
+      userId: req.user._id,
+      isPlacementSheet: true,
+    }).select('difficulty status companyTags chapter pattern bookmarked');
+
+    const total = allPlacementProblems.length;
+    let solved = 0;
+    let inProgress = 0;
+    let revisit = 0;
+    let notAttempted = 0;
+    let bookmarkedCount = 0;
+
+    let easyTotal = 0, easySolved = 0;
+    let mediumTotal = 0, mediumSolved = 0;
+    let hardTotal = 0, hardSolved = 0;
+
+    const companyMap = new Map();
+    const chapterMap = new Map();
+    const patternMap = new Map();
+
+    allPlacementProblems.forEach((p) => {
+      if (p.bookmarked) bookmarkedCount++;
+
+      const st = p.status || 'Not Attempted';
+      if (st === 'Solved') solved++;
+      else if (st === 'In Progress') inProgress++;
+      else if (st === 'Revisit') revisit++;
+      else notAttempted++;
+
+      if (p.difficulty === 'easy') {
+        easyTotal++;
+        if (st === 'Solved') easySolved++;
+      } else if (p.difficulty === 'medium') {
+        mediumTotal++;
+        if (st === 'Solved') mediumSolved++;
+      } else if (p.difficulty === 'hard') {
+        hardTotal++;
+        if (st === 'Solved') hardSolved++;
+      }
+
+      if (p.chapter) {
+        chapterMap.set(p.chapter, (chapterMap.get(p.chapter) || 0) + 1);
+      }
+      if (p.pattern) {
+        patternMap.set(p.pattern, (patternMap.get(p.pattern) || 0) + 1);
+      }
+
+      (p.companyTags || []).forEach((c) => {
+        const trimmed = c.trim();
+        if (trimmed) {
+          companyMap.set(trimmed, (companyMap.get(trimmed) || 0) + 1);
+        }
+      });
+    });
+
+    const topCompanies = Array.from(companyMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const chapters = Array.from(chapterMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const patterns = Array.from(patternMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        problems,
+        metrics: {
+          total,
+          solved,
+          inProgress,
+          revisit,
+          notAttempted,
+          bookmarked: bookmarkedCount,
+          percentSolved: total > 0 ? Math.round((solved / total) * 100) : 0,
+          easy: { total: easyTotal, solved: easySolved },
+          medium: { total: mediumTotal, solved: mediumSolved },
+          hard: { total: hardTotal, solved: hardSolved },
+          companies: topCompanies,
+          chapters,
+          patterns,
+        },
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * @route   POST /api/compiler/placement/import-csv
+ * @desc    Import / Sync Placement Practice DSA Sheet from CSV text or Google Sheet URL
+ * @access  Private
+ */
+const importPlacementSheet = async (req, res, next) => {
+  try {
+    const { csvContent, sheetUrl, overwriteStatus } = req.body;
+
+    let contentToParse = csvContent;
+
+    if (!contentToParse && (sheetUrl || !contentToParse)) {
+      contentToParse = await fetchGoogleSheetCSV(sheetUrl || DEFAULT_SHEET_URL);
+    }
+
+    if (!contentToParse || typeof contentToParse !== 'string' || !contentToParse.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'No CSV content provided or Google Sheet could not be read.',
+      });
+    }
+
+    const result = await importPlacementCSV({
+      userId: req.user._id,
+      csvContent: contentToParse,
+      overwriteStatus: Boolean(overwriteStatus),
+    });
+
+    res.status(200).json({
+      success: true,
+      message: `Successfully imported ${result.imported} new problem(s) and updated ${result.updated} existing problem(s).`,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * @route   PATCH /api/compiler/placement/problems/:id/status
+ * @desc    Update problem status ('Solved' | 'In Progress' | 'Revisit' | 'Not Attempted') or bookmark
+ * @access  Private
+ */
+const updatePlacementProblemStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status, bookmarked } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid problem ID format' });
+    }
+
+    const problem = await Problem.findOne({ _id: id, userId: req.user._id });
+    if (!problem) {
+      return res.status(404).json({ success: false, message: 'Problem not found' });
+    }
+
+    if (status && ['Solved', 'In Progress', 'Revisit', 'Not Attempted'].includes(status)) {
+      problem.status = status;
+    }
+
+    if (typeof bookmarked === 'boolean') {
+      problem.bookmarked = bookmarked;
+    }
+
+    await problem.save();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: problem._id.toString(),
+        status: problem.status,
+        bookmarked: problem.bookmarked,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getCompilerProblems,
   getCompilerProblemById,
@@ -385,4 +662,8 @@ module.exports = {
   submitSolution,
   getSubmissions,
   saveDraft,
+  getPlacementProblems,
+  importPlacementSheet,
+  updatePlacementProblemStatus,
 };
+
