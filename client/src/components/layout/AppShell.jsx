@@ -787,10 +787,10 @@ const AppShell = ({ children }) => {
   }
 
   return (
-    <div className="min-h-dvh flex text-text bg-bg">
+    <div className={`flex text-text bg-bg ${location.pathname.startsWith('/compiler') ? 'h-dvh max-h-dvh overflow-hidden' : 'min-h-dvh'}`}>
 
       {/* ── Desktop sidebar ─────────────────────── */}
-      <div className="hidden lg:flex shrink-0 h-screen sticky top-0 z-20">
+      <div className={`hidden lg:flex shrink-0 z-20 ${location.pathname.startsWith('/compiler') ? 'h-full overflow-hidden' : 'h-screen sticky top-0'}`}>
         <Sidebar
           collapsed={collapsed}
           onToggle={toggleCollapsed}
@@ -801,7 +801,7 @@ const AppShell = ({ children }) => {
       </div>
 
       {/* ── Main area ───────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`flex-1 flex flex-col min-w-0 ${location.pathname.startsWith('/compiler') ? 'h-full overflow-hidden' : ''}`}>
 
         {/* ── Top Header Ribbon ───────────────────── */}
         <header className="sticky top-0 z-30 flex items-center justify-between h-14 sm:h-[60px] px-3 sm:px-6 border-b border-line/70 glass-nav shrink-0">
@@ -960,7 +960,7 @@ const AppShell = ({ children }) => {
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 w-full h-[calc(100dvh-56px)] sm:h-[calc(100dvh-60px)] overflow-hidden p-0 m-0 outline-none"
+            className="flex-1 w-full min-h-0 overflow-hidden p-0 m-0 outline-none"
           >
             {children}
           </main>

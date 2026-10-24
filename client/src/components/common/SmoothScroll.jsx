@@ -1,69 +1,32 @@
 import React, { useEffect } from 'react';
-import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import 'lenis/dist/lenis.css';
-
-// Register ScrollTrigger globally once
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 /**
- * Global smooth scroll provider powered by Lenis and synchronized with GSAP ScrollTrigger.
- * Matches the performance and configuration of the portfolio's SmoothScrollProvider.
+ * Global smooth scroll provider using native high-performance browser scrolling.
+ * Eliminates third-party wheel interception, ensuring mouse wheels, trackpads, and
+ * code editors scroll naturally without lag, blocking, or hijacking.
  */
 export function SmoothScrollProvider({ children }) {
   useEffect(() => {
-    // Respect user's accessibility reduced motion preference
     if (typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
+
+    // Clean up any lingering Lenis instances, wheel event blockers, or classes
+    try {
+      if (window.__lenis) {
+        window.__lenis.destroy?.();
+        delete window.__lenis;
+      }
+      document.documentElement.classList.remove('lenis', 'lenis-smooth', 'lenis-scrolling', 'lenis-stopped');
+      document.body.classList.remove('lenis', 'lenis-smooth', 'lenis-scrolling', 'lenis-stopped');
+    } catch {
+      // Ignored
     }
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
-      prevent: (node) => {
-        return (
-          node?.hasAttribute?.('data-lenis-prevent') ||
-          Boolean(node?.closest?.('[data-lenis-prevent]')) ||
-          Boolean(node?.closest?.('.monaco-editor')) ||
-          Boolean(node?.closest?.('[data-scroll-pane]'))
-        );
-      },
-    });
-
-    window.__lenis = lenis;
-
-    // Sync Lenis scroll events with GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-
-    // Drive Lenis directly from GSAP ticker for 60/120fps sync
-    const tickerUpdate = (time) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(tickerUpdate);
-    gsap.ticker.lagSmoothing(0);
-
-    // Re-measure all ScrollTrigger start/end positions once Lenis is active
-    const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh());
-
-    const onContentUpdated = () => ScrollTrigger.refresh();
-    window.addEventListener('app:content-updated', onContentUpdated);
+    // Enable native smooth scrolling on html element unless user prefers reduced motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.style.scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
 
     return () => {
-      cancelAnimationFrame(refreshId);
-      window.removeEventListener('app:content-updated', onContentUpdated);
-      gsap.ticker.remove(tickerUpdate);
-      lenis.destroy();
-      delete window.__lenis;
+      document.documentElement.style.scrollBehavior = 'auto';
     };
   }, []);
 
@@ -71,16 +34,16 @@ export function SmoothScrollProvider({ children }) {
 }
 
 /**
- * Programmatic smooth scrolling helper using active Lenis instance.
+ * Programmatic smooth scrolling helper using native browser APIs.
  */
 export const scrollToTop = (immediate = false) => {
   if (typeof window !== 'undefined') {
-    if (window.__lenis) {
-      window.__lenis.scrollTo(0, { immediate });
-    } else {
-      window.scrollTo({ top: 0, behavior: immediate ? 'auto' : 'smooth' });
-    }
+    window.scrollTo({
+      top: 0,
+      behavior: immediate ? 'auto' : 'smooth',
+    });
   }
 };
 
 export default SmoothScrollProvider;
+
