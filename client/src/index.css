@@ -5,102 +5,102 @@
 @tailwind utilities;
 
 @layer base {
-  /* Warm off-white Claude-inspired light theme */
+  /* Warm earthy cream light theme */
   :root {
     --radius: 0.5rem;
-    --background: #faf8f5;
-    --foreground: #1c1917;
+    --background: #faf7f2;
+    --foreground: #24211f;
     --card: #ffffff;
-    --card-foreground: #1c1917;
+    --card-foreground: #24211f;
     --surface: #ffffff;
     --surface-rgb: 255, 255, 255;
     --surface-2: #f3ede2;
     --surface-2-rgb: 243, 237, 226;
-    --surface-3: #e8dfd1;
-    --surface-3-rgb: 232, 223, 209;
+    --surface-3: #e7dfd1;
+    --surface-3-rgb: 231, 223, 209;
     --line: rgba(0, 0, 0, 0.08);
     --line-rgb: 0, 0, 0;
-    --text: #1c1917;
-    --text-rgb: 28, 25, 23;
-    --text-secondary: #6b635b;
-    --text-secondary-rgb: 107, 99, 91;
+    --text: #24211f;
+    --text-rgb: 36, 33, 31;
+    --text-secondary: #675f58;
+    --text-secondary-rgb: 103, 95, 88;
     --muted: #9a8f82;
     --muted-rgb: 154, 143, 130;
-    --brand: #ea580c;
-    --highlight: #b45309;
-    --card-edge: rgba(180, 83, 9, 0.12);
-    --card-edge-hover: rgba(234, 88, 12, 0.3);
-    --card-fill: rgba(255, 255, 255, 0.9);
+    --brand: #e85d3f;
+    --highlight: #b5881c;
+    --card-edge: rgba(36, 33, 31, 0.08);
+    --card-edge-hover: rgba(232, 93, 63, 0.3);
+    --card-fill: rgba(255, 255, 255, 0.95);
 
-    --primary: #ea580c;
+    --primary: #e85d3f;
     --primary-foreground: #ffffff;
-    --accent: #ea580c;
-    --accent-rgb: 234, 88, 12;
-    --accent-hover: #c2410c;
-    --accent-hover-rgb: 194, 65, 12;
+    --accent: #e85d3f;
+    --accent-rgb: 232, 93, 63;
+    --accent-hover: #d24b2f;
+    --accent-hover-rgb: 210, 75, 47;
 
-    --easy: #00b8a3;
-    --easy-rgb: 0, 184, 163;
-    --medium: #d97706;
-    --medium-rgb: 217, 119, 6;
-    --hard: #e11d48;
-    --hard-rgb: 225, 29, 72;
-    --success: #00b8a3;
-    --success-rgb: 0, 184, 163;
-    --danger: #e11d48;
-    --danger-rgb: 225, 29, 72;
+    --easy: #10b981;
+    --easy-rgb: 16, 185, 129;
+    --medium: #f4d06f;
+    --medium-rgb: 244, 208, 111;
+    --hard: #e85d3f;
+    --hard-rgb: 232, 93, 63;
+    --success: #10b981;
+    --success-rgb: 16, 185, 129;
+    --danger: #e85d3f;
+    --danger-rgb: 232, 93, 63;
 
-    --bg: #faf8f5;
-    --bg-rgb: 250, 248, 245;
+    --bg: #faf7f2;
+    --bg-rgb: 250, 247, 242;
   }
 
-  /* Sophisticated Charcoal + Dark Slate + Warm Orange dark theme */
+  /* Premium Earthy Dark theme: Espresso #24211F, Burnt Coral #E85D3F, Butter Yellow #F4D06F, Warm Cream text */
   .dark {
     --radius: 0.5rem;
-    --background: #131316;
-    --foreground: #f4f4f6;
-    --card: #1a1b20;
-    --card-foreground: #f4f4f6;
-    --surface: #1a1b20;
-    --surface-rgb: 26, 27, 32;
-    --surface-2: #22242b;
-    --surface-2-rgb: 34, 36, 43;
-    --surface-3: #2b2d37;
-    --surface-3-rgb: 43, 45, 55;
+    --background: #171514;
+    --foreground: #fbf8f5;
+    --card: #24211f;
+    --card-foreground: #fbf8f5;
+    --surface: #24211f;
+    --surface-rgb: 36, 33, 31;
+    --surface-2: #2c2826;
+    --surface-2-rgb: 44, 40, 38;
+    --surface-3: #36312e;
+    --surface-3-rgb: 54, 49, 46;
     --line: rgba(255, 255, 255, 0.08);
     --line-rgb: 255, 255, 255;
-    --text: #f4f4f6;
-    --text-rgb: 244, 244, 246;
-    --text-secondary: #9ca3af;
-    --text-secondary-rgb: 156, 163, 175;
-    --muted: #6b7280;
-    --muted-rgb: 107, 114, 128;
-    --brand: #f97316;
-    --highlight: #fed7aa;
+    --text: #fbf8f5;
+    --text-rgb: 251, 248, 245;
+    --text-secondary: #ddd4cd;
+    --text-secondary-rgb: 221, 212, 205;
+    --muted: #9e938b;
+    --muted-rgb: 158, 147, 139;
+    --brand: #e85d3f;
+    --highlight: #f4d06f;
     --card-edge: rgba(255, 255, 255, 0.08);
-    --card-edge-hover: rgba(249, 115, 22, 0.35);
-    --card-fill: rgba(26, 27, 32, 0.85);
+    --card-edge-hover: rgba(232, 93, 63, 0.38);
+    --card-fill: rgba(36, 33, 31, 0.92);
 
-    --primary: #f97316;
+    --primary: #e85d3f;
     --primary-foreground: #ffffff;
-    --accent: #f97316;
-    --accent-rgb: 249, 115, 22;
-    --accent-hover: #ea580c;
-    --accent-hover-rgb: 234, 88, 12;
+    --accent: #e85d3f;
+    --accent-rgb: 232, 93, 63;
+    --accent-hover: #d24b2f;
+    --accent-hover-rgb: 210, 75, 47;
 
-    --easy: #00b8a3;
-    --easy-rgb: 0, 184, 163;
-    --medium: #ffc01e;
-    --medium-rgb: 255, 192, 30;
-    --hard: #ff375f;
-    --hard-rgb: 255, 55, 95;
-    --success: #00b8a3;
-    --success-rgb: 0, 184, 163;
-    --danger: #ff375f;
-    --danger-rgb: 255, 55, 95;
+    --easy: #10b981;
+    --easy-rgb: 16, 185, 129;
+    --medium: #f4d06f;
+    --medium-rgb: 244, 208, 111;
+    --hard: #e85d3f;
+    --hard-rgb: 232, 93, 63;
+    --success: #10b981;
+    --success-rgb: 16, 185, 129;
+    --danger: #e85d3f;
+    --danger-rgb: 232, 93, 63;
 
-    --bg: #131316;
-    --bg-rgb: 19, 19, 22;
+    --bg: #171514;
+    --bg-rgb: 23, 21, 20;
   }
 
   * {

@@ -50,7 +50,7 @@ const BrandLogo = ({
       {showText && (
         <div className="flex items-center gap-1.5">
           <span className={`font-brand font-medium tracking-tight text-foreground ${currentSize.text} ${textClassName}`}>
-            codefolio<span className="text-orange-500 font-bold ml-0.5">.</span>
+            codefolio<span className="text-accent font-bold ml-0.5">.</span>
           </span>
         </div>
       )}

@@ -103,13 +103,6 @@ export const NAV_SECTIONS = [
       { to: '/platforms', label: 'Platforms', Icon: Globe },
     ],
   },
-  {
-    id: 'account',
-    title: 'Account',
-    items: [
-      { to: '/settings', label: 'Settings', Icon: Settings },
-    ],
-  },
 ];
 
 export const MOBILE_NAV_LINKS = [
@@ -121,7 +114,7 @@ export const MOBILE_NAV_LINKS = [
 ];
 
 /* ── User Profile Popover Menu (Desktop & Mobile) ───────────────────── */
-const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCount, onLogout }) => {
+const UserMenuDropdown = ({ isOpen, onClose, user, initials, onLogout }) => {
   useEffect(() => {
     if (!isOpen) return;
 
@@ -137,9 +130,9 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col justify-start">
-      {/* Clickable Backdrop: Soft blur & dim on mobile, transparent click-catcher on desktop */}
+      {/* Clickable Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs sm:bg-black/15 transition-opacity animate-in fade-in duration-150 cursor-pointer"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs sm:bg-black/20 transition-opacity animate-in fade-in duration-150 cursor-pointer"
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -157,10 +150,10 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
       <div
         onClick={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
-        className="relative z-50 mx-3 mt-16 sm:mx-0 sm:mt-[62px] sm:self-end sm:mr-4 w-auto sm:w-80 rounded-2xl bg-card/98 backdrop-blur-2xl border border-card-edge p-3 animate-in fade-in zoom-in-95 duration-150 select-none max-w-sm"
+        className="relative z-50 mx-3 mt-16 sm:mx-0 sm:mt-[62px] sm:self-end sm:mr-4 w-auto sm:w-72 rounded-2xl bg-card/98 backdrop-blur-2xl border border-card-edge p-3 animate-in fade-in zoom-in-95 duration-150 select-none max-w-sm shadow-xl"
       >
         {/* User Info Header with Close (X) button */}
-        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-2/60 border border-line/50 mb-2.5">
+        <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-2/60 border border-line/50 mb-2">
           {user?.avatar ? (
             <img
               src={user.avatar}
@@ -175,11 +168,11 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
           )}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-text truncate">
-              {user?.name || 'CodeFolio Dev'}
+              {user?.name || 'Developer'}
             </p>
             <p className="text-xs text-muted truncate">{user?.email}</p>
           </div>
-          {/* Explicit Close Button for Mobile & Desktop */}
+          {/* Close Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -189,95 +182,13 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
             }}
             className="p-1.5 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors cursor-pointer shrink-0"
             aria-label="Close menu"
-            title="Close menu"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Quick Metrics Bar */}
-        <div className="grid grid-cols-2 gap-2 mb-2.5">
-          <NavLink
-            to="/profile"
-            onClick={onClose}
-            className="flex items-center gap-2 p-2 rounded-xl bg-accent/10 border border-accent/20 hover:bg-accent/15 transition-colors"
-          >
-            <Flame className="w-4 h-4 text-accent shrink-0" />
-            <div className="min-w-0">
-              <span className="block text-[10px] uppercase tracking-wider text-muted font-medium">Streak</span>
-              <span className="block text-xs font-bold text-accent tabular-nums">
-                {streak != null && streak > 0 ? `${streak} Days` : '1 Day'}
-              </span>
-            </div>
-          </NavLink>
-
-          <NavLink
-            to="/review"
-            onClick={onClose}
-            className="flex items-center gap-2 p-2 rounded-xl bg-surface-2/80 border border-line/60 hover:bg-surface-2 transition-colors"
-          >
-            <RotateCcw className="w-4 h-4 text-easy shrink-0" />
-            <div className="min-w-0">
-              <span className="block text-[10px] uppercase tracking-wider text-muted font-medium">Review</span>
-              <span className="block text-xs font-bold text-text tabular-nums">
-                {revisionCount > 0 ? `${revisionCount} Due` : 'Caught Up'}
-              </span>
-            </div>
-          </NavLink>
-        </div>
-
-        {/* Menu Links */}
+        {/* Essential Navigation Links */}
         <div className="space-y-0.5 border-t border-line/60 pt-2 mb-2">
-          <NavLink
-            to="/overview"
-            onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <LayoutDashboard className="w-4 h-4 text-muted" />
-            <span>Overview</span>
-          </NavLink>
-          <NavLink
-            to="/practice"
-            onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <Code2 className="w-4 h-4 text-muted" />
-            <span>Practice</span>
-          </NavLink>
-          <NavLink
-            to="/review"
-            onClick={onClose}
-            className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <div className="flex items-center gap-2.5">
-              <RotateCcw className="w-4 h-4 text-muted" />
-              <span>Review Queue</span>
-            </div>
-            {revisionCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-accent text-bg tabular-nums">
-                {revisionCount}
-              </span>
-            )}
-          </NavLink>
-          <NavLink
-            to="/analytics"
-            onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <BarChart3 className="w-4 h-4 text-muted" />
-            <span>Analytics</span>
-          </NavLink>
-          <NavLink
-            to="/platforms"
-            onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text hover:bg-surface-2 transition-colors active:scale-98"
-          >
-            <Globe className="w-4 h-4 text-accent" />
-            <span className="flex items-center justify-between w-full">
-              <span>Platforms</span>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-accent/15 text-accent font-mono">Sync</span>
-            </span>
-          </NavLink>
           <NavLink
             to="/profile"
             onClick={onClose}
@@ -303,20 +214,11 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, streak, revisionCou
               onClose();
               onLogout();
             }}
-            className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-xs font-medium text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer active:scale-98"
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer active:scale-98"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
           </button>
-        </div>
-
-        {/* Brand Footer */}
-        <div className="mt-2 pt-2 border-t border-line/40 flex items-center justify-between text-[11px] text-muted px-1 select-none">
-          <div className="flex items-center gap-1.5">
-            <img src="/logo.png" alt="CodeFolio" className="w-3.5 h-3.5 rounded object-cover" />
-            <span className="font-mono font-medium">CodeFolio</span>
-          </div>
-          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-2 border border-line/60">DEV SUITE</span>
         </div>
       </div>
     </div>,
@@ -508,16 +410,6 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
                 {user?.name || 'Profile'}
               </span>
             </NavLink>
-            <NavLink
-              to="/settings"
-              className="group relative p-2 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors cursor-pointer"
-              aria-label="Settings"
-            >
-              <Settings className="w-4 h-4" />
-              <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-card border border-card-edge text-text text-xs font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
-                Settings
-              </span>
-            </NavLink>
             <button
               onClick={onLogout}
               className="group relative p-2 rounded-lg text-text-secondary hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
@@ -541,18 +433,10 @@ const Sidebar = ({ collapsed, onToggle, streak, revisionCount, onLogout }) => {
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-text truncate group-hover:text-accent transition-colors">
-                  {user?.name || 'User'}
+                  {user?.name || 'Developer'}
                 </p>
                 <p className="text-[11px] text-muted truncate">{user?.email}</p>
               </div>
-            </NavLink>
-            <NavLink
-              to="/settings"
-              className="p-1.5 rounded-lg text-text-secondary hover:text-text hover:bg-surface-2 transition-colors shrink-0 cursor-pointer"
-              title="Account Settings"
-              aria-label="Settings"
-            >
-              <Settings className="w-4 h-4" />
             </NavLink>
             <button
               onClick={onLogout}
@@ -669,44 +553,20 @@ const AppShell = ({ children }) => {
     return (user?.email?.[0] ?? 'U').toUpperCase();
   }, [user]);
 
-  // Contextual breadcrumb determination (without bullet dots)
-  const breadcrumb = useMemo(() => {
+  // Current Page Name determination
+  const currentPageName = useMemo(() => {
     const p = location.pathname;
-    const s = location.search;
-    const h = location.hash;
-
-    if (p.startsWith('/compiler')) {
-      return { section: 'Workspace', page: 'Compiler', subpage: 'Interactive Sandbox' };
-    }
-    if (p.startsWith('/overview') || p.startsWith('/dashboard')) {
-      return { section: 'Workspace', page: 'Overview', subpage: 'Cockpit & Velocity' };
-    }
-    if (p === '/practice' || p === '/problems') {
-      return { section: 'Workspace', page: 'Problems', subpage: 'Catalog & Tracker' };
-    }
-    if (p.startsWith('/practice/') || p.startsWith('/problems/')) {
-      return { section: 'Workspace', page: 'Problems', subpage: 'Problem Details' };
-    }
-    if (p.startsWith('/review') || p.startsWith('/revision')) {
-      return { section: 'Workspace', page: 'Review', subpage: 'Spaced Repetition' };
-    }
-    if (p.startsWith('/skills')) {
-      return { section: 'Progress', page: 'Skills', subpage: 'Topic Diagnostics' };
-    }
-    if (p === '/analytics' || s.includes('tab=activity')) {
-      return { section: 'Progress', page: 'Analytics', subpage: 'Activity Matrix' };
-    }
-    if (p === '/platforms' || s.includes('tab=platforms')) {
-      return { section: 'Connections', page: 'Platforms', subpage: 'Sync Hub' };
-    }
-    if (p === '/settings' || s.includes('tab=settings')) {
-      return { section: 'Account', page: 'Settings', subpage: 'Preferences & Data' };
-    }
-    if (p.startsWith('/profile')) {
-      return { section: 'Account', page: 'Profile', subpage: 'Developer Profile' };
-    }
-    return { section: 'Workspace', page: 'App', subpage: '' };
-  }, [location.pathname, location.search, location.hash]);
+    if (p.startsWith('/compiler')) return 'Compiler';
+    if (p.startsWith('/overview') || p.startsWith('/dashboard') || p === '/') return 'Overview';
+    if (p.startsWith('/practice') || p.startsWith('/problems')) return 'Problems';
+    if (p.startsWith('/review') || p.startsWith('/revision')) return 'Review';
+    if (p.startsWith('/skills')) return 'Skills';
+    if (p.startsWith('/analytics')) return 'Analytics';
+    if (p.startsWith('/platforms')) return 'Platforms';
+    if (p.startsWith('/settings')) return 'Settings';
+    if (p.startsWith('/profile')) return 'Profile';
+    return 'Overview';
+  }, [location.pathname]);
 
   // Dynamic Chrome / Browser Tab Title
   useEffect(() => {
@@ -806,48 +666,26 @@ const AppShell = ({ children }) => {
         {/* ── Top Header Ribbon ───────────────────── */}
         <header className="sticky top-0 z-30 flex items-center justify-between h-14 sm:h-[60px] px-3 sm:px-6 border-b border-line/70 glass-nav shrink-0">
 
-          {/* Left: Mobile Brand Logo OR Desktop Breadcrumbs */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <NavLink to="/overview" className="flex items-center gap-2 lg:hidden shrink-0 select-none" title="CodeFolio">
+          {/* Left: Brand Logo & Current Page Name */}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 select-none">
+            <NavLink to="/overview" className="flex items-center gap-2 shrink-0" title="CodeFolio">
               <BrandLogo size="md" showText={true} textClassName="text-sm font-bold tracking-tight inline" />
             </NavLink>
-
-            {/* Desktop Breadcrumbs (IDE Terminal Style) */}
-            <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-2 text-xs font-mono select-none">
-              <span className="text-muted/80 flex items-center gap-1">
-                <span className="text-accent">&gt;</span>
-                <span>codefolio</span>
-              </span>
-              <span className="text-muted/50">/</span>
-              <span className="px-2 py-0.5 rounded-md bg-surface-2 border border-line/70 text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                {breadcrumb.section}
-              </span>
-              <span className="text-muted/50">/</span>
-              <span className="text-accent font-semibold">
-                {breadcrumb.page}
-              </span>
-              {breadcrumb.subpage && (
-                <>
-                  <span className="text-muted/50">/</span>
-                  <span className="text-text font-semibold">
-                    {breadcrumb.subpage}
-                  </span>
-                </>
-              )}
-            </nav>
+            <span className="hidden sm:inline-block w-px h-4 bg-line" aria-hidden="true" />
+            <span className="text-xs sm:text-sm font-semibold tracking-tight text-text">
+              {currentPageName}
+            </span>
           </div>
 
-          {/* Center: Command / Search Pill (Desktop/Tablet only) */}
+          {/* Center: Search Bar */}
           <div className="hidden md:flex items-center justify-center flex-1 max-w-md mx-4">
             <button
               type="button"
               onClick={handleSearchPillClick}
-              className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-surface-2/90 hover:bg-surface-2 border border-line/80 hover:border-accent/50 text-text-secondary hover:text-text transition-all duration-200 group w-full text-xs shadow-inner cursor-pointer hover:shadow-[0_0_16px_rgba(245,158,11,0.18)]"
+              className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-surface-2/90 hover:bg-surface-2 border border-line/80 hover:border-accent/50 text-text-secondary hover:text-text transition-all duration-200 group w-full text-xs shadow-inner cursor-pointer hover:shadow-[0_0_16px_rgba(232,93,63,0.18)]"
               title="Search problems and topics (Press / or Ctrl+K)"
             >
-              <div className="flex items-center gap-1 font-mono text-[11px] text-emerald-400 font-bold shrink-0">
-                <span>&gt;_</span>
-              </div>
+              <Search className="w-3.5 h-3.5 text-muted group-hover:text-accent transition-colors shrink-0" />
               <span className="truncate flex-1 text-left font-normal text-text-secondary/90">Quick search problems, tags, topics...</span>
               <div className="flex items-center gap-1 shrink-0 font-mono">
                 <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] text-text-secondary bg-surface border border-line/80 rounded-md shadow-xs group-hover:text-accent group-hover:border-accent/40">
@@ -862,28 +700,16 @@ const AppShell = ({ children }) => {
 
           {/* Right: Actions & User Profile */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Mobile search trigger button: frosted circular lens */}
+            {/* Mobile search trigger button */}
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
               className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-surface-2/90 hover:bg-surface-2 border border-line/90 hover:border-accent/40 text-text-secondary hover:text-accent shadow-xs active:scale-90 transition-all cursor-pointer group"
-              aria-label="Search problems and actions"
+              aria-label="Search problems"
               title="Search problems"
             >
               <Search className="w-4 h-4 transition-transform duration-150 group-hover:scale-110" />
             </button>
-
-            {/* Practice Streak Badge */}
-            {streak != null && streak > 0 && (
-              <NavLink
-                to="/profile"
-                className="hidden min-[380px]:flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-line bg-surface-2 text-xs font-mono font-medium tabular-nums text-text-secondary hover:text-text hover:border-accent/40 transition-colors"
-                title={`${streak} day practice streak`}
-              >
-                <Flame className="w-3.5 h-3.5 text-accent" />
-                <span>{streak}d</span>
-              </NavLink>
-            )}
 
             {/* Quick Add Problem Button */}
             <button
@@ -894,7 +720,7 @@ const AppShell = ({ children }) => {
               title="Create new problem"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span className="hidden sm:inline">New problem</span>
+              <span className="hidden sm:inline">New Problem</span>
             </button>
 
             {/* User Profile Avatar & Dropdown Trigger */}
@@ -906,7 +732,7 @@ const AppShell = ({ children }) => {
                   e.stopPropagation();
                   setIsUserMenuOpen(prev => !prev);
                 }}
-                className={`flex items-center gap-2 p-0.5 sm:p-1 rounded-full sm:rounded-xl transition-all duration-150 cursor-pointer group active:scale-90 border ${
+                className={`flex items-center gap-2 p-0.5 sm:p-1 rounded-full sm:rounded-xl transition-all duration-150 cursor-pointer group active:scale-95 border ${
                   isUserMenuOpen
                     ? 'border-accent bg-accent/15 ring-2 ring-accent/30'
                     : 'border-transparent hover:border-line/70 hover:bg-surface-2/80'
@@ -929,11 +755,8 @@ const AppShell = ({ children }) => {
                   )}
                 </div>
                 <div className="hidden xl:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-text truncate max-w-[110px]">
-                    {user?.name || 'User'}
-                  </span>
-                  <span className="text-[11px] text-muted leading-none">
-                    Pro Learner
+                  <span className="text-xs font-semibold text-text truncate max-w-[120px]">
+                    {user?.name || 'Developer'}
                   </span>
                 </div>
                 <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-muted group-hover:text-text transition-colors" />
@@ -946,8 +769,6 @@ const AppShell = ({ children }) => {
                   onClose={() => setIsUserMenuOpen(false)}
                   user={user}
                   initials={initials}
-                  streak={streak}
-                  revisionCount={revisionCount}
                   onLogout={handleLogout}
                 />
               )}
