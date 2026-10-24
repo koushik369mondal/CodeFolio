@@ -38,6 +38,7 @@ import {
   updatePlacementProblemStatus,
 } from '../api/compiler';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 import Badge from '../components/ui/Badge';
 import PlacementPracticeModal from '../components/compiler/PlacementPracticeModal';
 
@@ -59,6 +60,7 @@ const CompilerPage = () => {
   const { id: routeProblemId } = useParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { isDark } = useTheme();
 
   // Problem Catalog State
   const [problems, setProblems] = useState([]);
@@ -99,6 +101,7 @@ const CompilerPage = () => {
   const [isPlacementPracticeOpen, setIsPlacementPracticeOpen] = useState(false);
 
   const editorRef = useRef(null);
+  const monacoRef = useRef(null);
   const autoSaveTimeoutRef = useRef(null);
 
   // Update placement problem status handler
@@ -191,7 +194,7 @@ const CompilerPage = () => {
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor;
 
-    // Define custom dark slate theme matching CodeFolio design
+    // Define custom dark slate theme
     monaco.editor.defineTheme('codefolio-dark', {
       base: 'vs-dark',
       inherit: true,
@@ -214,8 +217,39 @@ const CompilerPage = () => {
       },
     });
 
-    monaco.editor.setTheme('codefolio-dark');
+    // Define clean light theme inspired by LeetCode and ChaiUI
+    monaco.editor.defineTheme('codefolio-light', {
+      base: 'vs',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '64748b', fontStyle: 'italic' },
+        { token: 'keyword', foreground: 'e85d3f', fontStyle: 'bold' },
+        { token: 'string', foreground: '008a70' },
+        { token: 'number', foreground: '0284c7' },
+        { token: 'type', foreground: 'b45309' },
+      ],
+      colors: {
+        'editor.background': '#ffffff',
+        'editor.foreground': '#0f172a',
+        'editor.lineHighlightBackground': '#f8fafc',
+        'editorCursor.foreground': '#e85d3f',
+        'editorWhitespace.foreground': '#e2e8f0',
+        'editorIndentGuide.background': '#e2e8f0',
+        'editorIndentGuide.activeBackground': '#94a3b8',
+        'editor.selectionBackground': '#e85d3f20',
+      },
+    });
+
+    monacoRef.current = monaco;
+    monaco.editor.setTheme(isDark ? 'codefolio-dark' : 'codefolio-light');
   };
+
+  // Sync Monaco editor theme whenever user toggles light/dark mode
+  useEffect(() => {
+    if (monacoRef.current) {
+      monacoRef.current.editor.setTheme(isDark ? 'codefolio-dark' : 'codefolio-light');
+    }
+  }, [isDark]);
 
   // Auto-Save Draft (debounced 1.2s)
   const handleCodeChange = (newVal) => {
@@ -527,22 +561,25 @@ const CompilerPage = () => {
           </button>
         </div>
 
-        {/* Center: Language Selector */}
-        <div className="flex items-center gap-1.5 bg-surface-2/70 p-1 rounded-lg border border-card-edge">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.id}
-              type="button"
-              onClick={() => handleLanguageChange(lang.id)}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-all cursor-pointer ${
-                language === lang.id
-                  ? 'bg-surface text-accent font-semibold shadow-xs border border-line'
-                  : 'text-muted hover:text-foreground'
-              }`}
+        {/* Center: Language Dropdown Selector */}
+        <div className="relative inline-flex items-center">
+          <div className="relative flex items-center">
+            <Code2 className="w-3.5 h-3.5 text-accent pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <select
+              id="compiler-language-select"
+              value={language}
+              onChange={(e) => handleLanguageChange(e.target.value)}
+              className="appearance-none bg-surface-2 hover:bg-surface-3 text-text font-medium text-xs rounded-lg pl-8 pr-8 py-1.5 border border-line focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent cursor-pointer transition-colors shadow-xs"
+              title="Select programming language"
             >
-              {lang.label}
-            </button>
-          ))}
+              {LANGUAGES.map((lang) => (
+                <option key={lang.id} value={lang.id} className="bg-surface text-text py-1">
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+          </div>
         </div>
 
         {/* Right Actions: Reset, Run, Submit */}
@@ -842,13 +879,13 @@ const CompilerPage = () => {
                         <div className="font-sans font-semibold text-text">Example {idx + 1}</div>
                         <div>
                           <span className="text-muted block text-[11px]">Input:</span>
-                          <pre className="p-2 mt-1 rounded bg-black/30 text-emerald-400 overflow-x-auto whitespace-pre-wrap">
+                          <pre className="p-2 mt-1 rounded-lg bg-surface-2 border border-line text-easy overflow-x-auto whitespace-pre-wrap">
                             {ex.input}
                           </pre>
                         </div>
                         <div>
                           <span className="text-muted block text-[11px]">Output:</span>
-                          <pre className="p-2 mt-1 rounded bg-black/30 text-amber-300 overflow-x-auto whitespace-pre-wrap">
+                          <pre className="p-2 mt-1 rounded-lg bg-surface-2 border border-line text-medium overflow-x-auto whitespace-pre-wrap">
                             {ex.output}
                           </pre>
                         </div>
@@ -985,7 +1022,7 @@ const CompilerPage = () => {
             data-lenis-prevent="true"
             data-scroll-pane="true"
             className={`
-              h-[240px] md:h-[260px] border-t border-card-edge bg-[#141518] flex flex-col shrink-0 min-h-0 overflow-hidden
+              h-[240px] md:h-[260px] border-t border-card-edge bg-surface-2/40 flex flex-col shrink-0 min-h-0 overflow-hidden
               ${mobileTab === 'code' ? 'hidden md:flex' : 'flex'}
             `}
           >
@@ -1084,10 +1121,10 @@ const CompilerPage = () => {
                         onChange={(e) => setCustomInput(e.target.value)}
                         placeholder="Enter custom standard input..."
                         rows={4}
-                        className="w-full p-2.5 rounded-lg bg-black/40 border border-line text-emerald-400 font-mono text-xs focus:outline-none focus:border-accent"
+                        className="w-full p-2.5 rounded-lg bg-surface border border-line text-text font-mono text-xs focus:outline-none focus:border-accent"
                       />
                     ) : (
-                      <pre className="p-2.5 rounded-lg bg-black/40 border border-line text-emerald-400 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
+                      <pre className="p-2.5 rounded-lg bg-surface border border-line text-easy font-mono text-xs overflow-x-auto whitespace-pre-wrap">
                         {selectedProblem?.sampleTestCases?.[selectedTestCaseIdx]?.input || 'No input'}
                       </pre>
                     )}

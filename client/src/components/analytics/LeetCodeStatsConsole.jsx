@@ -143,20 +143,13 @@ const LeetCodeStatsConsole = ({
       
       {/* ── ZONE 1: Solved Problems Donut + Difficulty Stack ──────────── */}
       <div>
-        {/* Header with Terminal Dots */}
+        {/* Header */}
         <div className="flex items-center justify-between pb-2.5 border-b border-line/50">
-          <div className="flex items-center gap-2.5">
-            <div className="terminal-dots">
-              <span className="terminal-dot bg-rose-500/80" />
-              <span className="terminal-dot bg-amber-500/80" />
-              <span className="terminal-dot bg-emerald-500/80" />
-            </div>
-            <div className="flex items-center gap-1.5 ml-1">
-              <Trophy className="w-3.5 h-3.5 text-accent shrink-0" />
-              <h2 className="text-xs font-mono font-bold text-text-secondary uppercase tracking-wider">
-                Telemetry Console
-              </h2>
-            </div>
+          <div className="flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-accent shrink-0" />
+            <h2 className="text-xs font-semibold text-text uppercase tracking-wider">
+              Solved Distribution & Progress
+            </h2>
           </div>
           {summary?.catalogProblems && summary.catalogProblems < totalProblems ? (
             <span

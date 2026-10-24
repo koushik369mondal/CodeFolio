@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
 import SmoothScrollProvider from './components/common/SmoothScroll';
 import AppShell from './components/layout/AppShell';
 import PrivateRoute from './components/PrivateRoute';
@@ -37,11 +38,12 @@ const RouteLoader = () => (
 function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <ToastProvider>
-          <SmoothScrollProvider>
-            <AppShell>
-              <Suspense fallback={<RouteLoader />}>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <SmoothScrollProvider>
+              <AppShell>
+                <Suspense fallback={<RouteLoader />}>
                 <Routes>
                   <Route path="/" element={<Navigate to="/overview" replace />} />
 
@@ -80,8 +82,9 @@ function App() {
           </SmoothScrollProvider>
         </ToastProvider>
       </AuthProvider>
-    </ErrorBoundary>
-  );
+    </ThemeProvider>
+  </ErrorBoundary>
+);
 }
 
 export default App;

@@ -6,14 +6,14 @@ import React from 'react';
  */
 const variantMap = {
   default:  'border-line text-text-secondary bg-surface-2',
-  easy:     'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
-  medium:   'border-[#ffc01e]/25 text-[#ffc01e] bg-[#ffc01e]/10 font-mono',
-  hard:     'border-[#ff375f]/25 text-[#ff375f] bg-[#ff375f]/10 font-mono',
-  success:  'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
-  danger:   'border-[#ff375f]/25 text-[#ff375f] bg-[#ff375f]/10 font-mono',
-  special:  'border-purple-500/25 text-purple-400 bg-purple-500/10 font-mono',
+  easy:     'border-easy/30 text-easy bg-easy/10 font-mono',
+  medium:   'border-medium/30 text-medium bg-medium/10 font-mono',
+  hard:     'border-hard/30 text-hard bg-hard/10 font-mono',
+  success:  'border-easy/30 text-easy bg-easy/10 font-mono',
+  danger:   'border-danger/30 text-danger bg-danger/10 font-mono',
+  special:  'border-purple-500/25 text-purple-600 dark:text-purple-400 bg-purple-500/10 font-mono',
   accent:   'border-accent/25 text-accent bg-accent/10 font-mono',
-  online:   'border-[#00b8a3]/25 text-[#00b8a3] bg-[#00b8a3]/10 font-mono',
+  online:   'border-easy/30 text-easy bg-easy/10 font-mono',
 };
 
 const sizeMap = {

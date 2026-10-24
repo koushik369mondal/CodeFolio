@@ -19,7 +19,7 @@ export const Backdrop = () => {
 
       {/* Chai subtle geometric grid */}
       <svg
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[1280px] h-[520px] opacity-[0.035] text-amber-100"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[1280px] h-[520px] opacity-[0.03] dark:opacity-[0.035] text-neutral-900 dark:text-amber-100"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 1280 520"

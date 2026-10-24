@@ -7,6 +7,7 @@ import InstallAppBanner from './InstallAppBanner';
 import ProblemForm from '../ProblemForm';
 import CommandPalette from '../ui/CommandPalette';
 import BrandLogo from '../ui/BrandLogo';
+import ThemeToggle from '../ui/ThemeToggle';
 import {
   LayoutDashboard,
   Code2,
@@ -205,6 +206,10 @@ const UserMenuDropdown = ({ isOpen, onClose, user, initials, onLogout }) => {
             <Settings className="w-4 h-4 text-muted" />
             <span>Settings</span>
           </NavLink>
+          <div className="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-medium text-text-secondary">
+            <span>Appearance</span>
+            <ThemeToggle className="!h-7 !py-1 !px-2.5 text-[11px]" showLabel />
+          </div>
         </div>
 
         {/* Sign Out Button */}
@@ -700,6 +705,9 @@ const AppShell = ({ children }) => {
 
           {/* Right: Actions & User Profile */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Theme Toggle (Light / Dark) */}
+            <ThemeToggle />
+
             {/* Mobile search trigger button */}
             <button
               type="button"
@@ -799,12 +807,12 @@ const AppShell = ({ children }) => {
             {/* ChaiUI Footer with 10% faded hairline */}
             <footer className="relative max-w-[1560px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 mt-auto text-xs text-muted chai-footer-hairline flex flex-col sm:flex-row items-center justify-between gap-3 select-none">
               <div className="flex items-center gap-2">
-                <span className="font-brand text-sm font-medium text-foreground">codefolio<span className="text-orange-500 font-bold">.</span></span>
+                <span className="font-brand text-sm font-medium text-foreground">codefolio<span className="text-accent font-bold">.</span></span>
                 <span className="text-muted/60">·</span>
                 <span>Consistent problem solving and spaced recall.</span>
               </div>
               <div className="flex items-center gap-4 text-muted/70 text-[11px]">
-                <span>Dark default</span>
+                <span>LeetCode Clean UI</span>
                 <span>v2.4</span>
               </div>
             </footer>

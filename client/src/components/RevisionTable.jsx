@@ -51,18 +51,18 @@ const getUrgencyBadge = (score) => {
   if (score >= 3.0) {
     return {
       label: 'Critical overdue',
-      style: 'border-rose-500/30 text-rose-400 bg-transparent',
+      style: 'border-danger/30 text-danger bg-danger/10',
     };
   }
   if (score >= 2.0) {
     return {
       label: 'High urgency',
-      style: 'border-yellow-500/30 text-yellow-400 bg-transparent',
+      style: 'border-medium/30 text-medium bg-medium/10',
     };
   }
   return {
     label: 'Recall due',
-    style: 'border-emerald-500/30 text-emerald-400 bg-transparent',
+    style: 'border-easy/30 text-easy bg-easy/10',
   };
 };
 

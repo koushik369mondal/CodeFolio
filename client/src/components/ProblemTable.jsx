@@ -24,21 +24,21 @@ const DIFFICULTY_CONFIG = {
 const STATUS_CONFIG = {
   solved: {
     label: 'Solved',
-    text: 'text-emerald-400',
-    bg: 'border-emerald-500/30 bg-transparent',
-    dot: 'bg-emerald-400',
+    text: 'text-easy',
+    bg: 'border-easy/30 bg-easy/10',
+    dot: 'bg-easy',
   },
   struggled: {
     label: 'Struggled',
-    text: 'text-rose-400',
-    bg: 'border-rose-500/30 bg-transparent',
-    dot: 'bg-rose-400',
+    text: 'text-danger',
+    bg: 'border-danger/30 bg-danger/10',
+    dot: 'bg-danger',
   },
   revisit_needed: {
     label: 'Revisit',
-    text: 'text-yellow-400',
-    bg: 'border-yellow-500/30 bg-transparent',
-    dot: 'bg-yellow-400',
+    text: 'text-medium',
+    bg: 'border-medium/30 bg-medium/10',
+    dot: 'bg-medium',
   },
 };
 
@@ -176,23 +176,10 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
 
   return (
     <div className="overflow-hidden border border-card-edge rounded-xl bg-card">
-      {/* Table Terminal Window Top Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-line bg-surface-2/60 font-mono text-xs select-none">
-        <div className="flex items-center gap-2.5">
-          <div className="terminal-dots">
-            <span className="terminal-dot bg-rose-500/80" />
-            <span className="terminal-dot bg-amber-500/80" />
-            <span className="terminal-dot bg-emerald-500/80" />
-          </div>
-          <span className="text-muted text-[11px] ml-1">[problems_catalog.ts]</span>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] text-muted">
-          <span>{sortedProblems.length} records</span>
-          <span className="text-emerald-400 font-semibold flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>query::ready</span>
-          </span>
-        </div>
+      {/* Table Header Bar */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-line bg-surface-2/40 text-xs select-none">
+        <span className="text-text-secondary font-medium text-xs">Catalog</span>
+        <span className="text-muted text-xs font-mono">{sortedProblems.length} problems</span>
       </div>
 
       <div className="overflow-x-auto">

@@ -16,14 +16,14 @@ import Highlight from '../components/ui/Highlight';
 
 /* ── Difficulty / Status maps (ChaiUI thin outlines) ────────────────────────── */
 const DIFF_STYLE = {
-  easy:   { text: 'text-emerald-400', bg: 'border-emerald-500/30 bg-transparent', dot: 'bg-emerald-400' },
-  medium: { text: 'text-yellow-400',  bg: 'border-yellow-500/30 bg-transparent',  dot: 'bg-yellow-400' },
-  hard:   { text: 'text-rose-400',    bg: 'border-rose-500/30 bg-transparent',    dot: 'bg-rose-400' },
+  easy:   { text: 'text-easy', bg: 'border-easy/30 bg-easy/10', dot: 'bg-easy' },
+  medium: { text: 'text-medium',  bg: 'border-medium/30 bg-medium/10',  dot: 'bg-medium' },
+  hard:   { text: 'text-hard',    bg: 'border-hard/30 bg-hard/10',    dot: 'bg-hard' },
 };
 const STATUS_CFG = {
-  solved:         { label: 'Solved',   dot: 'bg-emerald-400', text: 'text-emerald-400', bg: 'border-emerald-500/30 bg-transparent' },
-  struggled:      { label: 'Struggled',dot: 'bg-rose-400',    text: 'text-rose-400',    bg: 'border-rose-500/30 bg-transparent' },
-  revisit_needed: { label: 'Revisit',  dot: 'bg-yellow-400',  text: 'text-yellow-400',  bg: 'border-yellow-500/30 bg-transparent' },
+  solved:         { label: 'Solved',   dot: 'bg-easy', text: 'text-easy', bg: 'border-easy/30 bg-easy/10' },
+  struggled:      { label: 'Struggled',dot: 'bg-danger', text: 'text-danger', bg: 'border-danger/30 bg-danger/10' },
+  revisit_needed: { label: 'Revisit',  dot: 'bg-medium', text: 'text-medium', bg: 'border-medium/30 bg-medium/10' },
 };
 const PLATFORM_LABELS = {
   leetcode:   { label: 'LeetCode', short: 'LC', style: 'text-accent bg-accent/10 border-accent/20', dot: 'bg-accent' },
@@ -629,27 +629,27 @@ const ProblemsPage = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">Practice</h1>
+              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">Problems</h1>
               <span className="text-xs text-muted border border-card-edge px-2.5 py-0.5 rounded-full tabular-nums">
                 {stats.total} total
               </span>
 
-              {/* Quick Stat Chips (LeetCode developer palette) */}
+              {/* Quick Stat Chips (Earthy palette) */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full font-mono">
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#00b8a3]/25 bg-[#00b8a3]/10 text-[#00b8a3] shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00b8a3] inline-block mr-1.5" />
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-easy/25 bg-easy/10 text-easy shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-easy inline-block mr-1.5" />
                   <span>{stats.easy} Easy</span>
                 </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#ffc01e]/25 bg-[#ffc01e]/10 text-[#ffc01e] shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ffc01e] inline-block mr-1.5" />
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-medium/25 bg-medium/10 text-medium shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-medium inline-block mr-1.5" />
                   <span>{stats.medium} Med</span>
                 </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-[#ff375f]/25 bg-[#ff375f]/10 text-[#ff375f] shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff375f] inline-block mr-1.5" />
+                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-hard/25 bg-hard/10 text-hard shrink-0 tabular-nums">
+                  <span className="w-1.5 h-1.5 rounded-full bg-hard inline-block mr-1.5" />
                   <span>{stats.hard} Hard</span>
                 </span>
-                <span className="inline-flex text-xs px-2.5 py-0.5 rounded-full border border-[#00b8a3]/25 bg-[#00b8a3]/10 text-[#00b8a3] items-center gap-1 shrink-0 tabular-nums">
-                  <CheckCircle2 className="w-3 h-3 text-[#00b8a3]" />
+                <span className="inline-flex text-xs px-2.5 py-0.5 rounded-full border border-easy/25 bg-easy/10 text-easy items-center gap-1 shrink-0 tabular-nums">
+                  <CheckCircle2 className="w-3 h-3 text-easy" />
                   {stats.solved} Solved
                 </span>
               </div>

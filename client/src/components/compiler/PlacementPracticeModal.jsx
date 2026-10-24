@@ -252,7 +252,7 @@ export default function PlacementPracticeModal({ isOpen, onClose, onSelectProble
 
         {/* ── Progress Dashboard Strip ─────────────────────────────────────── */}
         {metrics && (
-          <div className="px-5 py-3 border-b border-card-edge bg-[#15161a] shrink-0">
+          <div className="px-5 py-3 border-b border-card-edge bg-surface-2/60 shrink-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               {/* Overall Progress */}
               <div className="flex items-center gap-4 flex-1">
