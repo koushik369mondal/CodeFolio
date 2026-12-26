@@ -336,6 +336,8 @@ async function seed(options = {}) {
     name: DEMO_USER.name,
     email: DEMO_USER.email,
     passwordHash,
+    isDemo: true,
+    accountType: 'demo',
   });
   console.log(`✅ Demo user created with ID: ${user._id}`);
 

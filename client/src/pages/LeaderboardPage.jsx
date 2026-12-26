@@ -355,7 +355,9 @@ const LeaderboardPage = () => {
                 ) : rankings.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-12 text-sm text-text-secondary">
-                      No users matched "{searchQuery}".
+                      {searchQuery
+                        ? `No users matched "${searchQuery}".`
+                        : 'No users on the leaderboard yet.'}
                     </td>
                   </tr>
                 ) : (
@@ -422,7 +424,9 @@ const LeaderboardPage = () => {
               ))
             ) : rankings.length === 0 ? (
               <p className="py-10 text-center text-sm text-text-secondary">
-                No users matched "{searchQuery}".
+                {searchQuery
+                  ? `No users matched "${searchQuery}".`
+                  : 'No users on the leaderboard yet.'}
               </p>
             ) : (
               rankings.map((entry) => {

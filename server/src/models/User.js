@@ -38,6 +38,22 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isTest: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    accountType: {
+      type: String,
+      enum: ['standard', 'demo', 'guest', 'seed', 'test'],
+      default: 'standard',
+      index: true,
+    },
     resetPasswordToken: {
       type: String,
       default: null,

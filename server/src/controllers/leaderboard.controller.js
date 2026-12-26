@@ -20,6 +20,45 @@ const PERIOD_DAYS = Object.freeze({
   monthly: 30,
 });
 
+// Explicit demo/seed accounts created by repository scripts (never filters by display name)
+const EXCLUDED_ACCOUNT_EMAILS = [
+  'demo@codefolio.local',
+  'demo@dsa-tracker.local',
+  'importer@test.com',
+];
+const EXCLUDED_EMAIL_SET = new Set(EXCLUDED_ACCOUNT_EMAILS);
+const RESERVED_TEST_DOMAIN_REGEX = /(?:^|\.)(local|test|invalid)$/i;
+const RESERVED_EXAMPLE_DOMAIN_REGEX = /^example\.(com|org|net)$/i;
+
+/**
+ * MongoDB query filter to include only genuine registered user accounts.
+ * Existing users created before `isDemo` / `isTest` / `accountType` existed
+ * are included unless flagged or using a reserved seed/test email domain.
+ */
+const REAL_USER_QUERY = {
+  isDemo: { $ne: true },
+  isTest: { $ne: true },
+  $or: [{ accountType: 'standard' }, { accountType: { $exists: false } }, { accountType: null }],
+  email: {
+    $nin: EXCLUDED_ACCOUNT_EMAILS,
+    $not: /(@example\.(com|org|net)$|\.(local|test|invalid)$)/i,
+  },
+};
+
+function isGenuineRegisteredUser(user) {
+  if (!user || !user.email) return false;
+  if (user.isDemo === true || user.isTest === true) return false;
+  if (user.accountType && user.accountType !== 'standard') return false;
+  const email = String(user.email).trim().toLowerCase();
+  if (EXCLUDED_EMAIL_SET.has(email)) return false;
+  const domain = email.split('@')[1] || '';
+  if (!domain) return false;
+  if (RESERVED_EXAMPLE_DOMAIN_REGEX.test(domain) || RESERVED_TEST_DOMAIN_REGEX.test(domain)) {
+    return false;
+  }
+  return true;
+}
+
 // Lightweight in-memory cache so searches/pagination don't re-scan collections repeatedly
 const leaderboardCache = new Map();
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds
@@ -172,9 +211,9 @@ async function computeLeaderboard(period = 'global') {
   const cutoffMs = cutoff ? cutoff.getTime() : null;
   const nowMs = Date.now();
 
-  const [users, problemDocs, solvedAttemptsAgg, allAttemptDaysAgg, patternProgressDocs, patternProblems, connectedDocs] =
+  const [rawUsers, problemDocs, solvedAttemptsAgg, allAttemptDaysAgg, patternProgressDocs, patternProblems, connectedDocs] =
     await Promise.all([
-      User.find({}).select('name avatar createdAt connectedPlatforms').lean(),
+      User.find(REAL_USER_QUERY).select('name email avatar createdAt connectedPlatforms isDemo isTest accountType').lean(),
       Problem.find({}).select('_id userId title platform link externalId difficulty').lean(),
       // First solved timestamp per unique (userId, problemId) to prevent duplicate points
       Attempt.aggregate([
@@ -211,6 +250,9 @@ async function computeLeaderboard(period = 'global') {
         .select('userId platform username')
         .lean(),
     ]);
+
+  // Secondary defense-in-depth filter ensuring only genuine users enter any period's rankings
+  const users = rawUsers.filter(isGenuineRegisteredUser);
 
   const problemById = new Map(problemDocs.map((p) => [p._id.toString(), p]));
   const patternProblemById = new Map(patternProblems.map((p) => [p._id.toString(), p]));
@@ -479,9 +521,9 @@ const getPublicProfile = async (req, res, next) => {
     }
 
     const user = await User.findById(userId)
-      .select('name avatar createdAt connectedPlatforms')
+      .select('name email avatar createdAt connectedPlatforms isDemo isTest accountType')
       .lean();
-    if (!user) {
+    if (!user || !isGenuineRegisteredUser(user)) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
@@ -595,5 +637,7 @@ module.exports = {
   getPublicProfile,
   computeLeaderboard,
   invalidateLeaderboardCache,
+  isGenuineRegisteredUser,
+  REAL_USER_QUERY,
   POINTS_BY_DIFFICULTY,
 };
