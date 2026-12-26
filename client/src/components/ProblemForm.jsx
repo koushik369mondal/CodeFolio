@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { createProblem, updateProblem, resolveProblemMetadata } from '../api/problems';
 import { useToast } from '../context/ToastContext';
+import SelectDropdown from './ui/SelectDropdown';
 import { getErrorMessage } from '../utils/errorHandler';
 import {
   Sparkles,
@@ -495,24 +496,16 @@ const ProblemForm = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                 <label htmlFor="problem-platform" className="block section-label mb-1.5">
                   Platform <span className="text-danger">*</span>
                 </label>
-                <div className="relative">
-                  <select
-                    id="problem-platform"
-                    value={platform}
-                    disabled={isSubmitting}
-                    onChange={(e) => setPlatform(e.target.value)}
-                    className="input-base text-xs sm:text-sm appearance-none pr-9 font-medium bg-surface cursor-pointer"
-                  >
-                    {PLATFORMS.map((p) => (
-                      <option key={p.value} value={p.value} className="bg-surface text-text py-1">
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                </div>
+                <SelectDropdown
+                  id="problem-platform"
+                  size="md"
+                  fullWidth
+                  value={platform}
+                  disabled={isSubmitting}
+                  onChange={setPlatform}
+                  ariaLabel="Platform"
+                  options={PLATFORMS.map((p) => ({ value: p.value, label: p.label }))}
+                />
                 {errors.platform && <p className="mt-1.5 text-xs text-danger">{errors.platform}</p>}
               </div>
 

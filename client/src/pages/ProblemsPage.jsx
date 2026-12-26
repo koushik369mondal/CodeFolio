@@ -13,6 +13,7 @@ import PaginationBar from '../components/ui/PaginationBar';
 import Reveal from '../components/common/Reveal';
 import TiltCard from '../components/common/TiltCard';
 import Highlight from '../components/ui/Highlight';
+import SelectDropdown from '../components/ui/SelectDropdown';
 
 /* ── Difficulty / Status maps (ChaiUI thin outlines) ────────────────────────── */
 const DIFF_STYLE = {
@@ -738,52 +739,38 @@ const ProblemsPage = () => {
           </div>
 
           {/* Inline Filter Cluster (Topic, Difficulty, Status, Reset) */}
-          <div className="flex flex-wrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <div className="flex flex-wrap items-center gap-2 py-0.5">
             {/* Topic Filter Dropdown */}
-            <div className="relative shrink-0">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none">
-                <Tag className="w-3 h-3" />
-              </span>
-              <select
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                className="pl-7 pr-6 py-1 text-xs bg-surface-2 border border-line rounded-lg text-text focus:border-accent focus:outline-none appearance-none cursor-pointer h-7.5"
-              >
-                <option value="">All Topics ({(allTopics || []).length})</option>
-                {(allTopics || []).map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-muted text-[9px]">
-                ▼
-              </span>
-            </div>
+            <SelectDropdown
+              size="xs"
+              icon={Tag}
+              ariaLabel="Filter by topic"
+              value={topic}
+              onChange={setTopic}
+              options={[
+                { value: '', label: `All Topics (${(allTopics || []).length})` },
+                ...(allTopics || []).map((t) => ({ value: t, label: t })),
+              ]}
+            />
 
             {/* Platform Filter Dropdown */}
-            <div className="relative shrink-0">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none">
-                <Globe className="w-3 h-3" />
-              </span>
-              <select
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-                className="pl-7 pr-6 py-1 text-xs bg-surface-2 border border-line rounded-lg text-text focus:border-accent focus:outline-none appearance-none cursor-pointer h-7.5"
-              >
-                <option value="">All Platforms</option>
-                <option value="leetcode">LeetCode</option>
-                <option value="codeforces">Codeforces</option>
-                <option value="gfg">GeeksforGeeks</option>
-                <option value="codechef">CodeChef</option>
-                <option value="hackerrank">HackerRank</option>
-                <option value="atcoder">AtCoder</option>
-                <option value="other">Other / Custom</option>
-              </select>
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-muted text-[9px]">
-                ▼
-              </span>
-            </div>
+            <SelectDropdown
+              size="xs"
+              icon={Globe}
+              ariaLabel="Filter by platform"
+              value={platform}
+              onChange={setPlatform}
+              options={[
+                { value: '', label: 'All Platforms' },
+                { value: 'leetcode', label: 'LeetCode' },
+                { value: 'codeforces', label: 'Codeforces' },
+                { value: 'gfg', label: 'GeeksforGeeks' },
+                { value: 'codechef', label: 'CodeChef' },
+                { value: 'hackerrank', label: 'HackerRank' },
+                { value: 'atcoder', label: 'AtCoder' },
+                { value: 'other', label: 'Other / Custom' },
+              ]}
+            />
 
             {/* Difficulty Segmented Group */}
             <div className="flex items-center p-0.5 rounded-lg bg-surface-2 border border-line h-7.5 shrink-0">

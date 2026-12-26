@@ -4,6 +4,7 @@ import { fetchDailyPractice, updatePatternProblemProgress } from '../api/pattern
 import { useToast } from '../context/ToastContext';
 import { getErrorMessage } from '../utils/errorHandler';
 import SubNavTabs, { SHEETS_TABS } from '../components/layout/SubNavTabs';
+import SelectDropdown from '../components/ui/SelectDropdown';
 import {
   Eye,
   EyeOff,
@@ -15,10 +16,10 @@ import {
 } from 'lucide-react';
 
 const STATUS_OPTIONS = [
-  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary' },
-  { value: 'attempted', label: 'Attempted', cls: 'text-medium' },
-  { value: 'solved', label: 'Solved', cls: 'text-easy' },
-  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger' },
+  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary', dotClass: 'bg-muted' },
+  { value: 'attempted', label: 'Attempted', cls: 'text-medium', dotClass: 'bg-medium' },
+  { value: 'solved', label: 'Solved', cls: 'text-easy', dotClass: 'bg-easy' },
+  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger', dotClass: 'bg-danger' },
 ];
 
 const DIFF_TEXT = {
@@ -195,16 +196,21 @@ const DailyPracticePage = () => {
                           <Play className="w-3 h-3 text-[#E05A5A] fill-[#E05A5A]" />
                           <span>{prob.youtubeLinkType === 'direct' ? 'Video' : 'Search'}</span>
                         </a>
-                        <select
+                        <SelectDropdown
+                          size="xs"
+                          variant="status"
+                          align="right"
                           value={prob.progress.status}
                           disabled={updatingId === prob.id}
-                          onChange={(e) => handleStatusChange(prob.id, e.target.value)}
-                          className={`h-7 px-2 rounded-md text-xs font-medium bg-background border border-line cursor-pointer ${getStatusCls(prob.progress.status)}`}
-                        >
-                          {STATUS_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value} className="bg-card text-text">{opt.label}</option>
-                          ))}
-                        </select>
+                          onChange={(val) => handleStatusChange(prob.id, val)}
+                          ariaLabel={`Status for ${prob.title}`}
+                          options={STATUS_OPTIONS.map((opt) => ({
+                            value: opt.value,
+                            label: opt.label,
+                            dotClass: opt.dotClass,
+                            colorClass: opt.cls,
+                          }))}
+                        />
                       </div>
                     </div>
                   ))}
@@ -249,16 +255,21 @@ const DailyPracticePage = () => {
                     <h3 className="text-[15px] font-medium text-text mt-1 truncate">{prob.title}</h3>
                   </div>
 
-                  <select
+                  <SelectDropdown
+                    size="xs"
+                    variant="status"
+                    align="right"
                     value={prob.progress.status}
                     disabled={updatingId === prob.id}
-                    onChange={(e) => handleStatusChange(prob.id, e.target.value)}
-                    className={`h-7 px-2 rounded-md text-xs font-medium bg-background border border-line cursor-pointer shrink-0 ${getStatusCls(prob.progress.status)}`}
-                  >
-                    {STATUS_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-card text-text">{opt.label}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => handleStatusChange(prob.id, val)}
+                    ariaLabel={`Status for ${prob.title}`}
+                    options={STATUS_OPTIONS.map((opt) => ({
+                      value: opt.value,
+                      label: opt.label,
+                      dotClass: opt.dotClass,
+                      colorClass: opt.cls,
+                    }))}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">

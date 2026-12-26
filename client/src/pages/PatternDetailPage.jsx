@@ -7,6 +7,7 @@ import {
 } from '../api/patterns';
 import { useToast } from '../context/ToastContext';
 import { getErrorMessage } from '../utils/errorHandler';
+import SelectDropdown from '../components/ui/SelectDropdown';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,10 +18,10 @@ import {
 } from 'lucide-react';
 
 const STATUS_OPTIONS = [
-  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary' },
-  { value: 'attempted', label: 'Attempted', cls: 'text-medium' },
-  { value: 'solved', label: 'Solved', cls: 'text-easy' },
-  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger' },
+  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary', dotClass: 'bg-muted' },
+  { value: 'attempted', label: 'Attempted', cls: 'text-medium', dotClass: 'bg-medium' },
+  { value: 'solved', label: 'Solved', cls: 'text-easy', dotClass: 'bg-easy' },
+  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger', dotClass: 'bg-danger' },
 ];
 
 const DIFF_TEXT = {
@@ -267,20 +268,21 @@ const PatternDetailPage = () => {
                       <Play className="w-3 h-3 text-[#E05A5A] fill-[#E05A5A]" />
                       <span>{isDirect ? 'Video' : 'Search'}</span>
                     </a>
-                    <select
+                    <SelectDropdown
+                      size="xs"
+                      variant="status"
+                      align="right"
                       value={prob.progress.status}
                       disabled={savingProblemId === prob.id}
-                      onChange={(e) => handleStatusChange(prob.id, e.target.value)}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-medium bg-background border border-line focus:outline-none focus:border-accent cursor-pointer ${getStatusCls(
-                        prob.progress.status
-                      )}`}
-                    >
-                      {STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-card text-text">
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => handleStatusChange(prob.id, val)}
+                      ariaLabel={`Status for ${prob.title}`}
+                      options={STATUS_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                        dotClass: opt.dotClass,
+                        colorClass: opt.cls,
+                      }))}
+                    />
                   </div>
                 </div>
 

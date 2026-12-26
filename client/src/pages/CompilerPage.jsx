@@ -41,6 +41,7 @@ import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import Badge from '../components/ui/Badge';
 import PlacementPracticeModal from '../components/compiler/PlacementPracticeModal';
+import SelectDropdown from '../components/ui/SelectDropdown';
 
 const LANGUAGES = [
   { id: 'python', label: 'Python 3', monaco: 'python', ext: 'py' },
@@ -562,25 +563,16 @@ const CompilerPage = () => {
         </div>
 
         {/* Center: Language Dropdown Selector */}
-        <div className="relative inline-flex items-center">
-          <div className="relative flex items-center">
-            <Code2 className="w-3.5 h-3.5 text-accent pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <select
-              id="compiler-language-select"
-              value={language}
-              onChange={(e) => handleLanguageChange(e.target.value)}
-              className="appearance-none bg-surface-2 hover:bg-surface-3 text-text font-medium text-xs rounded-lg pl-8 pr-8 py-1.5 border border-line focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent cursor-pointer transition-colors shadow-xs"
-              title="Select programming language"
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.id} value={lang.id} className="bg-surface text-text py-1">
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
-          </div>
-        </div>
+        <SelectDropdown
+          id="compiler-language-select"
+          size="xs"
+          icon={Code2}
+          title="Select programming language"
+          ariaLabel="Select programming language"
+          value={language}
+          onChange={handleLanguageChange}
+          options={LANGUAGES.map((lang) => ({ value: lang.id, label: lang.label }))}
+        />
 
         {/* Right Actions: Reset, Run, Submit */}
         <div className="flex items-center gap-2 shrink-0">
@@ -844,16 +836,20 @@ const CompilerPage = () => {
                         {/* Status Toggle */}
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] text-muted">Status:</span>
-                          <select
+                          <SelectDropdown
+                            size="xs"
+                            variant="status"
+                            align="right"
                             value={selectedProblem.status || 'Not Attempted'}
-                            onChange={(e) => handleUpdateProblemStatus(e.target.value)}
-                            className="text-xs font-semibold px-2 py-1 rounded-lg bg-surface border border-card-edge text-foreground focus:outline-none focus:border-accent cursor-pointer"
-                          >
-                            <option value="Not Attempted">Not Attempted</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Revisit">Revisit</option>
-                            <option value="Solved">Solved</option>
-                          </select>
+                            onChange={handleUpdateProblemStatus}
+                            ariaLabel="Problem status"
+                            options={[
+                              { value: 'Not Attempted', label: 'Not Attempted', dotClass: 'bg-muted', colorClass: 'text-text-secondary' },
+                              { value: 'In Progress', label: 'In Progress', dotClass: 'bg-medium', colorClass: 'text-medium' },
+                              { value: 'Revisit', label: 'Revisit', dotClass: 'bg-danger', colorClass: 'text-danger' },
+                              { value: 'Solved', label: 'Solved', dotClass: 'bg-easy', colorClass: 'text-easy' },
+                            ]}
+                          />
                         </div>
                       </div>
                     </div>

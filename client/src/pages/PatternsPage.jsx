@@ -6,6 +6,7 @@ import {
 } from '../api/patterns';
 import { useToast } from '../context/ToastContext';
 import { getErrorMessage } from '../utils/errorHandler';
+import SelectDropdown from '../components/ui/SelectDropdown';
 import {
   Search,
   X,
@@ -23,10 +24,24 @@ import {
 } from 'lucide-react';
 
 const STATUS_OPTIONS = [
-  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary' },
-  { value: 'attempted', label: 'Attempted', cls: 'text-medium' },
-  { value: 'solved', label: 'Solved', cls: 'text-easy' },
-  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger' },
+  { value: 'not_started', label: 'Not Started', cls: 'text-text-secondary', dotClass: 'bg-muted' },
+  { value: 'attempted', label: 'Attempted', cls: 'text-medium', dotClass: 'bg-medium' },
+  { value: 'solved', label: 'Solved', cls: 'text-easy', dotClass: 'bg-easy' },
+  { value: 'needs_revision', label: 'Needs Revision', cls: 'text-danger', dotClass: 'bg-danger' },
+];
+
+const DIFF_FILTER_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'easy', label: 'Easy', dotClass: 'bg-easy' },
+  { value: 'medium', label: 'Medium', dotClass: 'bg-medium' },
+  { value: 'hard', label: 'Hard', dotClass: 'bg-hard' },
+];
+
+const SORT_OPTIONS = [
+  { value: 'number', label: 'Pattern #' },
+  { value: 'day', label: 'Day' },
+  { value: 'completion_desc', label: 'Completion: High–Low' },
+  { value: 'completion_asc', label: 'Completion: Low–High' },
 ];
 
 const STATUS_FILTERS = [
@@ -395,41 +410,33 @@ const PatternsPage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <select
+            <SelectDropdown
+              ariaLabel="Category"
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              aria-label="Category"
-              className="h-9 px-3 text-[13px] rounded-lg bg-surface-2 border border-line text-text focus:outline-none focus:border-accent cursor-pointer"
-            >
-              <option value="all">Category: All</option>
-              {CATEGORY_FILTERS.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
+              onChange={setCategoryFilter}
+              prefix="Category:"
+              options={[
+                { value: 'all', label: 'All' },
+                ...CATEGORY_FILTERS.map((cat) => ({ value: cat, label: cat })),
+              ]}
+            />
 
-            <select
+            <SelectDropdown
+              ariaLabel="Difficulty"
               value={difficultyFilter}
-              onChange={(e) => setDifficultyFilter(e.target.value)}
-              aria-label="Difficulty"
-              className="h-9 px-3 text-[13px] rounded-lg bg-surface-2 border border-line text-text focus:outline-none focus:border-accent cursor-pointer"
-            >
-              <option value="all">Difficulty: All</option>
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
+              onChange={setDifficultyFilter}
+              prefix="Difficulty:"
+              options={DIFF_FILTER_OPTIONS}
+            />
 
-            <select
+            <SelectDropdown
+              ariaLabel="Sort"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort"
-              className="h-9 px-3 text-[13px] rounded-lg bg-surface-2 border border-line text-text focus:outline-none focus:border-accent cursor-pointer"
-            >
-              <option value="number">Sort: Pattern #</option>
-              <option value="day">Sort: Day</option>
-              <option value="completion_desc">Completion: High–Low</option>
-              <option value="completion_asc">Completion: Low–High</option>
-            </select>
+              onChange={setSortBy}
+              prefix="Sort:"
+              align="right"
+              options={SORT_OPTIONS}
+            />
           </div>
         </div>
 
@@ -638,21 +645,21 @@ const PatternsPage = () => {
                               <span className="hidden sm:inline">Notes</span>
                             </button>
 
-                            <select
+                            <SelectDropdown
+                              size="xs"
+                              variant="status"
+                              align="right"
                               value={prob.progress.status}
                               disabled={updatingId === prob.id}
-                              onChange={(e) => handleStatusChange(pat.id, prob.id, e.target.value)}
-                              aria-label={`Status for ${prob.title}`}
-                              className={`h-7 pl-2 pr-6 rounded-md text-xs font-medium bg-background border border-line focus:outline-none focus:border-accent cursor-pointer ${getStatusCls(
-                                prob.progress.status
-                              )}`}
-                            >
-                              {STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value} className="text-text bg-card">
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
+                              onChange={(val) => handleStatusChange(pat.id, prob.id, val)}
+                              ariaLabel={`Status for ${prob.title}`}
+                              options={STATUS_OPTIONS.map((opt) => ({
+                                value: opt.value,
+                                label: opt.label,
+                                dotClass: opt.dotClass,
+                                colorClass: opt.cls,
+                              }))}
+                            />
                           </div>
                         </div>
                       );
