@@ -10,8 +10,8 @@ A sleek, developer-grade problem solving and coding tracker designed to help sof
 
 ## Live Production Deployment
 
-- 🌐 **Live Application**: [https://codefolio.vercel.app](https://codefolio.vercel.app)
-- ⚙️ **Production API (Render)**: [https://codefolio-api.onrender.com/api/health](https://codefolio-api.onrender.com/api/health)
+- 🌐 **Live Application (Render)**: [https://codefolio-web-0ur1.onrender.com](https://codefolio-web-0ur1.onrender.com)
+- ⚙️ **Production API (Render)**: [https://codefolio-api-zwb0.onrender.com/api/health](https://codefolio-api-zwb0.onrender.com/api/health)
 - 🔑 **Instant Demo Credentials**:
   - **Email**: `demo@codefolio.local`
   - **Password**: `DemoPassword123!`
@@ -21,9 +21,9 @@ A sleek, developer-grade problem solving and coding tracker designed to help sof
 
 ## Current Development Status
 
-> **Current Milestone**: Phase 8 — Live Production Deployment (Render + Vercel + MongoDB Atlas)  
+> **Current Milestone**: Phase 8 — Live Production Deployment (Render + MongoDB Atlas)  
 > **Status**: Completed, Verified & Live in Production  
-> **Architecture**: React 18 + Vite (SPA on Vercel) consuming MongoDB Aggregation REST endpoints via Express 4 (on Render)
+> **Architecture**: React 18 + Vite (Static Site on Render) consuming MongoDB Aggregation REST endpoints via Express 4 (on Render)
 
 The application is feature-complete, hardened against regressions, and verified across all user flows: JWT authentication, Problem CRUD, multi-attempt practice logging, native MongoDB analytics aggregation, calendar heatmaps, solve velocity charts, and a deterministic spaced-repetition revision queue.
 
@@ -312,15 +312,15 @@ $$\text{priorityScore} = \frac{\text{daysSinceLastAttempt}}{\text{intervalForSta
   - `MONGO_URI`: `<Atlas Connection String>`
   - `JWT_SECRET`: `<Secure Random 64-char string>`
   - `JWT_EXPIRES_IN`: `7d`
-  - `CLIENT_URL`: `https://your-frontend.vercel.app`
+  - `CLIENT_URL`: `https://codefolio-web-0ur1.onrender.com`
 
-### Frontend (Vercel SPA)
+### Frontend (Render Static Site)
 - **Root Directory**: `client`
-- **Framework Preset**: `Vite`
-- **Build Command**: `npm run build`
-- **Output Directory**: `dist`
+- **Build Command**: `npm install && npm run build`
+- **Publish Directory**: `dist`
+- **Redirects/Rewrites**: `/*` → `/index.html` (`Rewrite`)
 - **Environment Variables**:
-  - `VITE_API_BASE_URL`: `https://your-backend.onrender.com/api`
+  - `VITE_API_BASE_URL`: `https://codefolio-api-zwb0.onrender.com/api`
 
 ---
 
@@ -343,4 +343,4 @@ $$\text{priorityScore} = \frac{\text{daysSinceLastAttempt}}{\text{intervalForSta
 - [x] **Phase 5**: Premium analytics dashboard, Recharts visualizations, practice heatmap, and revision queue UI
 - [x] **Phase 6**: Product polish, UX hardening, lightweight toast feedback, responsive quality
 - [x] **Phase 7**: Demo dataset, security secret audit, documentation case study, production readiness
-- [x] **Phase 8**: Live production deployment to Render & Vercel, CORS security hardening, SPA routing, end-to-end live QA
+- [x] **Phase 8**: Live production deployment to Render, CORS security hardening, SPA routing, end-to-end live QA
