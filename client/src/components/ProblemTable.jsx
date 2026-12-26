@@ -175,17 +175,11 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
   }
 
   return (
-    <div className="overflow-hidden border border-card-edge rounded-xl bg-card">
-      {/* Table Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-line bg-surface-2/40 text-xs select-none">
-        <span className="text-text-secondary font-medium text-xs">Catalog</span>
-        <span className="text-muted text-xs font-mono">{sortedProblems.length} problems</span>
-      </div>
-
+    <div className="overflow-hidden border-t border-b border-line">
       <div className="overflow-x-auto">
         <table className="data-table min-w-[760px] w-full text-left">
           <thead>
-            <tr className="border-b border-line bg-surface-2/30 text-muted text-xs tracking-wider">
+            <tr className="text-muted text-xs">
               <th className="w-14 text-center py-3 px-3 whitespace-nowrap font-mono text-[11px]">#</th>
               <th
                 onClick={() => handleSort('title')}
@@ -242,9 +236,8 @@ const ProblemTable = ({ problems, isLoading, error, onEdit, onDelete, onOpenAdd,
                 >
                   {/* # Index Column with subtle hover accent */}
                   <td className="text-center text-xs tabular-nums text-muted py-3 px-3 whitespace-nowrap relative">
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-accent opacity-0 group-hover:opacity-100 shadow-[0_0_8px_#f59e0b] transition-opacity" />
-                    <span className="font-mono text-[11px] text-muted/80 group-hover:text-accent font-medium transition-colors">
-                      #{String(startIndex + idx + 1).padStart(3, '0')}
+                    <span className="font-mono text-[11px] text-muted tabular-nums">
+                      {String(startIndex + idx + 1).padStart(2, '0')}
                     </span>
                   </td>
 

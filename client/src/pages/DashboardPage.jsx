@@ -1,73 +1,54 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  fetchAnalyticsSummary,
-  fetchRecentActivity,
-} from '../api/analytics';
+import { fetchAnalyticsSummary, fetchRecentActivity } from '../api/analytics';
 import { fetchProblemRecommendations } from '../api/problems';
+import { fetchPatternStats } from '../api/patterns';
 import { getErrorMessage } from '../utils/errorHandler';
 import { getRank } from '../utils/profileUtils';
-import Reveal from '../components/common/Reveal';
-import Highlight from '../components/ui/Highlight';
 import {
-  Trophy,
-  Flame,
-  Target,
-  Sparkles,
   ArrowRight,
   CheckCircle2,
-  AlertCircle,
-  Clock,
-  Terminal,
-  Code2,
+  Circle,
+  ExternalLink,
 } from 'lucide-react';
+
+const DIFF_TEXT = {
+  easy: 'text-easy',
+  medium: 'text-medium',
+  hard: 'text-hard',
+};
 
 const DashboardPage = () => {
   const { user } = useAuth();
 
   const [summary, setSummary] = useState(null);
-  const [loadingSummary, setLoadingSummary] = useState(true);
-  const [summaryError, setSummaryError] = useState(null);
-
   const [recommendations, setRecommendations] = useState(null);
-  const [loadingRecommendations, setLoadingRecommendations] = useState(true);
-
   const [recentActivity, setRecentActivity] = useState([]);
-  const [loadingActivity, setLoadingActivity] = useState(true);
+  const [patternStats, setPatternStats] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadData = useCallback(async () => {
-    // 1. Summary
     try {
-      setLoadingSummary(true);
-      const res = await fetchAnalyticsSummary();
-      if (res?.success) setSummary(res.data);
-    } catch (err) {
-      setSummaryError(getErrorMessage(err, 'Unable to load summary.'));
-    } finally {
-      setLoadingSummary(false);
-    }
+      setLoading(true);
+      setError(null);
+      const [sumRes, recRes, actRes, patRes] = await Promise.all([
+        fetchAnalyticsSummary().catch(() => null),
+        fetchProblemRecommendations().catch(() => null),
+        fetchRecentActivity().catch(() => null),
+        fetchPatternStats().catch(() => null),
+      ]);
 
-    // 2. Problem recommendations
-    try {
-      setLoadingRecommendations(true);
-      const res = await fetchProblemRecommendations();
-      if (res?.success) setRecommendations(res.data || null);
+      if (sumRes?.success) setSummary(sumRes.data);
+      if (recRes?.success) setRecommendations(recRes.data || null);
+      if (actRes?.success) setRecentActivity(actRes.data || []);
+      if (patRes?.success) setPatternStats(patRes.data || null);
     } catch (err) {
-      console.error('Failed to load recommendations:', err);
+      setError(getErrorMessage(err, 'Unable to load dashboard data.'));
     } finally {
-      setLoadingRecommendations(false);
-    }
-
-    // 3. Recent activity
-    try {
-      setLoadingActivity(true);
-      const res = await fetchRecentActivity();
-      if (res?.success) setRecentActivity(res.data || []);
-    } catch (err) {
-      console.error('Failed to load recent activity:', err);
-    } finally {
-      setLoadingActivity(false);
+      setLoading(false);
     }
   }, []);
 
@@ -76,391 +57,373 @@ const DashboardPage = () => {
     loadData();
   }, [loadData]);
 
-  // Listen for problem creation or attempt updates
   useEffect(() => {
     const handleUpdate = () => loadData();
     window.addEventListener('problem-created', handleUpdate);
-    return () => window.removeEventListener('problem-created', handleUpdate);
+    window.addEventListener('pattern-progress-updated', handleUpdate);
+    return () => {
+      window.removeEventListener('problem-created', handleUpdate);
+      window.removeEventListener('pattern-progress-updated', handleUpdate);
+    };
   }, [loadData]);
 
-  const hasZeroData =
-    !loadingSummary &&
-    summary &&
-    summary.totalProblems === 0 &&
-    summary.totalAttempts === 0;
-
-  const solvedPct =
-    summary?.totalProblems > 0
-      ? Math.round((summary.solvedProblems / summary.totalProblems) * 100)
-      : 0;
-
-  // Calculate today's solved problems from recent activity
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const solvedTodayCount = recentActivity.filter((a) => {
-    if (!a.attemptedAt) return false;
-    return a.attemptedAt.slice(0, 10) === todayStr && a.status === 'solved';
-  }).length;
-  const dailyTarget = 2; // Recommended daily goal: 2 problems/day
-
-  // Greeting
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const firstName = user?.name?.split(' ')[0] || 'Developer';
-  const rank = useMemo(() => getRank(summary?.solvedProblems ?? 0), [summary?.solvedProblems]);
+
+  const catalogSolved = summary?.solvedProblems ?? 0;
+  const patternSolved = patternStats?.problemsSolved ?? 0;
+  const patternTotal = patternStats?.totalProblems ?? 112;
+  const patternPct = patternStats?.completionPercentage ?? 0;
+  const totalSolvedDisplay = Math.max(catalogSolved, patternSolved);
+  const rank = useMemo(() => getRank(totalSolvedDisplay), [totalSolvedDisplay]);
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const catalogSolvedToday = recentActivity.filter(
+    (a) => a.attemptedAt && a.attemptedAt.slice(0, 10) === todayStr && a.status === 'solved'
+  ).length;
+  const solvedTodayCount = Math.max(catalogSolvedToday, patternStats?.solvedTodayCount ?? 0);
+  const dailyTarget = user?.goals?.dailyTarget || 4;
+  const dailyPct = Math.min(100, Math.round((solvedTodayCount / dailyTarget) * 100));
 
   const dailyFocus = recommendations?.dailyFocus;
+  const continuePattern = patternStats?.continuePattern;
+  const weeklyActivity = patternStats?.weeklyActivity || [];
+  const maxWeeklyCount = Math.max(...weeklyActivity.map((d) => d.count), 1);
+  const upcomingRevisions = patternStats?.upcomingRevisions || [];
+  const categorySummary = (patternStats?.categorySummary || []).slice(0, 6);
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-up">
-      {/* ── Cockpit Header ─────────────────────────────────────────────── */}
-      <Reveal delay={0} y={8}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-card-edge">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-                {greeting}, <span className="font-semibold text-text">{firstName}</span>
-              </h1>
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border"
-                style={{
-                  color: rank.color,
-                  borderColor: `${rank.color}35`,
-                  background: 'transparent',
-                }}
-              >
-                {rank.Icon && <rank.Icon className="w-3.5 h-3.5" />}
-                <span>{rank.label}</span>
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-text-secondary mt-1">
-              Elevate problem solving through <Highlight>spaced repetition and analytics</Highlight>.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/compiler"
-              className="btn-primary text-xs inline-flex items-center gap-1.5 px-3.5 py-2 font-medium"
-            >
-              <Terminal className="w-3.5 h-3.5" />
-              <span>Open Compiler</span>
-            </Link>
-          </div>
+    <div className="space-y-10 animate-fade-up">
+      {/* Top Greeting */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-accent mb-1">
+            {rank.label}
+          </p>
+          <h1 className="text-[28px] sm:text-[30px] font-semibold tracking-tight text-text leading-tight">
+            {greeting}, {firstName}
+          </h1>
+          <p className="text-sm text-text-secondary mt-1">
+            Consistent daily practice builds lasting problem-solving intuition.
+          </p>
         </div>
-      </Reveal>
 
-      {/* ── 3 Essential HUD Metric Cards ─────────────────────────────────── */}
-      {!hasZeroData && summary && (
-        <Reveal delay={20} y={10}>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            {/* 1. Problems Solved */}
-            <div className="card-chai p-4 rounded-xl flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-text-secondary font-medium">Problems Solved</span>
-                <div className="w-7 h-7 rounded-lg border border-line bg-surface-2 flex items-center justify-center text-accent">
-                  <Trophy className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="mt-3">
-                <div className="flex items-baseline gap-1.5 font-mono">
-                  <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                    {summary.solvedProblems ?? 0}
-                  </span>
-                  <span className="text-xs text-muted">/ {summary.totalProblems ?? 0}</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-muted mt-2">
-                  <span>Catalog progress</span>
-                  <span className="font-mono font-medium text-accent">{solvedPct}%</span>
-                </div>
-                <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden mt-1.5">
-                  <div
-                    className="h-full bg-accent rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(4, solvedPct))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
+        <Link
+          to={continuePattern ? `/patterns/${continuePattern.slug}` : '/patterns'}
+          className="btn-primary self-start sm:self-auto"
+        >
+          <span>Continue Learning</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </header>
 
-            {/* 2. Current Streak */}
-            <div className="card-chai p-4 rounded-xl flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-text-secondary font-medium">Current Streak</span>
-                <div className="w-7 h-7 rounded-lg border border-line bg-surface-2 flex items-center justify-center text-accent">
-                  <Flame className="w-3.5 h-3.5 text-accent" />
-                </div>
-              </div>
-              <div className="mt-3">
-                <div className="flex items-baseline gap-1.5 font-mono">
-                  <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                    {summary.currentStreak ?? 1}
-                  </span>
-                  <span className="text-xs text-muted">Days</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-muted mt-2">
-                  <span>Best streak</span>
-                  <span className="font-mono font-medium text-text-secondary">
-                    {summary.longestStreak ?? 1}d record
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden mt-1.5">
-                  <div
-                    className="h-full bg-accent rounded-full transition-all duration-500"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        Math.max(12, ((summary.currentStreak || 1) / Math.max(summary.longestStreak || 1, 1)) * 100)
-                      )}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* 3. Daily Goal */}
-            <div className="card-chai p-4 rounded-xl flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-text-secondary font-medium">Daily Goal</span>
-                <div className="w-7 h-7 rounded-lg border border-line bg-surface-2 flex items-center justify-center text-highlight">
-                  <Target className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="mt-3">
-                <div className="flex items-baseline gap-1.5 font-mono">
-                  <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                    {solvedTodayCount}
-                  </span>
-                  <span className="text-xs text-muted">/ {dailyTarget} goal</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-muted mt-2">
-                  <span>Daily quota</span>
-                  <span className="font-mono font-medium text-highlight">
-                    {Math.round((solvedTodayCount / dailyTarget) * 100)}%
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden mt-1.5">
-                  <div
-                    className="h-full bg-highlight rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(8, (solvedTodayCount / dailyTarget) * 100))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
+      {error && (
+        <div className="py-3 px-4 rounded-lg bg-danger/10 text-danger text-sm flex items-center justify-between">
+          <span>{error}</span>
+          <button type="button" onClick={loadData} className="underline cursor-pointer">Retry</button>
+        </div>
       )}
 
-      {/* ── Zero State ─────────────────────────────────────────────────── */}
-      {hasZeroData ? (
-        <Reveal delay={40}>
-          <div className="p-10 text-center rounded-xl card-chai border border-line">
-            <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-4 text-accent">
-              <Terminal className="w-6 h-6" />
-            </div>
-            <h2 className="text-base font-semibold text-text">Welcome to your developer workspace</h2>
-            <p className="text-xs text-muted mt-1.5 max-w-sm mx-auto leading-relaxed">
-              Start by practicing foundational problems in the interactive Compiler or sync your past progress.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
-              <Link to="/compiler" className="btn-primary text-xs inline-flex items-center gap-1.5 px-4 py-2">
-                <Terminal className="w-3.5 h-3.5" />
-                <span>Open Compiler</span>
-              </Link>
-              <Link to="/platforms" className="btn-secondary text-xs inline-flex items-center gap-1.5 px-4 py-2">
-                <span>Connect Platforms</span>
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-      ) : (
-        /* ── Core Section: Today's Recommended Problem & Recent Activity ─── */
-        <Reveal delay={40} y={15}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* Today's Recommended Problem (5 cols) */}
-            <div className="lg:col-span-5 card-chai p-5 rounded-xl flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-accent uppercase tracking-wider font-mono">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Recommended Problem</span>
-                  </span>
-                  {dailyFocus && (
-                    <span
-                      className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border ${
-                        dailyFocus.difficulty === 'easy'
-                          ? 'text-easy border-easy/30 bg-easy/10'
-                          : dailyFocus.difficulty === 'medium'
-                          ? 'text-medium border-medium/30 bg-medium/10'
-                          : 'text-hard border-hard/30 bg-hard/10'
-                      }`}
-                    >
-                      {dailyFocus.difficulty}
-                    </span>
-                  )}
-                </div>
+      {/* Typography-First Key Metrics Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 py-6 border-y border-line">
+        <div>
+          <p className="text-xs text-text-secondary">Problems Solved</p>
+          <p className="text-[28px] font-semibold text-text tabular-nums leading-tight mt-1.5">
+            {loading ? '—' : catalogSolved}
+          </p>
+          <p className="text-xs text-muted mt-1 tabular-nums">
+            {patternSolved} / {patternTotal} in Pattern Sheet
+          </p>
+        </div>
 
-                {dailyFocus ? (
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground">
-                      {dailyFocus.title}
-                    </h3>
-                    <p className="text-xs text-text-secondary mt-1.5 leading-relaxed">
-                      Curated based on your weakest topic and algorithmic recall schedule to strengthen your pattern recognition.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                      {(dailyFocus.topics || []).map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-2 text-text-secondary border border-card-edge"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <h3 className="text-base font-semibold text-foreground">
-                      Select a problem to begin today's session
-                    </h3>
-                    <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-                      Solve a problem in the Compiler to establish today's streak and reinforce retention.
-                    </p>
-                  </div>
-                )}
+        <div>
+          <p className="text-xs text-text-secondary">Current Streak</p>
+          <p className="text-[28px] font-semibold text-text tabular-nums leading-tight mt-1.5">
+            {loading ? '—' : summary?.currentStreak ?? 0}
+            <span className="text-sm font-normal text-text-secondary ml-1">days</span>
+          </p>
+          <p className="text-xs text-muted mt-1 tabular-nums">
+            Best streak: {summary?.longestStreak ?? 0} days
+          </p>
+        </div>
+
+        <div>
+          <p className="text-xs text-text-secondary">Daily Goal</p>
+          <p className="text-[28px] font-semibold text-text tabular-nums leading-tight mt-1.5">
+            {loading ? '—' : solvedTodayCount}
+            <span className="text-sm font-normal text-muted ml-1">/ {dailyTarget}</span>
+          </p>
+          <div className="w-full max-w-[140px] h-1 bg-surface-3 rounded-full overflow-hidden mt-2">
+            <div className="h-full bg-accent rounded-full transition-all duration-300" style={{ width: `${dailyPct}%` }} />
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs text-text-secondary">Overall Progress</p>
+          <p className="text-[28px] font-semibold text-accent tabular-nums leading-tight mt-1.5">
+            {loading ? '—' : `${patternPct}%`}
+          </p>
+          <p className="text-xs text-muted mt-1 tabular-nums">
+            {patternStats?.patternsCompleted ?? 0} of 56 patterns done
+          </p>
+        </div>
+      </section>
+
+      {/* Main Two-Column Section: Continue Learning + Recommended Problem */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+        {/* Continue Learning */}
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold text-text">Continue Learning</h2>
+            <Link to="/sheets" className="text-xs font-medium text-accent hover:underline">
+              All sheets
+            </Link>
+          </div>
+
+          {continuePattern ? (
+            <div className="p-5 rounded-xl bg-surface-2 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs text-text-secondary">
+                    Pattern {String(continuePattern.patternNumber).padStart(2, '0')} · {continuePattern.category} · Day {continuePattern.scheduledDay}
+                  </p>
+                  <h3 className="text-[17px] font-semibold text-text mt-1">
+                    {continuePattern.name}
+                  </h3>
+                </div>
+                <span className="text-xs font-medium text-accent tabular-nums shrink-0">
+                  {continuePattern.solvedCount}/{continuePattern.totalProblems}
+                </span>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-card-edge flex items-center justify-between">
-                <span className="text-xs text-muted font-mono">
-                  Estimated: 25 mins
+              <div className="w-full h-1 bg-surface-3 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-accent rounded-full transition-all duration-300"
+                  style={{ width: `${continuePattern.completionPercentage}%` }}
+                />
+              </div>
+
+              {continuePattern.nextProblem && (
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted">Next up · LC {continuePattern.nextProblem.leetcodeNumber}</p>
+                    <p className="text-sm font-medium text-text truncate">{continuePattern.nextProblem.title}</p>
+                  </div>
+                  <a
+                    href={continuePattern.nextProblem.leetcodeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline shrink-0"
+                  >
+                    <span>Solve</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="py-8 text-sm text-text-secondary border-t border-line">
+              Loading your next pattern…
+            </div>
+          )}
+        </div>
+
+        {/* Recommended Problem */}
+        <div className="space-y-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold text-text">Recommended Problem</h2>
+            <Link to="/compiler" className="text-xs font-medium text-accent hover:underline">
+              Open compiler
+            </Link>
+          </div>
+
+          {dailyFocus ? (
+            <div className="p-5 rounded-xl bg-surface-2 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className={`text-xs font-medium capitalize ${DIFF_TEXT[dailyFocus.difficulty] || 'text-text-secondary'}`}>
+                    {dailyFocus.difficulty} · Recall focus
+                  </p>
+                  <h3 className="text-[17px] font-semibold text-text mt-1">{dailyFocus.title}</h3>
+                </div>
+              </div>
+
+              <p className="text-sm text-text-secondary leading-relaxed">
+                Selected based on your spaced-repetition schedule and recent topic accuracy.
+              </p>
+
+              <div className="flex items-center justify-between pt-2 border-t border-line">
+                <span className="text-xs text-muted truncate">
+                  {(dailyFocus.topics || []).slice(0, 3).join(' · ') || 'Core practice'}
                 </span>
                 <Link
-                  to={dailyFocus?.id ? `/compiler/${dailyFocus.id}` : '/compiler'}
-                  className="btn-primary text-xs inline-flex items-center gap-1.5 px-4 py-2 font-medium"
+                  to={dailyFocus.id ? `/compiler/${dailyFocus.id}` : '/compiler'}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline shrink-0"
                 >
-                  <span>Solve in Compiler</span>
+                  <span>Start solving</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
+          ) : (
+            <div className="p-5 rounded-xl bg-surface-2 space-y-2">
+              <p className="text-sm font-medium text-text">No recommendation yet</p>
+              <p className="text-sm text-text-secondary">
+                Log a practice attempt or open the Compiler to start building your personalized queue.
+              </p>
+              <Link to="/daily-practice" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline pt-1">
+                <span>Try today's Daily Practice</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
 
-            {/* Recent Activity (7 cols) */}
-            <div className="lg:col-span-7 card-chai p-5 rounded-xl flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-accent" />
-                    <h3 className="text-sm font-semibold text-foreground">Recent Activity</h3>
-                  </div>
-                  <Link
-                    to="/analytics"
-                    className="text-xs text-accent hover:text-accent-hover font-medium flex items-center gap-1"
-                  >
-                    <span>Full Analytics</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+      {/* Secondary Two-Column Section: Weekly Activity + Recent Activity */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-2">
+        {/* Weekly Practice Activity (5 cols) */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold text-text">Weekly Activity</h2>
+            <span className="text-xs text-muted tabular-nums">
+              {weeklyActivity.reduce((s, d) => s + d.count, 0)} updates
+            </span>
+          </div>
 
-                {loadingActivity ? (
-                  <div className="space-y-2 animate-pulse">
-                    <div className="h-10 w-full shimmer rounded-lg" />
-                    <div className="h-10 w-full shimmer rounded-lg" />
-                    <div className="h-10 w-full shimmer rounded-lg" />
-                  </div>
-                ) : recentActivity.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-muted border border-dashed border-line rounded-lg">
-                    No practice attempts logged yet. Run your first solution in the Compiler!
-                  </div>
-                ) : (
-                  <div className="divide-y divide-card-edge overflow-hidden rounded-lg border border-card-edge">
-                    {recentActivity.slice(0, 5).map((activity) => {
-                      const isSolved = activity.status === 'solved';
-                      return (
-                        <div
-                          key={activity.id}
-                          className="p-3 bg-surface-2/30 hover:bg-surface-2/70 transition-colors flex items-center justify-between gap-3 text-xs"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                                isSolved
-                                  ? 'bg-easy/10 text-easy'
-                                  : 'bg-accent/10 text-accent'
-                              }`}
-                            >
-                              {isSolved ? (
-                                <CheckCircle2 className="w-4 h-4" />
-                              ) : (
-                                <AlertCircle className="w-4 h-4" />
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <Link
-                                to={`/compiler/${activity.problemId}`}
-                                className="font-medium text-foreground hover:text-accent truncate block transition-colors"
-                              >
-                                {activity.title}
-                              </Link>
-                              <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted">
-                                <span
-                                  className={`font-mono uppercase ${
-                                    activity.difficulty === 'easy'
-                                      ? 'text-easy'
-                                      : activity.difficulty === 'medium'
-                                      ? 'text-medium'
-                                      : 'text-hard'
-                                  }`}
-                                >
-                                  {activity.difficulty}
-                                </span>
-                                <span>·</span>
-                                <span>
-                                  {activity.attemptedAt
-                                    ? new Date(activity.attemptedAt).toLocaleDateString()
-                                    : 'Recently'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
-                                isSolved
-                                  ? 'bg-easy/15 text-easy border border-easy/25'
-                                  : 'bg-accent/15 text-accent border border-accent/25'
-                              }`}
-                            >
-                              {isSolved ? 'Solved' : 'Attempted'}
-                            </span>
-                            <Link
-                              to={`/compiler/${activity.problemId}`}
-                              className="p-1 text-muted hover:text-foreground transition-colors"
-                              title="Open in Compiler"
-                            >
-                              <Terminal className="w-3.5 h-3.5" />
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-card-edge flex items-center justify-between text-xs text-muted">
-                <span>Showing latest attempts</span>
-                <Link
-                  to="/practice"
-                  className="text-text-secondary hover:text-accent font-medium flex items-center gap-1"
+          <div className="grid grid-cols-7 gap-3 items-end h-32 pt-4 pb-2 border-b border-line">
+            {weeklyActivity.map((day) => {
+              const hPct = day.count > 0 ? Math.max(18, Math.round((day.count / maxWeeklyCount) * 100)) : 0;
+              return (
+                <div
+                  key={day.date}
+                  className="flex flex-col items-center h-full justify-end gap-2"
+                  title={`${day.date}: ${day.count}`}
                 >
-                  <Code2 className="w-3.5 h-3.5" />
-                  <span>Browse All Problems</span>
-                </Link>
+                  <span className="text-[11px] text-muted tabular-nums h-4">
+                    {day.count > 0 ? day.count : ''}
+                  </span>
+                  <div className="w-full max-w-[24px] h-16 rounded-md bg-surface-2 flex items-end overflow-hidden">
+                    {hPct > 0 && (
+                      <div
+                        className="w-full bg-accent rounded-md transition-all duration-300"
+                        style={{ height: `${hPct}%` }}
+                      />
+                    )}
+                  </div>
+                  <span className="text-[11px] text-text-secondary">{day.label}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Upcoming Revisions (compact list below weekly chart) */}
+          {upcomingRevisions.length > 0 && (
+            <div className="pt-2 space-y-2.5">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-sm font-semibold text-text">Needs Revision</h3>
+                <Link to="/review" className="text-xs text-accent hover:underline">Review queue</Link>
+              </div>
+              <div className="divide-y divide-line">
+                {upcomingRevisions.slice(0, 3).map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/patterns/${p.patternSlug}`}
+                    className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-accent transition-colors"
+                  >
+                    <span className="truncate">{p.title}</span>
+                    <span className="text-xs text-muted shrink-0 font-mono">LC {p.leetcodeNumber}</span>
+                  </Link>
+                ))}
               </div>
             </div>
+          )}
+        </div>
+
+        {/* Recent Activity (7 cols) */}
+        <div className="lg:col-span-7 space-y-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold text-text">Recent Activity</h2>
+            <Link to="/analytics" className="text-xs font-medium text-accent hover:underline">
+              Full analytics
+            </Link>
           </div>
-        </Reveal>
-      )}
+
+          {loading ? (
+            <div className="divide-y divide-line border-t border-line">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="py-4 h-12 animate-pulse" />
+              ))}
+            </div>
+          ) : recentActivity.length === 0 ? (
+            <div className="py-12 text-center text-sm text-text-secondary border-t border-line">
+              No recent attempts yet. Your solved and attempted problems will appear here.
+            </div>
+          ) : (
+            <div className="border-t border-b border-line divide-y divide-line">
+              {recentActivity.slice(0, 6).map((activity) => {
+                const isSolved = activity.status === 'solved';
+                return (
+                  <div
+                    key={activity.id}
+                    className="py-3.5 flex items-center justify-between gap-4 hover:bg-surface-2/60 transition-colors px-2 -mx-2 rounded-lg"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {isSolved ? (
+                        <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-medium shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <Link
+                          to={`/compiler/${activity.problemId}`}
+                          className="text-sm font-medium text-text hover:text-accent truncate block transition-colors"
+                        >
+                          {activity.title}
+                        </Link>
+                        <p className="text-xs text-muted capitalize">
+                          {activity.difficulty} · {activity.attemptedAt ? new Date(activity.attemptedAt).toLocaleDateString() : 'Recently'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className={`text-xs font-medium shrink-0 ${isSolved ? 'text-accent' : 'text-medium'}`}>
+                      {isSolved ? 'Solved' : 'Attempted'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Pattern Summary Mini-bars */}
+          {categorySummary.length > 0 && (
+            <div className="pt-4 space-y-3">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-sm font-semibold text-text">Pattern Categories</h3>
+                <Link to="/patterns" className="text-xs text-text-secondary hover:text-accent">All 56 patterns</Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
+                {categorySummary.map((cat) => (
+                  <div key={cat.category} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-text-secondary truncate">{cat.category}</span>
+                      <span className="text-text font-medium tabular-nums">{cat.solved}/{cat.total}</span>
+                    </div>
+                    <div className="w-full h-1 bg-surface-3 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-accent rounded-full transition-all duration-300"
+                        style={{ width: `${cat.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 };

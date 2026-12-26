@@ -5,13 +5,13 @@ import {
   fetchTrendAnalytics,
   fetchHeatmapAnalytics,
 } from '../api/analytics';
+import { fetchPatternStats } from '../api/patterns';
 import { getErrorMessage } from '../utils/errorHandler';
 import PageHeader from '../components/layout/PageHeader';
+import SubNavTabs, { ANALYTICS_TABS } from '../components/layout/SubNavTabs';
 import PracticeHeatmap from '../components/analytics/PracticeHeatmap';
 import SolveTrendChart from '../components/analytics/SolveTrendChart';
-import LeetCodeStatsConsole from '../components/analytics/LeetCodeStatsConsole';
-import Reveal from '../components/common/Reveal';
-import { BarChart3, TrendingUp, Calendar, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 const AnalyticsPage = () => {
   const [summary, setSummary] = useState(null);
@@ -25,21 +25,25 @@ const AnalyticsPage = () => {
   const [loadingHeatmap, setLoadingHeatmap] = useState(true);
   const [heatmapError, setHeatmapError] = useState(null);
 
+  const [patternStats, setPatternStats] = useState(null);
+
   const loadData = useCallback(async () => {
     try {
       setLoadingSummary(true);
       setLoadingTrend(true);
       setLoadingHeatmap(true);
 
-      const [summaryRes, trendRes, heatmapRes] = await Promise.all([
-        fetchAnalyticsSummary(),
-        fetchTrendAnalytics(),
-        fetchHeatmapAnalytics(),
+      const [summaryRes, trendRes, heatmapRes, patRes] = await Promise.all([
+        fetchAnalyticsSummary().catch(() => null),
+        fetchTrendAnalytics().catch(() => null),
+        fetchHeatmapAnalytics().catch(() => null),
+        fetchPatternStats().catch(() => null),
       ]);
 
       if (summaryRes?.success) setSummary(summaryRes.data);
       if (trendRes?.success) setTrend(trendRes.data || []);
       if (heatmapRes?.success) setHeatmap(heatmapRes.data || []);
+      if (patRes?.success) setPatternStats(patRes.data || null);
     } catch (err) {
       setTrendError(getErrorMessage(err, 'Failed to load trend analytics'));
       setHeatmapError(getErrorMessage(err, 'Failed to load heatmap'));
@@ -51,98 +55,131 @@ const AnalyticsPage = () => {
   }, []);
 
   useEffect(() => {
-    document.title = 'Analytics & Velocity · CodeFolio';
+    document.title = 'Analytics · CodeFolio';
     loadData();
   }, [loadData]);
+
+  const diffBreakdown = summary?.difficultyBreakdown || [];
+  const easy = diffBreakdown.find((d) => d.difficulty === 'easy') || { solved: 0, count: 0 };
+  const med = diffBreakdown.find((d) => d.difficulty === 'medium') || { solved: 0, count: 0 };
+  const hard = diffBreakdown.find((d) => d.difficulty === 'hard') || { solved: 0, count: 0 };
 
   const hasZeroData =
     !loadingSummary &&
     summary &&
     summary.totalProblems === 0 &&
-    summary.totalAttempts === 0;
-
-  const solveRate =
-    summary?.totalAttempts > 0
-      ? Math.round((summary.solvedAttempts / summary.totalAttempts) * 100)
-      : 0;
+    summary.totalAttempts === 0 &&
+    (patternStats?.problemsSolved ?? 0) === 0;
 
   return (
-    <div className="space-y-6 pb-8 animate-fade-up">
-      <PageHeader
-        title="Activity & Velocity"
-        subtitle="Long-term consistency rhythms, solving velocity, and accuracy metrics."
-        icon={BarChart3}
-        badge={
-          summary?.totalAttempts > 0
-            ? `${summary.totalAttempts} Submissions Logged`
-            : null
-        }
-        actions={
-          <Link
-            to="/compiler"
-            className="btn-primary text-xs inline-flex items-center gap-1.5 px-3 py-1.5"
-          >
-            <span>Practice in Compiler</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        }
-      />
+    <div className="space-y-9 animate-fade-up">
+      <div className="space-y-4">
+        <PageHeader
+          title="Analytics"
+          subtitle="Track solving velocity, consistency, and pattern completion."
+          actions={
+            <Link to="/sheets" className="btn-outline !h-9 text-xs">
+              <span>Sheets</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          }
+        />
+        <SubNavTabs items={ANALYTICS_TABS} />
+      </div>
+
+      {/* Clean Key Metrics Row */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5 py-5 border-y border-line">
+        <div>
+          <p className="text-xs text-text-secondary">Problems Solved</p>
+          <p className="text-2xl font-semibold text-text tabular-nums mt-1">
+            {loadingSummary ? '—' : summary?.solvedProblems ?? 0}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-text-secondary">Pattern Completion</p>
+          <p className="text-2xl font-semibold text-accent tabular-nums mt-1">
+            {patternStats ? `${patternStats.completionPercentage}%` : '—'}
+          </p>
+          <p className="text-xs text-muted mt-0.5 tabular-nums">
+            {patternStats?.problemsSolved ?? 0} / {patternStats?.totalProblems ?? 112}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-text-secondary">Practice Streak</p>
+          <p className="text-2xl font-semibold text-text tabular-nums mt-1">
+            {loadingSummary ? '—' : summary?.currentStreak ?? 0}
+            <span className="text-sm font-normal text-text-secondary ml-1">days</span>
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-text-secondary">Difficulty Split</p>
+          <div className="flex items-baseline gap-3 text-sm font-medium tabular-nums mt-2">
+            <span className="text-easy">{easy.solved}E</span>
+            <span className="text-medium">{med.solved}M</span>
+            <span className="text-hard">{hard.solved}H</span>
+          </div>
+        </div>
+      </section>
 
       {hasZeroData ? (
-        <Reveal delay={40}>
-          <div className="p-12 text-center rounded-xl card-chai border border-line">
-            <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-center mx-auto mb-4 text-accent">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-semibold text-text">No activity recorded yet</h3>
-            <p className="text-xs text-muted mt-1.5 max-w-md mx-auto leading-relaxed">
-              Complete problem attempts and practice sessions to generate your consistency heatmap and solving velocity trends.
-            </p>
-            <div className="mt-5">
-              <Link to="/compiler" className="btn-primary text-xs inline-flex items-center gap-1.5 px-4 py-2">
-                <span>Open Compiler</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+        <div className="py-16 text-center border-b border-line space-y-2">
+          <h3 className="text-base font-medium text-text">No practice activity yet</h3>
+          <p className="text-sm text-text-secondary max-w-md mx-auto">
+            Solve problems in the Compiler or mark progress in the Pattern Sheet to see your trends here.
+          </p>
+          <div className="pt-3">
+            <Link to="/patterns" className="btn-primary text-xs">
+              Start Pattern Sheet
+            </Link>
           </div>
-        </Reveal>
+        </div>
       ) : (
-        <div className="space-y-6">
-          {/* Top Console */}
-          <Reveal delay={20} y={10}>
-            <div className="w-full">
-              <LeetCodeStatsConsole
-                summary={summary}
-                isLoading={loadingSummary}
-                solveRate={solveRate}
-                heatmapData={heatmap}
-              />
-            </div>
-          </Reveal>
-
+        <div className="space-y-9">
           {/* Consistency Heatmap */}
-          <Reveal delay={40} y={15}>
-            <div className="w-full">
-              <PracticeHeatmap
-                heatmapData={heatmap}
-                isLoading={loadingHeatmap}
-                error={heatmapError}
-                onRetry={loadData}
-              />
-            </div>
-          </Reveal>
+          <PracticeHeatmap
+            heatmapData={heatmap}
+            isLoading={loadingHeatmap}
+            error={heatmapError}
+            onRetry={loadData}
+          />
 
-          {/* Velocity Trend Chart */}
-          <Reveal delay={60} y={15}>
-            <div className="w-full">
-              <SolveTrendChart
-                trendData={trend}
-                isLoading={loadingTrend}
-                error={trendError}
-                onRetry={loadData}
-              />
-            </div>
-          </Reveal>
+          {/* Solving Trend */}
+          <SolveTrendChart
+            trendData={trend}
+            isLoading={loadingTrend}
+            error={trendError}
+            onRetry={loadData}
+          />
+
+          {/* Category Progress List */}
+          {patternStats && (patternStats.categorySummary || []).length > 0 && (
+            <section className="space-y-4 pt-2">
+              <div className="flex items-baseline justify-between">
+                <h2 className="text-lg font-semibold text-text">Pattern Completion by Category</h2>
+                <Link to="/patterns" className="text-xs font-medium text-accent hover:underline">
+                  View sheet
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 pt-2 border-t border-line">
+                {patternStats.categorySummary.map((cat) => (
+                  <div key={cat.category} className="space-y-1.5 pt-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-text truncate">{cat.category}</span>
+                      <span className="text-xs text-text-secondary tabular-nums shrink-0">
+                        {cat.solved}/{cat.total}
+                      </span>
+                    </div>
+                    <div className="w-full h-1 bg-surface-3 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-accent rounded-full transition-all duration-300"
+                        style={{ width: `${cat.percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

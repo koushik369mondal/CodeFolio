@@ -6,6 +6,8 @@ const problemRoutes = require('./routes/problem.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
 const syncRoutes = require('./routes/sync.routes');
 const compilerRoutes = require('./routes/compiler.routes');
+const patternRoutes = require('./routes/pattern.routes');
+const sheetRoutes = require('./routes/sheet.routes');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const { securityHeaders } = require('./middleware/securityHeaders');
 
@@ -60,6 +62,8 @@ app.use('/api/problems', problemRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/sync', syncRoutes);
 app.use('/api/compiler', compilerRoutes);
+app.use('/api/patterns', patternRoutes);
+app.use('/api/sheets', sheetRoutes);
 
 // Error Handling Middleware
 app.use(notFound);

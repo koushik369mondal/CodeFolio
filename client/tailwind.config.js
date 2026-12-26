@@ -38,6 +38,8 @@ export default {
 
         // Application semantic color mappings
         bg: withOpacity('--bg'),
+        sidebar: withOpacity('--sidebar'),
+        card: 'var(--card)',
         surface: {
           DEFAULT: withOpacity('--surface'),
           2: withOpacity('--surface-2'),

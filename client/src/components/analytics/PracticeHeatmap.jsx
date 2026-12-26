@@ -136,7 +136,7 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
   const gradeConfig = useMemo(() => {
     if (consistencyPct >= 75) return { grade: 'A', label: 'Consistent', color: 'text-easy', bg: 'bg-easy/10', border: 'border-easy/30' };
     if (consistencyPct >= 55) return { grade: 'B', label: 'Regular', color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30' };
-    if (consistencyPct >= 35) return { grade: 'C', label: 'Developing', color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/30' };
+    if (consistencyPct >= 35) return { grade: 'C', label: 'Developing', color: 'text-medium', bg: 'bg-medium/10', border: 'border-medium/25' };
     if (consistencyPct >= 15) return { grade: 'D', label: 'Sporadic', color: 'text-yellow-500', bg: 'bg-transparent', border: 'border-yellow-500/30' };
     return { grade: 'F', label: 'Inactive', color: 'text-muted', bg: 'bg-surface-2', border: 'border-line' };
   }, [consistencyPct]);
@@ -174,11 +174,11 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
   // Heatmap Cell Color Scheme (LeetCode/Linear dark-mode palette)
   const getCellColor = (count) => {
     if (count === null || count === undefined) return 'bg-transparent border-transparent';
-    if (count === 0) return 'bg-surface-2/70 border-line/40 hover:border-text-secondary/40';
-    if (count === 1) return 'bg-easy/25 border-easy/40 hover:bg-easy/35';
-    if (count <= 3) return 'bg-easy/50 border-easy/65 hover:bg-easy/60 shadow-[0_0_6px_rgba(44,187,93,0.15)]';
-    if (count <= 5) return 'bg-easy/75 border-easy/85 hover:bg-easy/85 shadow-[0_0_8px_rgba(44,187,93,0.3)]';
-    return 'bg-easy border-emerald-400 text-bg hover:brightness-110 shadow-[0_0_10px_rgba(44,187,93,0.45)]';
+    if (count === 0) return 'bg-surface-2 border-transparent hover:border-line';
+    if (count === 1) return 'bg-accent/20 border-transparent hover:bg-accent/30';
+    if (count <= 3) return 'bg-accent/45 border-transparent hover:bg-accent/55';
+    if (count <= 5) return 'bg-accent/70 border-transparent hover:bg-accent/80';
+    return 'bg-accent border-transparent hover:opacity-90';
   };
 
   if (isLoading) {
@@ -351,7 +351,7 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
                                       isHovered
                                         ? 'ring-2 ring-accent scale-110 z-10'
                                         : ''
-                                    } ${isToday && !isHovered ? 'ring-1.5 ring-accent shadow-[0_0_8px_rgba(255,161,22,0.35)]' : ''}`}
+                                    } ${isToday && !isHovered ? 'ring-1 ring-accent' : ''}`}
                                   />
                                 );
                               })}
@@ -477,9 +477,9 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
                         <div
                           className={`w-full rounded-full transition-all duration-300 ${
                             isPeak
-                              ? 'bg-gradient-to-t from-accent to-amber-300 shadow-[0_0_6px_rgba(255,161,22,0.45)]'
+                              ? 'bg-accent'
                               : tot > 0
-                              ? 'bg-accent/75 group-hover:bg-accent'
+                              ? 'bg-accent/60 group-hover:bg-accent'
                               : 'bg-transparent'
                           }`}
                           style={{ height: isZero ? '0%' : `${heightPct}%` }}
@@ -561,9 +561,9 @@ const PracticeHeatmap = ({ heatmapData = [], isLoading = false, error = null, on
                         <div
                           className={`w-full rounded-t-sm transition-all duration-200 ${
                             isCur
-                              ? 'bg-accent shadow-[0_0_6px_rgba(255,161,22,0.4)]'
+                              ? 'bg-accent'
                               : wt > 0
-                              ? 'bg-accent/65 group-hover:bg-accent/90'
+                              ? 'bg-accent/55 group-hover:bg-accent/80'
                               : 'bg-transparent'
                           }`}
                           style={{ height: `${heightPct}%` }}

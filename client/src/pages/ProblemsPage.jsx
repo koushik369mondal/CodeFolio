@@ -626,37 +626,22 @@ const ProblemsPage = () => {
     <div className="space-y-5 pb-24 sm:pb-12 animate-fade-up">
       {/* ── Top Header & Action Controls ───────────────────────────── */}
       <Reveal delay={0} y={14}>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">Problems</h1>
-              <span className="text-xs text-muted border border-card-edge px-2.5 py-0.5 rounded-full tabular-nums">
-                {stats.total} total
-              </span>
-
-              {/* Quick Stat Chips (Earthy palette) */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full font-mono">
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-easy/25 bg-easy/10 text-easy shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-easy inline-block mr-1.5" />
-                  <span>{stats.easy} Easy</span>
-                </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-medium/25 bg-medium/10 text-medium shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-medium inline-block mr-1.5" />
-                  <span>{stats.medium} Med</span>
-                </span>
-                <span className="inline-flex items-center text-xs px-2.5 py-0.5 rounded-full border border-hard/25 bg-hard/10 text-hard shrink-0 tabular-nums">
-                  <span className="w-1.5 h-1.5 rounded-full bg-hard inline-block mr-1.5" />
-                  <span>{stats.hard} Hard</span>
-                </span>
-                <span className="inline-flex text-xs px-2.5 py-0.5 rounded-full border border-easy/25 bg-easy/10 text-easy items-center gap-1 shrink-0 tabular-nums">
-                  <CheckCircle2 className="w-3 h-3 text-easy" />
-                  {stats.solved} Solved
-                </span>
-              </div>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-text leading-tight">
+              Problems
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-secondary tabular-nums">
+              <span><strong className="font-medium text-text">{stats.total}</strong> total</span>
+              <span className="text-muted">·</span>
+              <span className="text-easy font-medium">{stats.easy} Easy</span>
+              <span className="text-muted">·</span>
+              <span className="text-medium font-medium">{stats.medium} Med</span>
+              <span className="text-muted">·</span>
+              <span className="text-hard font-medium">{stats.hard} Hard</span>
+              <span className="text-muted">·</span>
+              <span className="text-accent font-medium">{stats.solved} Solved</span>
             </div>
-            <p className="text-sm text-text-secondary mt-1">
-              Your centralized repository across topics, platforms, and <Highlight>difficulty tiers</Highlight>.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">

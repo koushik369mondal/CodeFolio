@@ -13,6 +13,11 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CompilerPage = lazy(() => import('./pages/CompilerPage'));
 const ProblemsPage = lazy(() => import('./pages/ProblemsPage'));
 const ProblemDetailPage = lazy(() => import('./pages/ProblemDetailPage'));
+const SheetsPage = lazy(() => import('./pages/SheetsPage'));
+const PatternsPage = lazy(() => import('./pages/PatternsPage'));
+const PatternDetailPage = lazy(() => import('./pages/PatternDetailPage'));
+const DailyTrackerPage = lazy(() => import('./pages/DailyTrackerPage'));
+const DailyPracticePage = lazy(() => import('./pages/DailyPracticePage'));
 const RevisionPage = lazy(() => import('./pages/RevisionPage'));
 const SkillsPage = lazy(() => import('./pages/SkillsPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
@@ -61,6 +66,13 @@ function App() {
                     <Route path="/compiler/:id" element={<CompilerPage />} />
                     <Route path="/problems" element={<ProblemsPage />} />
                     <Route path="/problems/:id" element={<ProblemDetailPage />} />
+                    <Route path="/sheets" element={<SheetsPage />} />
+                    <Route path="/sheets/dsa-pattern-sheet" element={<PatternsPage />} />
+                    <Route path="/sheets/:slug" element={<Navigate to="/sheets" replace />} />
+                    <Route path="/patterns" element={<PatternsPage />} />
+                    <Route path="/patterns/:slug" element={<PatternDetailPage />} />
+                    <Route path="/daily-practice" element={<DailyPracticePage />} />
+                    <Route path="/tracker" element={<DailyTrackerPage />} />
                     <Route path="/practice" element={<ProblemsPage />} />
                     <Route path="/practice/:id" element={<ProblemDetailPage />} />
                     <Route path="/review" element={<RevisionPage />} />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchProblems } from '../../api/problems';
+import { fetchPatterns } from '../../api/patterns';
 import {
   Search,
   Plus,
@@ -25,6 +26,9 @@ import {
   BarChart3,
   Settings,
   Terminal,
+  Layers,
+  Zap,
+  CalendarDays,
 } from 'lucide-react';
 
 /* ── Platform styling constants ────────────────────────────────────── */
@@ -55,10 +59,11 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
 
   const [query, setQuery] = useState('');
   const [problems, setProblems] = useState([]);
+  const [patterns, setPatterns] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Fetch problems when palette opens
+  // Fetch problems and patterns when palette opens
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
@@ -70,12 +75,16 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
     const loadProblemsList = async () => {
       setIsLoading(true);
       try {
-        const res = await fetchProblems({});
+        const [probRes, patRes] = await Promise.all([
+          fetchProblems({}).catch(() => ({ data: [] })),
+          fetchPatterns({}).catch(() => ({ data: { patterns: [] } })),
+        ]);
         if (!isCancelled) {
-          setProblems(res?.data || []);
+          setProblems(probRes?.data || []);
+          setPatterns(patRes?.data?.patterns || []);
         }
       } catch (err) {
-        console.error('Failed to load problems for command palette:', err);
+        console.error('Failed to load search index for command palette:', err);
       } finally {
         if (!isCancelled) setIsLoading(false);
       }
@@ -146,6 +155,58 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
       action: () => {
         onClose();
         navigate('/problems');
+      }
+    },
+    {
+      id: 'action-sheets',
+      type: 'action',
+      title: 'Sheets',
+      subtitle: 'Browse learning sheets including the 56-pattern DSA Pattern Sheet',
+      icon: Layers,
+      badge: 'Learning',
+      shortcut: 'S',
+      action: () => {
+        onClose();
+        navigate('/sheets');
+      }
+    },
+    {
+      id: 'action-patterns',
+      type: 'action',
+      title: 'Pattern Sheet',
+      subtitle: 'All 56 DSA patterns & 112 LeetCode problems with progress tracking',
+      icon: Layers,
+      badge: 'Learning',
+      shortcut: 'G',
+      action: () => {
+        onClose();
+        navigate('/patterns');
+      }
+    },
+    {
+      id: 'action-daily-practice',
+      type: 'action',
+      title: 'Daily Practice',
+      subtitle: 'Today’s scheduled patterns, revision queue & blind mixed practice',
+      icon: Zap,
+      badge: 'Learning',
+      shortcut: 'D',
+      action: () => {
+        onClose();
+        navigate('/daily-practice');
+      }
+    },
+    {
+      id: 'action-tracker',
+      type: 'action',
+      title: 'Daily Tracker',
+      subtitle: 'Phase 1 (Pattern Learning) & Phase 2 (Mixed Practice) 45-day calendars',
+      icon: CalendarDays,
+      badge: 'Progress',
+      shortcut: 'T',
+      action: () => {
+        onClose();
+        navigate('/tracker');
       }
     },
     {
@@ -252,13 +313,31 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
     }).slice(0, 15);
   }, [problems, query]);
 
+  const filteredPatterns = useMemo(() => {
+    if (!query.trim() || !patterns.length) return [];
+    const q = query.toLowerCase().trim();
+    return patterns
+      .filter((pat) => {
+        if (pat.name.toLowerCase().includes(q)) return true;
+        if (pat.category.toLowerCase().includes(q)) return true;
+        if (String(pat.patternNumber).padStart(2, '0').includes(q)) return true;
+        return pat.problems.some(
+          (pr) =>
+            pr.title.toLowerCase().includes(q) ||
+            String(pr.leetcodeNumber).includes(q)
+        );
+      })
+      .slice(0, 8);
+  }, [patterns, query]);
+
   // Combined selectable items list
   const allSelectableItems = useMemo(() => {
     const items = [];
     filteredActions.forEach(a => items.push({ kind: 'action', data: a }));
+    filteredPatterns.forEach(pat => items.push({ kind: 'pattern', data: pat }));
     filteredProblems.forEach(p => items.push({ kind: 'problem', data: p }));
     return items;
-  }, [filteredActions, filteredProblems]);
+  }, [filteredActions, filteredPatterns, filteredProblems]);
 
   // Reset selected index if results change and selected index is out of bounds
   useEffect(() => {
@@ -298,6 +377,9 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
 
       if (currentItem.kind === 'action') {
         currentItem.data.action();
+      } else if (currentItem.kind === 'pattern') {
+        onClose();
+        navigate(`/patterns/${currentItem.data.slug}`);
       } else if (currentItem.kind === 'problem') {
         onClose();
         const targetId = currentItem.data.id || currentItem.data._id;
@@ -418,6 +500,56 @@ const CommandPalette = ({ isOpen, onClose, onOpenQuickAdd }) => {
                             )}
                             <ChevronRight className={`w-4 h-4 transition-transform ${isSelected ? 'translate-x-0.5 text-accent' : 'text-muted'}`} />
                           </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* ── Section: DSA Patterns ────────────────────────────── */}
+              {filteredPatterns.length > 0 && (
+                <div>
+                  <div className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-text-secondary flex items-center justify-between">
+                    <span>DSA Pattern Sheet</span>
+                    <span className="text-xs text-muted">{filteredPatterns.length} matches</span>
+                  </div>
+                  <div className="space-y-1 mt-1">
+                    {filteredPatterns.map((pat) => {
+                      const itemGlobalIndex = allSelectableItems.findIndex(
+                        (i) => i.kind === 'pattern' && i.data.slug === pat.slug
+                      );
+                      const isSelected = itemGlobalIndex === selectedIndex;
+
+                      return (
+                        <div
+                          key={pat.slug}
+                          data-active={isSelected}
+                          onClick={() => {
+                            onClose();
+                            navigate(`/patterns/${pat.slug}`);
+                          }}
+                          onMouseEnter={() => setSelectedIndex(itemGlobalIndex)}
+                          className={`flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'bg-surface-2 border-l-2 border-accent text-text'
+                              : 'text-text-secondary hover:bg-surface-2 hover:text-text'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="text-[11px] font-mono font-semibold text-accent bg-accent/10 border border-accent/20 px-1.5 py-0.5 rounded shrink-0">
+                              #{String(pat.patternNumber).padStart(2, '0')}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-text truncate">{pat.name}</div>
+                              <div className="text-[11px] text-muted truncate">
+                                {pat.category} · Day {pat.scheduledDay} · {pat.problems.map((p) => `LC ${p.leetcodeNumber}`).join(', ')}
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-[11px] font-mono text-muted shrink-0">
+                            {pat.stats.solvedCount}/{pat.stats.totalProblems}
+                          </span>
                         </div>
                       );
                     })}

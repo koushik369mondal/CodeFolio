@@ -1,108 +1,39 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchRevisionQueue } from '../api/analytics';
+import { fetchPatternStats, updatePatternProblemProgress } from '../api/patterns';
 import { createAttempt } from '../api/attempts';
 import { getErrorMessage } from '../utils/errorHandler';
 import { useToast } from '../context/ToastContext';
-import Badge from '../components/ui/Badge';
 import AttemptForm from '../components/AttemptForm';
-import RevisionTable from '../components/RevisionTable';
 import PaginationBar from '../components/ui/PaginationBar';
-import Reveal from '../components/common/Reveal';
-import TiltCard from '../components/common/TiltCard';
-import Highlight from '../components/ui/Highlight';
 import {
-  CheckCircle2,
-  Flame,
-  ExternalLink,
-  Plus,
-  RotateCcw,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  Sparkles,
   Search,
   X,
+  Check,
+  ExternalLink,
+  RotateCcw,
   ArrowRight,
-  ArrowUpRight,
-  Filter,
-  Globe,
+  CheckCircle2,
 } from 'lucide-react';
 
-const STATUS_CONFIG = {
-  struggled: {
-    label: 'Struggled',
-    dot: 'bg-danger',
-    text: 'text-danger',
-    bg: 'bg-danger/12 border-danger/25',
-    badgeVariant: 'hard',
-    cycle: '2-day recall target',
-    intervalDays: 2,
-  },
-  revisit_needed: {
-    label: 'Revisit',
-    dot: 'bg-medium',
-    text: 'text-medium',
-    bg: 'bg-medium/12 border-medium/25',
-    badgeVariant: 'medium',
-    cycle: '5-day recall target',
-    intervalDays: 5,
-  },
-  solved: {
-    label: 'Solved',
-    dot: 'bg-success',
-    text: 'text-success',
-    bg: 'bg-success/12 border-success/25',
-    badgeVariant: 'easy',
-    cycle: '14-day recall target',
-    intervalDays: 14,
-  },
-};
-
-const DIFFICULTY_CONFIG = {
-  easy:   { variant: 'easy',   label: 'Easy' },
-  medium: { variant: 'medium', label: 'Medium' },
-  hard:   { variant: 'hard',   label: 'Hard' },
-};
-
-const PLATFORM_CONFIG = {
-  leetcode:   { label: 'LeetCode', short: 'LC', style: 'text-accent bg-accent/10 border-accent/20', dot: 'bg-accent' },
-  gfg:        { label: 'GeeksforGeeks', short: 'GFG', style: 'text-easy bg-easy/10 border-easy/20', dot: 'bg-easy' },
-  codechef:   { label: 'CodeChef', short: 'CC', style: 'text-medium bg-medium/10 border-medium/20', dot: 'bg-medium' },
-  hackerrank: { label: 'HackerRank', short: 'HR', style: 'text-success bg-success/10 border-success/20', dot: 'bg-success' },
-  codeforces: { label: 'Codeforces', short: 'CF', style: 'text-accent bg-accent/10 border-accent/20', dot: 'bg-accent' },
-  atcoder:    { label: 'AtCoder', short: 'AC', style: 'text-medium bg-medium/10 border-medium/20', dot: 'bg-medium' },
-  other:      { label: 'External', short: 'Ext', style: 'text-muted bg-surface-2 border-line', dot: 'bg-muted' },
-};
-
-const getUrgencyBadge = (score) => {
-  if (score >= 3.0) {
-    return {
-      label: 'Critical Overdue',
-      style: 'bg-danger/12 text-danger border-danger/25',
-      dot: 'bg-danger',
-    };
-  }
-  if (score >= 2.0) {
-    return {
-      label: 'High Urgency',
-      style: 'bg-medium/12 text-medium border-medium/25',
-      dot: 'bg-medium',
-    };
-  }
-  return {
-    label: 'Recall Due',
-    style: 'bg-success/12 text-success border-success/25',
-    dot: 'bg-success',
-  };
+const DIFF_TEXT = {
+  easy: 'text-easy',
+  medium: 'text-medium',
+  hard: 'text-hard',
 };
 
 const formatDaysAgo = (days) => {
-  if (days == null) return 'Never';
+  if (days == null) return '—';
   if (days < 0.5) return 'Today';
   const rounded = Math.round(days);
-  if (rounded === 1) return 'Yesterday';
-  return `${rounded}d ago`;
+  return rounded === 1 ? 'Yesterday' : `${rounded}d ago`;
+};
+
+const classifyBucket = (score) => {
+  if (score >= 3.0) return 'overdue';
+  if (score >= 2.0) return 'today';
+  return 'upcoming';
 };
 
 const RevisionPage = () => {
@@ -112,23 +43,25 @@ const RevisionPage = () => {
 
   const toast = useToast();
   const [queue, setQueue] = useState([]);
+  const [patternStats, setPatternStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showFormula, setShowFormula] = useState(false);
   const [loggingProblem, setLoggingProblem] = useState(null);
-
-  // Filter & Search States
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'struggled' | 'revisit_needed' | 'solved'
+  const [bucket, setBucket] = useState('all'); // all | today | overdue | upcoming
   const [searchQuery, setSearchQuery] = useState('');
-  const [topicFilter, setTopicFilter] = useState('');
-  const [platformFilter, setPlatformFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
 
-  const loadQueue = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetchRevisionQueue();
-      if (res?.success) setQueue(res.data || []);
+      const [qRes, pRes] = await Promise.all([
+        fetchRevisionQueue().catch(() => null),
+        fetchPatternStats().catch(() => null),
+      ]);
+      if (qRes?.success) setQueue(qRes.data || []);
+      if (pRes?.success) setPatternStats(pRes.data || null);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to load revision queue.'));
     } finally {
@@ -137,589 +70,344 @@ const RevisionPage = () => {
   }, []);
 
   useEffect(() => {
-    loadQueue();
-  }, [loadQueue]);
+    loadData();
+  }, [loadData]);
 
-  // Listen for problem updates
   useEffect(() => {
-    const handleRefresh = () => loadQueue();
+    const handleRefresh = () => loadData();
     window.addEventListener('problem-created', handleRefresh);
-    return () => window.removeEventListener('problem-created', handleRefresh);
-  }, [loadQueue]);
+    window.addEventListener('pattern-progress-updated', handleRefresh);
+    return () => {
+      window.removeEventListener('problem-created', handleRefresh);
+      window.removeEventListener('pattern-progress-updated', handleRefresh);
+    };
+  }, [loadData]);
 
-  const summaryMetrics = useMemo(() => {
-    let struggled = 0, revisit = 0, solved = 0;
+  const counts = useMemo(() => {
+    let overdue = 0;
+    let today = 0;
+    let upcoming = 0;
     queue.forEach((item) => {
-      const st = item.latestStatus || item.lastAttemptStatus;
-      if (st === 'struggled') struggled++;
-      else if (st === 'revisit_needed') revisit++;
-      else if (st === 'solved') solved++;
+      const b = classifyBucket(item.priorityScore || 0);
+      if (b === 'overdue') overdue++;
+      else if (b === 'today') today++;
+      else upcoming++;
     });
-    return { total: queue.length, struggled, revisit, solved };
-  }, [queue]);
+    return {
+      total: queue.length,
+      overdue,
+      today,
+      upcoming,
+      completed: patternStats?.everSolvedCount ?? 0,
+    };
+  }, [queue, patternStats]);
 
-  // Extract all unique topics in queue
-  const availableTopics = useMemo(() => {
-    const set = new Set();
-    queue.forEach((item) => {
-      if (Array.isArray(item.topics)) {
-        item.topics.forEach((t) => {
-          if (t && t.trim()) set.add(t.trim());
-        });
-      }
-    });
-    return Array.from(set).sort();
-  }, [queue]);
-
-  // Filter queue by status, search, and topic
   const filteredQueue = useMemo(() => {
     return queue.filter((item) => {
-      const itemStatus = item.latestStatus || item.lastAttemptStatus;
-      if (statusFilter !== 'all' && itemStatus !== statusFilter) {
-        return false;
-      }
+      if (bucket !== 'all' && classifyBucket(item.priorityScore || 0) !== bucket) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchTitle = (item.title || '').toLowerCase().includes(q);
         const matchTopic = (item.topics || []).some((t) => t.toLowerCase().includes(q));
         if (!matchTitle && !matchTopic) return false;
       }
-      if (topicFilter && !(item.topics || []).some((t) => t.toLowerCase() === topicFilter.toLowerCase())) {
-        return false;
-      }
-      if (platformFilter && (item.platform || 'other').toLowerCase() !== platformFilter.toLowerCase()) {
-        return false;
-      }
       return true;
     });
-  }, [queue, statusFilter, searchQuery, topicFilter, platformFilter]);
+  }, [queue, bucket, searchQuery]);
 
-  // Pagination states
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10); // 10 | 25 | 50 | 'all'
-
-  // Reset to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [statusFilter, searchQuery, topicFilter, platformFilter]);
+  }, [bucket, searchQuery]);
 
-  const totalItems = filteredQueue.length;
   const paginatedQueue = useMemo(() => {
     if (pageSize === 'all') return filteredQueue;
     const start = (currentPage - 1) * pageSize;
     return filteredQueue.slice(start, start + pageSize);
   }, [filteredQueue, currentPage, pageSize]);
 
-  const startIndex = pageSize === 'all' ? 0 : (currentPage - 1) * pageSize;
-
-  const handleOpenLog = (item) => {
-    setLoggingProblem({
-      id: item.problemId,
-      title: item.title,
-    });
-  };
-
-  const handleLogSuccess = () => {
-    setLoggingProblem(null);
-    loadQueue();
-    toast.success('Practice session recorded! Spaced repetition updated.');
-  };
-
-  const handleQuickLog = async (item, status = 'solved') => {
+  const handleQuickPass = async (item) => {
     try {
       await createAttempt(item.problemId, {
-        status,
+        status: 'solved',
         timeTakenMinutes: 15,
-        notes: `Quick recall logged via Revision Queue (${status === 'solved' ? 'Recalled successfully' : 'Needs more practice'}).`,
+        notes: 'Recalled via Review Queue.',
         attemptedAt: new Date().toISOString(),
       });
-      toast.success(`Marked "${item.title}" as ${status === 'solved' ? 'Solved' : 'Struggled'}!`);
+      toast.success(`Reviewed "${item.title}"`);
       window.dispatchEvent(new CustomEvent('problem-created'));
-      loadQueue();
+      loadData();
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Failed to log quick recall.'));
+      toast.error(getErrorMessage(err, 'Failed to record revision.'));
     }
   };
 
-  const handleResetFilters = () => {
-    setStatusFilter('all');
-    setSearchQuery('');
-    setTopicFilter('');
-    setPlatformFilter('');
+  const handleMarkPatternSolved = async (problemId, title) => {
+    try {
+      await updatePatternProblemProgress(problemId, { status: 'solved' });
+      toast.success(`Marked "${title}" as Solved`);
+      window.dispatchEvent(new CustomEvent('pattern-progress-updated'));
+      loadData();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to update problem.'));
+    }
   };
 
-  const hasActiveFilters = statusFilter !== 'all' || searchQuery.trim() !== '' || topicFilter !== '' || platformFilter !== '';
+  const sheetRevisions = patternStats?.upcomingRevisions || [];
 
   return (
-    <div className="space-y-5 pb-6 animate-fade-up">
-      {/* ── Top Header Banner ────────────────────────────────────────── */}
-      <Reveal delay={0} y={12}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text flex items-center gap-2">
-                <span>Review queue</span>
-                <RotateCcw className="w-4 h-4 text-accent" />
-              </h1>
-              {!isLoading && queue.length > 0 && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-accent/10 border border-accent/20 text-accent tabular-nums">
-                  {queue.length} due
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted mt-1">
-              Spaced repetition schedules prioritized by <Highlight>forgetting curves</Highlight> and past struggle.
-            </p>
-          </div>
+    <div className="space-y-9 animate-fade-up">
+      {/* Header */}
+      <header className="space-y-1">
+        <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-text leading-tight">
+          Review
+        </h1>
+        <p className="text-sm text-text-secondary">
+          Spaced-repetition queue ordered by recall urgency and time since last attempt.
+        </p>
+      </header>
 
-          <button
-            type="button"
-            onClick={() => setShowFormula(!showFormula)}
-            className="btn-secondary self-start sm:self-auto text-xs flex items-center gap-2 rounded-lg px-3 py-2 cursor-pointer"
-          >
-            <Info className="w-3.5 h-3.5 text-accent" />
-            <span>How scoring works</span>
-            {showFormula ? <ChevronUp className="w-3.5 h-3.5 text-muted" /> : <ChevronDown className="w-3.5 h-3.5 text-muted" />}
-          </button>
+      {/* Clean Typographic Summary */}
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-5 py-5 border-y border-line">
+        <div>
+          <p className="text-xs text-text-secondary">Due Today</p>
+          <p className="text-2xl font-semibold text-text tabular-nums mt-1">{isLoading ? '—' : counts.today}</p>
         </div>
-      </Reveal>
-
-      {/* ── Spaced Repetition Formula Explainer ───────────────────────── */}
-      {showFormula && (
-        <Reveal delay={40} y={12}>
-          <div className="p-5 sm:p-6 space-y-4 card-chai rounded-xl animate-fade-in">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-text tracking-tight flex items-center gap-2">
-                <span>Deterministic Spaced Repetition Engine</span>
-                <Sparkles className="w-4 h-4 text-accent" />
-              </h3>
-              <span className="text-xs uppercase tracking-wide font-semibold px-2 py-0.5 rounded-md bg-accent/10 border border-accent/20 text-accent">
-                Ebbinghaus Algorithm
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-lg bg-surface-2 border border-line font-mono text-xs sm:text-sm text-accent overflow-x-auto">
-              priorityScore = (daysSinceLastAttempt / intervalForStatus) + struggleWeight
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-4 rounded-lg bg-surface-2/60 border border-line">
-                <span className="text-xs uppercase tracking-wide text-text-secondary block mb-2.5 font-semibold">
-                  Target Recall Intervals
-                </span>
-                <div className="space-y-2 text-muted text-xs">
-                  <div className="flex justify-between items-center py-1 border-b border-line">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-danger" /> Struggled</span>
-                    <span className="font-semibold text-danger">2 days cycle</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-line">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-medium" /> Revisit Needed</span>
-                    <span className="font-semibold text-medium">5 days cycle</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-success" /> Solved</span>
-                    <span className="font-semibold text-success">14 days cycle</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-lg bg-surface-2/60 border border-line">
-                <span className="text-xs uppercase tracking-wide text-text-secondary block mb-2.5 font-semibold">
-                  Struggle Weights Added
-                </span>
-                <div className="space-y-2 text-muted text-xs">
-                  <div className="flex justify-between items-center py-1 border-b border-line">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-danger" /> Struggled</span>
-                    <span className="font-semibold text-danger">+2.00 Priority</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-line">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-medium" /> Revisit Needed</span>
-                    <span className="font-semibold text-medium">+1.00 Priority</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1">
-                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-success" /> Solved Overdue</span>
-                    <span className="font-semibold text-muted">+0.00 Priority</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      )}
-
-      {/* ── Unified Revision Command & Filter Panel ─────────────────── */}
-      {!isLoading && !error && queue.length > 0 && (
-        <Reveal delay={60} y={12}>
-          <div className="p-3.5 sm:p-4 card-chai rounded-xl space-y-3.5">
-            {/* Top Row: Overdue Count & Status Recall Drill Filters */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0">
-                  <Flame className="w-4 h-4 text-accent" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-text text-lg sm:text-xl leading-none tabular-nums font-mono">{summaryMetrics.total}</span>
-                    <span className="text-xs text-text-secondary font-medium">Problems overdue</span>
-                  </div>
-                  <p className="text-xs text-muted mt-0.5">Click a tier below to filter recall drill</p>
-                </div>
-              </div>
-
-              {/* Interactive Status Segmented Filter */}
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-surface-2 border border-line rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('all')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
-                    statusFilter === 'all'
-                      ? 'bg-surface text-accent font-semibold border border-line shadow-xs'
-                      : 'text-text-secondary hover:text-text'
-                  }`}
-                >
-                  <span>All</span>
-                  <span className="text-xs px-1.5 py-0.2 rounded bg-surface-3 tabular-nums">{summaryMetrics.total}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('struggled')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
-                    statusFilter === 'struggled'
-                      ? 'bg-danger/20 text-danger font-semibold border border-danger/40'
-                      : 'text-danger/80 hover:text-danger'
-                  }`}
-                >
-                  <span>Struggled</span>
-                  <span className="text-xs px-1.5 py-0.2 rounded bg-danger/15 tabular-nums">{summaryMetrics.struggled}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('revisit_needed')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
-                    statusFilter === 'revisit_needed'
-                      ? 'bg-medium/20 text-medium font-semibold border border-medium/40'
-                      : 'text-medium/80 hover:text-medium'
-                  }`}
-                >
-                  <span>Revisit</span>
-                  <span className="text-xs px-1.5 py-0.2 rounded bg-medium/15 tabular-nums">{summaryMetrics.revisit}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('solved')}
-                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer ${
-                    statusFilter === 'solved'
-                      ? 'bg-success/20 text-success font-semibold border border-success/40'
-                      : 'text-success/80 hover:text-success'
-                  }`}
-                >
-                  <span>Solved</span>
-                  <span className="text-xs px-1.5 py-0.2 rounded bg-success/15 tabular-nums">{summaryMetrics.solved}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Bottom Row: Search & Topic Filter Toolbar */}
-            <div className="pt-3 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-              <div className="flex flex-col sm:flex-row flex-1 items-stretch sm:items-center gap-2 min-w-0">
-                <div className="relative flex-1">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none">
-                    <Search className="w-4 h-4" />
-                  </span>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search overdue problems or topics..."
-                    className="w-full h-10 pl-10 pr-9 text-xs rounded-lg bg-surface-2 border border-line text-text placeholder:text-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-text cursor-pointer p-0.5"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Topic Filter Dropdown */}
-                {availableTopics.length > 0 && (
-                  <div className="relative w-full sm:w-48 shrink-0">
-                    <select
-                      value={topicFilter}
-                      onChange={(e) => setTopicFilter(e.target.value)}
-                      className="w-full h-10 pl-3.5 pr-8 text-xs rounded-lg bg-surface-2 border border-line text-text appearance-none cursor-pointer focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
-                    >
-                      <option value="">All Topics ({availableTopics.length})</option>
-                      {availableTopics.map((t) => (
-                        <option key={t} value={t} className="bg-surface text-text">
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
-                      <ChevronDown className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                )}
-
-                {/* Platform Filter Dropdown */}
-                <div className="relative w-full sm:w-40 shrink-0">
-                  <select
-                    value={platformFilter}
-                    onChange={(e) => setPlatformFilter(e.target.value)}
-                    className="w-full h-10 pl-3.5 pr-8 text-xs rounded-lg bg-surface-2 border border-line text-text appearance-none cursor-pointer focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
-                  >
-                    <option value="">All Platforms</option>
-                    <option value="leetcode">LeetCode</option>
-                    <option value="codeforces">Codeforces</option>
-                    <option value="gfg">GeeksforGeeks</option>
-                    <option value="codechef">CodeChef</option>
-                    <option value="hackerrank">HackerRank</option>
-                    <option value="atcoder">AtCoder</option>
-                    <option value="other">Other / Custom</option>
-                  </select>
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between sm:justify-end gap-2 text-xs text-muted shrink-0 pt-0.5 sm:pt-0">
-                <span>
-                  Showing <strong className="text-text tabular-nums">{filteredQueue.length}</strong> of {queue.length}
-                </span>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="text-accent hover:underline transition-colors cursor-pointer text-xs ml-1"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      )}
-
-      {/* ── Loading Skeleton ─────────────────────────────────────────── */}
-      {isLoading && (
-        <div className="animate-pulse p-6 space-y-4 border border-line rounded-xl bg-surface">
-          <div className="flex justify-between items-center">
-            <div className="h-4 w-40 bg-surface-2 rounded-md" />
-            <div className="h-4 w-24 bg-surface-2 rounded-md" />
-          </div>
-          <div className="space-y-3">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-16 bg-surface-2 rounded-lg" />
-            ))}
-          </div>
+        <div>
+          <p className="text-xs text-text-secondary">Overdue</p>
+          <p className="text-2xl font-semibold text-danger tabular-nums mt-1">{isLoading ? '—' : counts.overdue}</p>
         </div>
-      )}
-
-      {/* ── Error State ──────────────────────────────────────────────── */}
-      {error && !isLoading && (
-        <div className="p-8 text-center border border-danger/25 rounded-xl bg-danger/10">
-          <p className="text-xs text-danger mb-3">{error}</p>
-          <button onClick={loadQueue} type="button" className="btn-secondary text-xs cursor-pointer">
-            Retry
-          </button>
+        <div>
+          <p className="text-xs text-text-secondary">Upcoming</p>
+          <p className="text-2xl font-semibold text-text tabular-nums mt-1">{isLoading ? '—' : counts.upcoming}</p>
         </div>
-      )}
+        <div>
+          <p className="text-xs text-text-secondary">Pattern Sheet Mastered</p>
+          <p className="text-2xl font-semibold text-accent tabular-nums mt-1">{isLoading ? '—' : counts.completed}</p>
+        </div>
+      </section>
 
-      {/* ── Empty Queue (All Done!) ─────────────────────────────────── */}
-      {!isLoading && !error && queue.length === 0 && (
-        <div className="card-chai p-12 sm:p-14 text-center rounded-xl">
-          <div className="w-12 h-12 rounded-xl bg-success/10 border border-success/20 flex items-center justify-center mx-auto mb-4 text-success">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <h2 className="text-base font-semibold text-text tracking-tight">Revision queue is completely clear</h2>
-          <p className="text-xs text-muted mt-1.5 max-w-md mx-auto leading-relaxed">
-            All your cataloged problems are currently up to date with their optimal spaced-repetition recall cycles. Great job keeping your algorithmic recall sharp!
-          </p>
-          <div className="mt-5 flex items-center justify-center gap-3">
-            <Link to="/practice" className="btn-primary text-xs inline-flex items-center gap-1.5 px-4 py-2">
-              <span>Browse practice catalog</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+      {/* Pattern Sheet Flagged Revisions */}
+      {sheetRevisions.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-semibold text-text">Flagged in Pattern Sheet</h2>
+            <Link to="/patterns" className="text-xs font-medium text-accent hover:underline">
+              Pattern Sheet
             </Link>
           </div>
-        </div>
+
+          <div className="border-t border-b border-line divide-y divide-line">
+            {sheetRevisions.map((prob) => (
+              <div key={prob.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3.5 text-sm">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+                  <span className="text-xs font-mono text-muted tabular-nums">LC {prob.leetcodeNumber}</span>
+                  <Link to={`/patterns/${prob.patternSlug}`} className="font-medium text-text hover:text-accent truncate">
+                    {prob.title}
+                  </Link>
+                  <span className="text-xs text-text-secondary truncate">{prob.patternName}</span>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <a
+                    href={prob.leetcodeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-text"
+                  >
+                    <span>LeetCode</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleMarkPatternSolved(prob.id, prob.title)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Mark Solved</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* ── Empty Filter Results ─────────────────────────────────────── */}
-      {!isLoading && !error && queue.length > 0 && filteredQueue.length === 0 && (
-        <div className="p-10 text-center card-chai rounded-xl">
-          <p className="text-xs text-muted">No overdue problems match your selected filters.</p>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="btn-secondary text-xs mt-3.5 inline-flex items-center gap-1.5"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-accent" />
-            <span>Reset filters</span>
-          </button>
-        </div>
-      )}
-
-      {/* ── Queue Items List: Desktop Table + Mobile Cards ───────────── */}
-      {!isLoading && !error && filteredQueue.length > 0 && (
-        <div className="space-y-3">
-          {/* DESKTOP TABLE VIEW */}
-          <div className="hidden md:block">
-            <RevisionTable
-              queue={paginatedQueue}
-              onOpenLog={handleOpenLog}
-              onQuickLog={handleQuickLog}
-              startIndex={startIndex}
-            />
+      {/* Spaced-Repetition Queue */}
+      <section className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'all', label: `All (${counts.total})` },
+              { id: 'overdue', label: `Overdue (${counts.overdue})` },
+              { id: 'today', label: `Due Today (${counts.today})` },
+              { id: 'upcoming', label: `Upcoming (${counts.upcoming})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setBucket(tab.id)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  bucket === tab.id ? 'bg-accent text-white' : 'text-text-secondary hover:text-text hover:bg-surface-2'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {/* MOBILE CARDS VIEW */}
-          <div className="block md:hidden space-y-3">
-            {paginatedQueue.map((item, index) => {
-              const statusKey = item.latestStatus || item.lastAttemptStatus || 'revisit_needed';
-              const statusCfg = STATUS_CONFIG[statusKey] || STATUS_CONFIG.revisit_needed;
-              const diffCfg = DIFFICULTY_CONFIG[item.difficulty] || { variant: 'default', label: item.difficulty };
-              const platformCfg = PLATFORM_CONFIG[item.platform] || PLATFORM_CONFIG.other;
-              const urgency = getUrgencyBadge(item.priorityScore);
-              const rankStr = String(startIndex + index + 1).padStart(2, '0');
-              const daysFormatted = formatDaysAgo(item.daysSinceLastAttempt);
+          <div className="relative w-full md:w-64">
+            <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search review queue…"
+              className="input-base h-8 pl-8 pr-7 text-xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-text cursor-pointer"
+                aria-label="Clear"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
 
-              return (
-                <Reveal key={item.problemId} delay={Math.min(index * 25, 200)} y={10}>
-                  <TiltCard maxTilt={5}>
-                    <div className="p-4 border border-line bg-surface rounded-xl space-y-3 relative overflow-hidden">
-                      {/* Card Top Strip: Rank, Platform, Difficulty & Priority Score */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-muted tabular-nums">
-                            #{rankStr}
-                          </span>
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${platformCfg.style}`}>
-                            {platformCfg.short}
-                          </span>
-                          <Badge variant={diffCfg.variant} size="xs">{diffCfg.label}</Badge>
-                        </div>
-
-                        <div className="flex items-center gap-1 text-xs font-semibold text-accent px-2 py-0.5 rounded-md bg-accent/10 border border-accent/20 shrink-0 tabular-nums">
-                          <Flame className="w-3 h-3 text-accent" />
-                          <span>{item.priorityScore.toFixed(2)}</span>
-                        </div>
-                      </div>
-
-                      {/* Problem Title */}
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
+        {isLoading ? (
+          <div className="border-t border-line divide-y divide-line">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-14 animate-pulse" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="py-10 text-center space-y-2 border-t border-line">
+            <p className="text-sm text-danger">{error}</p>
+            <button type="button" onClick={loadData} className="btn-secondary text-xs">Retry</button>
+          </div>
+        ) : queue.length === 0 ? (
+          <div className="py-14 text-center border-y border-line space-y-2">
+            <CheckCircle2 className="w-6 h-6 text-accent mx-auto" />
+            <h3 className="text-base font-medium text-text">You're all caught up</h3>
+            <p className="text-sm text-text-secondary">
+              All practiced problems are within their optimal recall window.
+            </p>
+            <Link to="/problems" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline pt-2">
+              <span>Browse problems</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        ) : filteredQueue.length === 0 ? (
+          <div className="py-12 text-center border-y border-line space-y-2">
+            <p className="text-sm text-text-secondary">No problems match this filter.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setBucket('all');
+                setSearchQuery('');
+              }}
+              className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset filters</span>
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="overflow-x-auto border-t border-b border-line">
+              <table className="data-table min-w-[680px]">
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Difficulty</th>
+                    <th>Status</th>
+                    <th>Last Attempted</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedQueue.map((item) => {
+                    const b = classifyBucket(item.priorityScore || 0);
+                    return (
+                      <tr key={item.problemId}>
+                        <td>
                           <Link
                             to={`/practice/${item.problemId}`}
-                            className="text-sm font-semibold text-text hover:text-accent transition-colors line-clamp-2 leading-snug tracking-tight"
+                            className="font-medium text-text hover:text-accent transition-colors"
                           >
                             {item.title}
                           </Link>
-                          {item.link && (
-                            <a
-                              href={item.link}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-muted hover:text-accent p-1 -m-1 shrink-0"
-                              title="Open original problem"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
+                          {(item.topics || []).length > 0 && (
+                            <p className="text-xs text-muted mt-0.5 truncate max-w-sm">
+                              {item.topics.slice(0, 3).join(' · ')}
+                            </p>
                           )}
-                        </div>
-
-                        {/* Topic tags */}
-                        {item.topics?.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {item.topics.slice(0, 3).map((t) => (
-                              <span
-                                key={t}
-                                className="text-xs font-mono px-2 py-0.5 rounded-md bg-surface-2 border border-line text-text-secondary"
-                              >
-                                #{t}
-                              </span>
-                            ))}
-                            {item.topics.length > 3 && (
-                              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md text-muted">
-                                +{item.topics.length - 3}
-                              </span>
-                            )}
+                        </td>
+                        <td>
+                          <span className={`text-xs font-medium capitalize ${DIFF_TEXT[item.difficulty] || 'text-text-secondary'}`}>
+                            {item.difficulty}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={`text-xs font-medium ${
+                              b === 'overdue' ? 'text-danger' : b === 'today' ? 'text-medium' : 'text-text-secondary'
+                            }`}
+                          >
+                            {b === 'overdue' ? 'Overdue' : b === 'today' ? 'Due Today' : 'Upcoming'}
+                          </span>
+                        </td>
+                        <td className="text-xs text-text-secondary tabular-nums">
+                          {formatDaysAgo(item.daysSinceLastAttempt)}
+                        </td>
+                        <td className="text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-3 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => handleQuickPass(item)}
+                              className="font-medium text-accent hover:underline cursor-pointer"
+                            >
+                              Mark recalled
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setLoggingProblem({ id: item.problemId, title: item.title })}
+                              className="text-text-secondary hover:text-text cursor-pointer"
+                            >
+                              Log
+                            </button>
                           </div>
-                        )}
-                      </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
-                      {/* Overdue Timing & Urgency Strip */}
-                      <div className="flex items-center justify-between text-xs pt-1 border-t border-line">
-                        <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border ${urgency.style}`}>
-                          <span>{urgency.label}</span>
-                        </span>
-
-                        <div className="text-right text-xs">
-                          <span className="text-text font-medium tabular-nums">{daysFormatted}</span>
-                          <span className="text-muted ml-1.5">({statusCfg.cycle})</span>
-                        </div>
-                      </div>
-
-                      {/* Mobile Actions: Non-wrapping flex action bar */}
-                      <div className="flex items-center gap-2 pt-2 border-t border-line">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenLog(item)}
-                          className="flex-1 h-8 rounded-lg text-success bg-success/10 hover:bg-success/20 border border-success/25 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>Log Recall</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickLog(item, 'solved')}
-                          className="h-8 px-2.5 rounded-lg text-success bg-surface-2 hover:bg-success/15 border border-line hover:border-success/30 text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer"
-                          title="Quick 1-Tap: Mark Solved"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Pass</span>
-                        </button>
-                        <Link
-                          to={`/practice/${item.problemId}`}
-                          className="btn-secondary h-8 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1"
-                        >
-                          <span>Details</span>
-                          <ArrowRight className="w-3 h-3 text-muted" />
-                        </Link>
-                      </div>
-                    </div>
-                  </TiltCard>
-                </Reveal>
-              );
-            })}
+            <PaginationBar
+              currentPage={currentPage}
+              totalItems={filteredQueue.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              itemLabel="problems"
+            />
           </div>
+        )}
+      </section>
 
-          {/* ── Smart Responsive Pagination Footer ── */}
-          <PaginationBar
-            currentPage={currentPage}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-            itemLabel="problems"
-          />
-        </div>
-      )}
-
-      {/* ── Attempt Logging Modal ────────────────────────────────────── */}
       {loggingProblem && (
         <AttemptForm
           isOpen={Boolean(loggingProblem)}
           onClose={() => setLoggingProblem(null)}
-          onSuccess={handleLogSuccess}
+          onSuccess={() => {
+            setLoggingProblem(null);
+            loadData();
+            toast.success('Revision logged');
+          }}
           problemId={loggingProblem.id}
           problemTitle={loggingProblem.title}
         />

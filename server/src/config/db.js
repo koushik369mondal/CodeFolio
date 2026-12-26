@@ -14,6 +14,15 @@ const connectDB = async () => {
       const isRemote = mongoURI.includes('mongodb+srv') || !mongoURI.includes('localhost');
       const conn = await mongoose.connect(mongoURI, { serverSelectionTimeoutMS: isRemote ? 10000 : 2500 });
       console.log(`✅ [Database]: MongoDB Connected: ${conn.connection.host}`);
+      try {
+        const { seedPatternLibrary } = require('../utils/seedPatterns');
+        const res = await seedPatternLibrary();
+        if (!res.skipped) {
+          console.log(`✅ [Database]: Seeded ${res.patterns} DSA patterns & ${res.problems} LeetCode problems.`);
+        }
+      } catch (seedErr) {
+        console.warn('⚠️ [Database]: Pattern seeding note:', seedErr.message);
+      }
       return;
     } catch (error) {
       console.warn(`⚠️ [Database Warning]: Could not connect to configured MONGO_URI (${error.message}).`);
@@ -29,12 +38,21 @@ const connectDB = async () => {
     await mongoose.connect(memoryUri);
     console.log(`✅ [Database]: Connected to in-memory MongoDB (${memoryUri})`);
 
-    // Auto-seed realistic demo dataset
+    // Auto-seed realistic demo dataset & pattern library
     try {
       const seed = require('../../scripts/seedDemoData');
       await seed({ disconnect: false });
     } catch (seedErr) {
       console.warn('⚠️ [Database]: Demo seeding note:', seedErr.message);
+    }
+    try {
+      const { seedPatternLibrary } = require('../utils/seedPatterns');
+      const res = await seedPatternLibrary();
+      if (!res.skipped) {
+        console.log(`✅ [Database]: Seeded ${res.patterns} DSA patterns & ${res.problems} LeetCode problems.`);
+      }
+    } catch (seedErr) {
+      console.warn('⚠️ [Database]: Pattern seeding note:', seedErr.message);
     }
   } catch (memErr) {
     console.error(`❌ [Database Error]: Failed to start in-memory database: ${memErr.message}`);
