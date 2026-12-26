@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import GoogleButton from '../components/auth/GoogleButton';
 import Rotating3DCube from '../components/auth/Rotating3DCube';
 import BrandLogo from '../components/ui/BrandLogo';
+import ServerStatusIndicator from '../components/auth/ServerStatusIndicator';
+import { useServerHealth } from '../hooks/useServerHealth';
 import { ArrowRight, ShieldCheck, Eye, EyeOff, CheckCircle2, User, Mail, Lock } from 'lucide-react';
 
 const SignupPage = () => {
@@ -14,6 +16,8 @@ const SignupPage = () => {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { status: serverStatus, isConnected: isServerReady, markDisconnected } = useServerHealth();
+  const isAuthDisabled = isSubmitting || !isServerReady;
 
   // Dynamic document title
   useEffect(() => {
@@ -82,15 +86,20 @@ const SignupPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiError('');
+    if (!isServerReady) return;
     if (!validate()) return;
     setIsSubmitting(true);
     const result = await signup(name.trim(), email.trim(), password);
     setIsSubmitting(false);
     if (result.success) navigate('/overview', { replace: true });
-    else setApiError(result.message);
+    else {
+      if (result.isNetworkError) markDisconnected();
+      setApiError(result.message);
+    }
   };
 
   const handleGoogleSuccess = async (tokenPayload) => {
+    if (!isServerReady) return;
     setApiError('');
     setIsSubmitting(true);
     const result = await googleLogin(tokenPayload);
@@ -98,6 +107,7 @@ const SignupPage = () => {
     if (result.success) {
       navigate('/overview', { replace: true });
     } else {
+      if (result.isNetworkError) markDisconnected();
       setApiError(result.message);
     }
   };
@@ -179,6 +189,7 @@ const SignupPage = () => {
               <p className="text-xs text-muted mt-1 leading-relaxed">
                 Join engineers leveling up their algorithmic retention.
               </p>
+              <ServerStatusIndicator status={serverStatus} />
             </div>
 
             {apiError && (
@@ -193,7 +204,7 @@ const SignupPage = () => {
               onSuccess={handleGoogleSuccess}
               onError={handleGoogleError}
               text="Sign up with Google"
-              disabled={isSubmitting}
+              disabled={isAuthDisabled}
             />
 
             {/* Hairline Divider */}
@@ -324,8 +335,8 @@ const SignupPage = () => {
               {/* Developer Action Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer"
+                disabled={isAuthDisabled}
+                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>

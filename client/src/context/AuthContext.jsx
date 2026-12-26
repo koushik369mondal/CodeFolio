@@ -75,7 +75,11 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      return { success: false, message: formatAuthError(error, 'Login failed') };
+      return {
+        success: false,
+        message: formatAuthError(error, 'Login failed'),
+        isNetworkError: !error.response,
+      };
     }
   };
 
@@ -91,7 +95,11 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      return { success: false, message: formatAuthError(error, 'Signup failed') };
+      return {
+        success: false,
+        message: formatAuthError(error, 'Signup failed'),
+        isNetworkError: !error.response,
+      };
     }
   };
 
@@ -117,7 +125,11 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      return { success: false, message: formatAuthError(error, 'Google login failed') };
+      return {
+        success: false,
+        message: formatAuthError(error, 'Google login failed'),
+        isNetworkError: !error.response,
+      };
     }
   };
 

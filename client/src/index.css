@@ -525,6 +525,15 @@
     to   { opacity: 1; }
   }
 
+  .server-check-pop {
+    animation: serverCheckPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes serverCheckPop {
+    0%   { opacity: 0; transform: scale(0.6); }
+    70%  { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

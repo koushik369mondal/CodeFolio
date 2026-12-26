@@ -5,6 +5,8 @@ import BrandLogo from '../components/ui/BrandLogo';
 import Rotating3DCube from '../components/auth/Rotating3DCube';
 import GoogleButton from '../components/auth/GoogleButton';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
+import ServerStatusIndicator from '../components/auth/ServerStatusIndicator';
+import { useServerHealth } from '../hooks/useServerHealth';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 
 const LoginPage = () => {
@@ -24,6 +26,8 @@ const LoginPage = () => {
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const { status: serverStatus, isConnected: isServerReady, markDisconnected } = useServerHealth();
+  const isAuthDisabled = isSubmitting || !isServerReady;
 
   const from = location.state?.from?.pathname || '/overview';
 
@@ -49,6 +53,7 @@ const LoginPage = () => {
     e.preventDefault();
     setApiError('');
 
+    if (!isServerReady) return;
     if (!validate()) return;
 
     setIsSubmitting(true);
@@ -57,6 +62,7 @@ const LoginPage = () => {
       if (result.success) {
         navigate(from, { replace: true });
       } else {
+        if (result.isNetworkError) markDisconnected();
         setApiError(result.message);
       }
     } finally {
@@ -65,16 +71,18 @@ const LoginPage = () => {
   };
 
   const handleInstantDemoLogin = async () => {
+    if (!isServerReady) return;
     setApiError('');
     setIsSubmitting(true);
     try {
       let result = await login('demo@codefolio.local', 'DemoPassword123!');
-      if (!result.success) {
+      if (!result.success && !result.isNetworkError) {
         result = await login('demo@dsa-tracker.local', 'DemoPassword123!');
       }
       if (result.success) {
         navigate(from, { replace: true });
       } else {
+        if (result.isNetworkError) markDisconnected();
         setApiError(result.message);
       }
     } finally {
@@ -83,6 +91,7 @@ const LoginPage = () => {
   };
 
   const handleGoogleSuccess = async (tokenPayload) => {
+    if (!isServerReady) return;
     setApiError('');
     setIsSubmitting(true);
     try {
@@ -93,6 +102,7 @@ const LoginPage = () => {
       if (result.success) {
         navigate(from, { replace: true });
       } else {
+        if (result.isNetworkError) markDisconnected();
         setApiError(result.message);
       }
     } catch (err) {
@@ -181,6 +191,7 @@ const LoginPage = () => {
               <p className="text-xs text-muted mt-1 leading-relaxed">
                 Sign in to your account to continue your preparation
               </p>
+              <ServerStatusIndicator status={serverStatus} />
             </div>
 
             {apiError && (
@@ -195,7 +206,7 @@ const LoginPage = () => {
               onSuccess={handleGoogleSuccess}
               onError={handleGoogleError}
               text="Continue with Google"
-              disabled={isSubmitting}
+              disabled={isAuthDisabled}
             />
 
             {/* Hairline Divider */}
@@ -272,8 +283,8 @@ const LoginPage = () => {
               {/* Developer Action Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer"
+                disabled={isAuthDisabled}
+                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
@@ -309,9 +320,9 @@ const LoginPage = () => {
 
               <button
                 type="button"
-                disabled={isSubmitting}
+                disabled={isAuthDisabled}
                 onClick={handleInstantDemoLogin}
-                className="btn-secondary w-full h-9 text-xs font-medium"
+                className="btn-secondary w-full h-9 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Launch instant demo</span>
                 <ArrowRight className="w-3.5 h-3.5" />
