@@ -59,10 +59,32 @@ async function verifyUser(handle) {
     }
 
     const user = data.result[0];
+
+    // Best-effort contest participation count from official user.rating API
+    let contestsParticipated = 0;
+    try {
+      const rCtrl = new AbortController();
+      const rTimer = setTimeout(() => rCtrl.abort(), 8000);
+      const rRes = await fetch(`${CF_API_BASE}/user.rating?handle=${encodeURIComponent(user.handle)}`, {
+        signal: rCtrl.signal,
+        headers: { 'User-Agent': 'CodeFolio-Sync-Engine/1.0' },
+      });
+      clearTimeout(rTimer);
+      if (rRes.ok) {
+        const rJson = await rRes.json();
+        if (rJson.status === 'OK' && Array.isArray(rJson.result)) {
+          contestsParticipated = rJson.result.length;
+        }
+      }
+    } catch {
+      contestsParticipated = 0;
+    }
+
     const stats = {
       rating: typeof user.rating === 'number' ? user.rating : null,
       maxRating: typeof user.maxRating === 'number' ? user.maxRating : null,
       rank: user.rank || 'unranked',
+      contestsParticipated,
       avatar: user.titlePhoto || user.avatar || null,
       totalSolved: 0,
     };

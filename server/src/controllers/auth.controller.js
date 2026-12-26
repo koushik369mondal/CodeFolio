@@ -223,10 +223,16 @@ const googleAuth = async (req, res, next) => {
     // Generate internal JWT token
     const token = generateToken(user._id);
 
+    // Run honest platform discovery metadata (never guesses account ownership from Google email)
+    const { runPlatformDiscovery } = require('../services/platformDiscoveryService');
+    const ConnectedPlatform = require('../models/ConnectedPlatform');
+    const existingConns = await ConnectedPlatform.find({ userId: user._id }).lean();
+
     return res.status(200).json({
       success: true,
       token,
       user: user.toSafeObject(),
+      platformDiscovery: runPlatformDiscovery(existingConns),
     });
   } catch (error) {
     console.error('Google Auth Error:', error.message);

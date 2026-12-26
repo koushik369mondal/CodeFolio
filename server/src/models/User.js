@@ -30,6 +30,14 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    onboardingCompleted: {
+      type: Boolean,
+      default: false,
+    },
+    onboardingSkippedAt: {
+      type: Date,
+      default: null,
+    },
     resetPasswordToken: {
       type: String,
       default: null,
@@ -138,6 +146,8 @@ userSchema.methods.toSafeObject = function () {
     name: this.name,
     email: this.email,
     avatar: this.avatar,
+    onboardingCompleted: Boolean(this.onboardingCompleted),
+    onboardingSkippedAt: this.onboardingSkippedAt || null,
     goals: this.goals || {
       dailyTarget: 2,
       weeklyTarget: 10,

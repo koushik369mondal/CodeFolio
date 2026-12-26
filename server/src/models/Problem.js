@@ -28,6 +28,12 @@ const problemSchema = new mongoose.Schema(
       required: [true, 'Problem link is required'],
       trim: true,
     },
+    externalId: {
+      type: String,
+      default: '',
+      trim: true,
+      index: true,
+    },
     topics: {
       type: [String],
       default: [],

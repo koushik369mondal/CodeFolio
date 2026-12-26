@@ -6,6 +6,7 @@ import { fetchProfileAnalytics, fetchRevisionQueue } from '../../api/analytics';
 import InstallAppBanner from './InstallAppBanner';
 import ProblemForm from '../ProblemForm';
 import CommandPalette from '../ui/CommandPalette';
+import PlatformOnboardingModal from '../onboarding/PlatformOnboardingModal';
 import BrandLogo from '../ui/BrandLogo';
 import ThemeToggle from '../ui/ThemeToggle';
 import {
@@ -689,6 +690,7 @@ const AppShell = ({ children }) => {
       />
 
       <InstallAppBanner />
+      <PlatformOnboardingModal />
     </div>
   );
 };

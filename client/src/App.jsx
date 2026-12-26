@@ -21,6 +21,7 @@ const DailyPracticePage = lazy(() => import('./pages/DailyPracticePage'));
 const RevisionPage = lazy(() => import('./pages/RevisionPage'));
 const SkillsPage = lazy(() => import('./pages/SkillsPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const PlatformsPage = lazy(() => import('./pages/PlatformsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SignupPage = lazy(() => import('./pages/SignupPage'));
@@ -78,7 +79,7 @@ function App() {
                     <Route path="/review" element={<RevisionPage />} />
                     <Route path="/skills" element={<SkillsPage />} />
                     <Route path="/analytics" element={<AnalyticsPage />} />
-                    <Route path="/platforms" element={<ProfilePage defaultTab="platforms" />} />
+                    <Route path="/platforms" element={<PlatformsPage />} />
                     <Route path="/settings" element={<ProfilePage defaultTab="settings" />} />
                     <Route path="/profile" element={<ProfilePage />} />
 

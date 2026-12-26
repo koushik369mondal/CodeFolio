@@ -6,11 +6,15 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = require('./app');
 const connectDB = require('./config/db');
+const { startPlatformSyncScheduler } = require('./services/platformSyncScheduler');
+const { performPlatformSync } = require('./controllers/sync.controller');
 
 const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB Atlas
-connectDB();
+connectDB().then(() => {
+  startPlatformSyncScheduler(performPlatformSync);
+});
 
 // Start HTTP server
 const server = app.listen(PORT, '0.0.0.0', () => {
