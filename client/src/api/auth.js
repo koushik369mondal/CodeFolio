@@ -1,9 +1,20 @@
-import api from './axios';
+import api, { API_ROOT_URL } from './axios';
 
 /**
- * Check backend API health status
+ * Check backend API health status (calls backend root `/` when a full origin is configured,
+ * otherwise `/api/health` through the dev/Vercel proxy).
  */
 export const checkApiHealth = async () => {
+  if (API_ROOT_URL) {
+    const response = await fetch(`${API_ROOT_URL}/`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`Health check failed (HTTP ${response.status})`);
+    }
+    return response.json();
+  }
   const response = await api.get('/health');
   return response.data;
 };

@@ -50,6 +50,19 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('auth-expired', handleAuthExpired);
   }, []);
 
+  // Helper: extract accurate error message without misreporting HTTP 404/405/500 as unreachable server
+  const formatAuthError = (error, fallback) => {
+    if (error.response?.data?.message) {
+      return error.response.data.message;
+    }
+    if (error.response?.status) {
+      return `${fallback} (HTTP ${error.response.status}).`;
+    }
+    return import.meta.env.DEV
+      ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
+      : 'Unable to reach the backend server. It may be waking up—please wait a moment and try again.';
+  };
+
   // Login handler
   const login = async (email, password) => {
     try {
@@ -62,15 +75,7 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      let errorMessage = 'Login failed. Please check your credentials.';
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.request) {
-        errorMessage = import.meta.env.DEV
-          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
-          : 'Unable to reach the backend server. Please wait a moment and try again.';
-      }
-      return { success: false, message: errorMessage };
+      return { success: false, message: formatAuthError(error, 'Login failed') };
     }
   };
 
@@ -86,15 +91,7 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      let errorMessage = 'Signup failed. Please try again.';
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.request) {
-        errorMessage = import.meta.env.DEV
-          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
-          : 'Unable to reach the backend server. Please wait a moment and try again.';
-      }
-      return { success: false, message: errorMessage };
+      return { success: false, message: formatAuthError(error, 'Signup failed') };
     }
   };
 
@@ -103,7 +100,6 @@ export const AuthProvider = ({ children }) => {
     try {
       let body;
       if (typeof tokenPayload === 'string') {
-        // If it's a 3-part JWT, send as credential; otherwise send as accessToken
         if (tokenPayload.split('.').length === 3) {
           body = { credential: tokenPayload };
         } else {
@@ -121,15 +117,7 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true };
     } catch (error) {
-      let errorMessage = 'Google login failed. Please try again.';
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.request) {
-        errorMessage = import.meta.env.DEV
-          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
-          : 'Unable to reach the backend server. Please wait a moment and try again.';
-      }
-      return { success: false, message: errorMessage };
+      return { success: false, message: formatAuthError(error, 'Google login failed') };
     }
   };
 
