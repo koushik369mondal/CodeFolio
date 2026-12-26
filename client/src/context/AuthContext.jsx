@@ -66,7 +66,9 @@ export const AuthProvider = ({ children }) => {
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.request) {
-        errorMessage = 'Cannot connect to backend server. Please verify the backend is running on port 5000.';
+        errorMessage = import.meta.env.DEV
+          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
+          : 'Unable to reach the backend server. Please wait a moment and try again.';
       }
       return { success: false, message: errorMessage };
     }
@@ -88,7 +90,9 @@ export const AuthProvider = ({ children }) => {
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.request) {
-        errorMessage = 'Cannot connect to backend server. Please verify the backend is running on port 5000.';
+        errorMessage = import.meta.env.DEV
+          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
+          : 'Unable to reach the backend server. Please wait a moment and try again.';
       }
       return { success: false, message: errorMessage };
     }
@@ -121,7 +125,9 @@ export const AuthProvider = ({ children }) => {
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.request) {
-        errorMessage = 'Cannot connect to backend server. Please verify the backend is running.';
+        errorMessage = import.meta.env.DEV
+          ? 'Cannot connect to backend server. Please verify the backend is running on port 5000.'
+          : 'Unable to reach the backend server. Please wait a moment and try again.';
       }
       return { success: false, message: errorMessage };
     }

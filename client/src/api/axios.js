@@ -1,11 +1,33 @@
 import axios from 'axios';
 
 /**
- * Centralized Axios instance configured with base URL from environment variables.
- * In development, defaults to localhost Express server.
+ * Resolves and normalizes the backend API base URL from Vite environment variables.
+ * - Uses `import.meta.env.VITE_API_BASE_URL` when configured.
+ * - Automatically strips trailing slashes and appends `/api` if omitted, so both
+ *   `https://example.onrender.com` and `https://example.onrender.com/api` work cleanly.
+ * - Falls back to `/api` in local development (proxied by Vite to port 5000).
+ */
+export function resolveApiBaseUrl(rawValue = import.meta.env.VITE_API_BASE_URL) {
+  const trimmed = String(rawValue ?? '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    if (import.meta.env.PROD && typeof window !== 'undefined') {
+      console.warn(
+        '[CodeFolio] VITE_API_BASE_URL is not set in this production build. ' +
+          'API requests will fall back to same-origin "/api".'
+      );
+    }
+    return '/api';
+  }
+  return /\/api$/i.test(trimmed) ? trimmed : `${trimmed}/api`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+/**
+ * Centralized Axios instance used by every API module and auth flow.
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -21,9 +43,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 // Response interceptor to catch 401 Unauthorized (e.g. expired JWT)

@@ -1,6 +1,14 @@
 import api from './axios';
 
 /**
+ * Check backend API health status
+ */
+export const checkApiHealth = async () => {
+  const response = await api.get('/health');
+  return response.data;
+};
+
+/**
  * Update user display name
  * @param {Object} data { name: string }
  */
