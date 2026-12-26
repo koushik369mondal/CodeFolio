@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   getCombinedStats,
+  getSyncStatus,
   connectPlatform,
   disconnectPlatform,
   syncPlatform,
@@ -57,11 +58,19 @@ const fmtRelative = (d) => {
   return `${Math.floor(diffSec / 86400)}d ago`;
 };
 
+const FALLBACK_META = [
+  { platform: 'leetcode', displayName: 'LeetCode', apiType: 'Public GraphQL API', apiCapability: 'Public profile solved counts (Easy/Medium/Hard), ranking, and recent accepted submissions.', limitations: 'Enter your public username or profile URL.', placeholder: 'e.g. lee215 or leetcode.com/u/lee215' },
+  { platform: 'codeforces', displayName: 'Codeforces', apiType: 'Official REST API', apiCapability: 'Official user info, current/max rating, rank title, and accepted submissions.', limitations: 'Enter your public handle to verify and sync.', placeholder: 'e.g. tourist or codeforces.com/profile/tourist' },
+  { platform: 'gfg', displayName: 'GeeksforGeeks', apiType: 'Public Profile (Limited)', apiCapability: 'Publicly accessible solved count, coding score, and institute rank where permitted.', limitations: 'Manual profile URL/username required.', placeholder: 'e.g. username or geeksforgeeks.org/user/username' },
+  { platform: 'codechef', displayName: 'CodeChef', apiType: 'Public Profile (Rate-Limited)', apiCapability: 'Publicly accessible rating, stars, and global/country rank where permitted.', limitations: 'Rate-limited; supports manual profile linking.', placeholder: 'e.g. handle or codechef.com/users/handle' },
+];
+
 const PlatformsPage = () => {
   const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [usingLegacyFallback, setUsingLegacyFallback] = useState(false);
   const [inputs, setInputs] = useState({});
   const [connecting, setConnecting] = useState({});
   const [syncing, setSyncing] = useState({});
@@ -71,10 +80,65 @@ const PlatformsPage = () => {
     try {
       if (showLoader) setLoading(true);
       setError('');
+      setUsingLegacyFallback(false);
       const res = await getCombinedStats();
       if (res?.success) setData(res.data);
     } catch (err) {
-      setError(getErrorMessage(err, 'Unable to load platform connections.'));
+      if (err?.response?.status === 404) {
+        // Fallback to existing live /api/sync/status endpoint while backend deploy rolls out
+        try {
+          const legacyRes = await getSyncStatus();
+          if (legacyRes?.success && legacyRes.data) {
+            const mapped = FALLBACK_META.map((m) => {
+              const entry = legacyRes.data[m.platform] || {};
+              const isConnected = Boolean(entry.isConnected && entry.handle);
+              const stats = entry.stats || {};
+              return {
+                ...m,
+                autoDiscoverySupported: false,
+                isConnected,
+                connectionStatus: isConnected ? 'connected' : 'manual_connection_required',
+                username: isConnected ? entry.handle : null,
+                profileUrl: entry.profileUrl || (isConnected
+                  ? m.platform === 'leetcode' ? `https://leetcode.com/u/${entry.handle}/`
+                  : m.platform === 'codeforces' ? `https://codeforces.com/profile/${entry.handle}`
+                  : m.platform === 'gfg' ? `https://www.geeksforgeeks.org/user/${entry.handle}/`
+                  : `https://www.codechef.com/users/${entry.handle}`
+                  : ''),
+                lastSyncedAt: entry.lastSyncedAt || null,
+                lastError: '',
+                totalSynced: entry.totalSynced || 0,
+                stats: {
+                  totalSolved: stats.totalSolved || 0,
+                  easySolved: stats.easy || 0,
+                  mediumSolved: stats.medium || 0,
+                  hardSolved: stats.hard || 0,
+                  rating: stats.rating ?? null,
+                  maxRating: stats.maxRating ?? null,
+                  rank: stats.rank || stats.stars || null,
+                  contestsParticipated: stats.contestsParticipated || 0,
+                },
+              };
+            });
+            setUsingLegacyFallback(true);
+            setData({
+              totalConnectedPlatforms: mapped.filter((p) => p.isConnected).length,
+              totalUniqueProblemsSolved: null,
+              totalCatalogedProblems: mapped.reduce((sum, p) => sum + (p.totalSynced || 0), 0),
+              platforms: mapped,
+              recentSubmissions: [],
+              recentSyncLogs: [],
+              activityHeatmap: [],
+            });
+            return;
+          }
+        } catch {
+          // Fall through to friendly error state
+        }
+        setError('Platform sync service is updating right now. Please refresh and try again shortly.');
+      } else {
+        setError(getErrorMessage(err, 'Unable to load platform connections.'));
+      }
     } finally {
       setLoading(false);
     }
@@ -184,7 +248,7 @@ const PlatformsPage = () => {
         <div>
           <p className="text-xs text-text-secondary">Unique Problems Solved</p>
           <p className="text-2xl font-semibold text-accent tabular-nums mt-1">
-            {loading ? '—' : data?.totalUniqueProblemsSolved ?? 0}
+            {loading ? '—' : data?.totalUniqueProblemsSolved ?? '—'}
           </p>
           <p className="text-[11px] text-muted mt-0.5">Deduplicated by ID & URL</p>
         </div>
@@ -207,6 +271,12 @@ const PlatformsPage = () => {
           <AlertCircle className="w-5 h-5 text-danger mx-auto" />
           <p className="text-sm text-danger">{error}</p>
           <button type="button" onClick={() => loadData()} className="btn-secondary text-xs">Retry</button>
+        </div>
+      )}
+
+      {usingLegacyFallback && !loading && (
+        <div className="px-4 py-2.5 rounded-lg bg-surface-2 text-xs text-text-secondary">
+          Connected platforms loaded via standard status API. Sync history and cross-platform deduplicated stats will appear automatically once the latest backend deploy finishes on Render.
         </div>
       )}
 
