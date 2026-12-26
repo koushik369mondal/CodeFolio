@@ -28,6 +28,7 @@ import {
   Terminal,
   BookOpen,
   Menu,
+  Trophy,
 } from 'lucide-react';
 import { scrollToTop } from '../common/SmoothScroll';
 
@@ -54,10 +55,11 @@ export const checkIsActive = (to, location) => {
   }
   if (to === '/review') return p === '/review' || p === '/revision';
   if (to === '/analytics') return p === '/analytics' || p === '/skills';
+  if (to === '/leaderboard') return p === '/leaderboard';
   return false;
 };
 
-/* ── Simplified Core Navigation (6 Essential Items) ─────────────────── */
+/* ── Simplified Core Navigation (7 Essential Items) ─────────────────── */
 export const NAV_ITEMS = [
   { to: '/overview', label: 'Overview', Icon: LayoutDashboard },
   { to: '/compiler', label: 'Compiler', Icon: Terminal },
@@ -65,6 +67,7 @@ export const NAV_ITEMS = [
   { to: '/sheets', label: 'Sheets', Icon: BookOpen },
   { to: '/review', label: 'Review', Icon: RotateCcw, hasBadge: true },
   { to: '/analytics', label: 'Analytics', Icon: BarChart3 },
+  { to: '/leaderboard', label: 'Leaderboard', Icon: Trophy },
 ];
 
 export const MOBILE_NAV_LINKS = [
@@ -464,6 +467,7 @@ const AppShell = ({ children }) => {
     if (p.startsWith('/review') || p.startsWith('/revision')) return [{ label: 'Review', to: '/review' }];
     if (p === '/skills') return [{ label: 'Analytics', to: '/analytics' }, { label: 'Skills', to: '/skills' }];
     if (p.startsWith('/analytics')) return [{ label: 'Analytics', to: '/analytics' }];
+    if (p.startsWith('/leaderboard')) return [{ label: 'Leaderboard', to: '/leaderboard' }];
     if (p.startsWith('/platforms')) return [{ label: 'Platforms', to: '/platforms' }];
     if (p.startsWith('/settings')) return [{ label: 'Settings', to: '/settings' }];
     if (p.startsWith('/profile')) return [{ label: 'Profile', to: '/profile' }];
@@ -484,6 +488,7 @@ const AppShell = ({ children }) => {
       document.title = revisionCount > 0 ? `(${revisionCount}) Review${base}` : `Review${base}`;
     } else if (p.startsWith('/skills')) document.title = `Skills${base}`;
     else if (p.startsWith('/analytics')) document.title = `Analytics${base}`;
+    else if (p.startsWith('/leaderboard')) document.title = `Leaderboard${base}`;
     else if (p.startsWith('/platforms')) document.title = `Platforms${base}`;
     else if (p.startsWith('/settings')) document.title = `Settings${base}`;
     else if (p.startsWith('/profile')) document.title = `Profile${base}`;
