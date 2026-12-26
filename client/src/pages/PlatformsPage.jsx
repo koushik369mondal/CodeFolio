@@ -61,7 +61,7 @@ const fmtRelative = (d) => {
 const FALLBACK_META = [
   { platform: 'leetcode', displayName: 'LeetCode', apiType: 'Public GraphQL API', apiCapability: 'Public profile solved counts (Easy/Medium/Hard), ranking, and recent accepted submissions.', limitations: 'Enter your public username or profile URL.', placeholder: 'e.g. lee215 or leetcode.com/u/lee215' },
   { platform: 'codeforces', displayName: 'Codeforces', apiType: 'Official REST API', apiCapability: 'Official user info, current/max rating, rank title, and accepted submissions.', limitations: 'Enter your public handle to verify and sync.', placeholder: 'e.g. tourist or codeforces.com/profile/tourist' },
-  { platform: 'gfg', displayName: 'GeeksforGeeks', apiType: 'Public Profile (Limited)', apiCapability: 'Publicly accessible solved count, coding score, and institute rank where permitted.', limitations: 'Manual profile URL/username required.', placeholder: 'e.g. username or geeksforgeeks.org/user/username' },
+  { platform: 'gfg', displayName: 'GeeksforGeeks', apiType: 'Public Profile (Limited)', apiCapability: 'Publicly accessible solved count, coding score, and institute rank where permitted.', limitations: 'Manual profile URL/username required.', placeholder: 'e.g. username or geeksforgeeks.org/profile/username' },
   { platform: 'codechef', displayName: 'CodeChef', apiType: 'Public Profile (Rate-Limited)', apiCapability: 'Publicly accessible rating, stars, and global/country rank where permitted.', limitations: 'Rate-limited; supports manual profile linking.', placeholder: 'e.g. handle or codechef.com/users/handle' },
 ];
 
@@ -102,7 +102,7 @@ const PlatformsPage = () => {
                 profileUrl: entry.profileUrl || (isConnected
                   ? m.platform === 'leetcode' ? `https://leetcode.com/u/${entry.handle}/`
                   : m.platform === 'codeforces' ? `https://codeforces.com/profile/${entry.handle}`
-                  : m.platform === 'gfg' ? `https://www.geeksforgeeks.org/user/${entry.handle}/`
+                  : m.platform === 'gfg' ? `https://www.geeksforgeeks.org/profile/${entry.handle}/`
                   : `https://www.codechef.com/users/${entry.handle}`
                   : ''),
                 lastSyncedAt: entry.lastSyncedAt || null,
@@ -338,7 +338,7 @@ const PlatformsPage = () => {
                         <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                           <div>
                             <p className="text-muted">Solved</p>
-                            <p className="text-base font-semibold text-text mt-0.5">{plat.stats.totalSolved}</p>
+                            <p className="text-base font-semibold text-text mt-0.5">{plat.stats.totalSolved ?? '—'}</p>
                           </div>
                           {plat.platform === 'leetcode' ? (
                             <>

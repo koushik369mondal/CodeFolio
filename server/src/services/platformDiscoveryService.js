@@ -42,8 +42,8 @@ const PLATFORM_CATALOG = {
     apiType: 'Public Profile (Limited)',
     apiCapability: 'Publicly accessible solved count, coding score, and institute rank where permitted.',
     limitations: 'No official OAuth discovery or public submissions API; manual profile URL/username required.',
-    placeholder: 'e.g. username or geeksforgeeks.org/user/username',
-    buildProfileUrl: (username) => `https://www.geeksforgeeks.org/user/${encodeURIComponent(username)}/`,
+    placeholder: 'e.g. username or geeksforgeeks.org/profile/username',
+    buildProfileUrl: (username) => `https://www.geeksforgeeks.org/profile/${encodeURIComponent(username)}/`,
   },
   codechef: {
     platform: 'codechef',

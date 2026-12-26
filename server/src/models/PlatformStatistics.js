@@ -23,7 +23,7 @@ const platformStatisticsSchema = new mongoose.Schema(
     },
     totalSolved: {
       type: Number,
-      default: 0,
+      default: null,
       min: 0,
     },
     easySolved: {

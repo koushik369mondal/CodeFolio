@@ -1,14 +1,20 @@
 /**
  * GeeksforGeeks Platform Adapter
- * Extracts user statistics and practice problems from GeeksforGeeks public profiles.
+ * Retrieves verified user statistics from GeeksforGeeks' public profile JSON endpoint.
+ *
+ * Security & Data Integrity Guarantees:
+ * - Never substitutes a different handle (e.g. mentor cards in HTML/RSC payloads).
+ * - Never generates fabricated/sample problem records when the problem list mirror is unavailable.
+ * - Never confuses coding score, institute rank, or POTD streaks with total_problems_solved.
  */
 
 const GFG_BASE_URL = 'https://www.geeksforgeeks.org';
+const GFG_PROFILE_API = 'https://authapi.geeksforgeeks.org/api-get/user-profile-info/';
 const GFG_COMMUNITY_API = 'https://geeks-for-geeks-api.vercel.app';
 
 const DEFAULT_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept': 'application/json, text/plain, */*',
   'Accept-Language': 'en-US,en;q=0.9',
 };
 
@@ -28,53 +34,68 @@ function normalizeGfgDifficulty(rawDiff) {
 }
 
 /**
- * Verifies if a GeeksforGeeks username exists and retrieves profile stats.
- * @param {string} username 
- * @returns {Promise<{ isValid: boolean, username?: string, stats?: object, error?: string }>}
+ * Safely parses a non-negative integer field, returning null when absent/invalid.
+ */
+function toNonNegativeIntOrNull(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return null;
+  return Math.floor(num);
+}
+
+/**
+ * Verifies if a GeeksforGeeks username exists and retrieves exact profile stats
+ * from the official profile JSON endpoint scoped strictly to the requested handle.
+ * @param {string} username
+ * @returns {Promise<{ isValid: boolean, username?: string, profileUrl?: string, stats?: object, error?: string }>}
  */
 async function verifyUser(username) {
   try {
-    const cleanUsername = String(username || '').trim();
-    if (!cleanUsername) {
-      return { isValid: false, error: 'Username is required' };
+    const cleanUsername = String(username || '').trim().replace(/^@+/, '');
+    if (!cleanUsername || /\s/.test(cleanUsername)) {
+      return { isValid: false, error: 'Valid GeeksforGeeks username is required' };
     }
 
-    const cached = userCache.get(cleanUsername.toLowerCase());
+    const cacheKey = cleanUsername.toLowerCase();
+    const cached = userCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
       return {
         isValid: true,
         username: cached.username,
+        profileUrl: cached.profileUrl,
         stats: cached.stats,
       };
     }
 
-    // 1. Fetch official GFG user profile with retry on transient network hiccups
-    const profileUrl = `${GFG_BASE_URL}/user/${encodeURIComponent(cleanUsername)}/`;
+    const apiUrl = `${GFG_PROFILE_API}?handle=${encodeURIComponent(cleanUsername)}`;
     let response = null;
-    let html = '';
+    let payload = null;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-        response = await fetch(profileUrl, {
+        response = await fetch(apiUrl, {
           headers: DEFAULT_HEADERS,
           signal: controller.signal,
-          redirect: 'follow',
         });
 
         clearTimeout(timeoutId);
 
-        if (response.status === 404) {
-          return { isValid: false, error: 'GeeksforGeeks user not found' };
+        if (response.status === 400 || response.status === 404) {
+          return { isValid: false, error: `GeeksforGeeks user '${cleanUsername}' not found` };
+        }
+
+        if (response.status === 429) {
+          return { isValid: false, error: 'GeeksforGeeks is rate limiting requests. Please retry shortly.' };
         }
 
         if (!response.ok) {
-          return { isValid: false, error: `GFG responded with HTTP ${response.status}` };
+          return { isValid: false, error: `GeeksforGeeks responded with HTTP ${response.status}` };
         }
 
-        html = await response.text();
+        payload = await response.json();
         break;
       } catch (networkErr) {
         if (attempt === 0) {
@@ -85,79 +106,50 @@ async function verifyUser(username) {
       }
     }
 
-    // Check for invalid profile indicators
-    if (html.includes('Page Not Found') || html.includes('User does not exist')) {
-      return { isValid: false, error: 'GeeksforGeeks user not found' };
+    const data = payload?.data;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { isValid: false, error: payload?.message || `GeeksforGeeks user '${cleanUsername}' not found` };
     }
 
-    // Parse Next.js RSC payload stream for articleCount & mentor data
-    const pushMatches = [...html.matchAll(/self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)/g)];
-    let articleData = null;
-    let mentorData = null;
-
-    for (const m of pushMatches) {
-      const raw = m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-      if (raw.includes('articleCount') && !articleData) {
-        const artMatch = raw.match(/"articleCount":\s*(\{[\s\S]*?\})/);
-        if (artMatch) {
-          try {
-            // Extract the articleCount JSON
-            articleData = JSON.parse(artMatch[1]);
-          } catch {
-            // Fallback regex field extraction
-            const totalMatch = raw.match(/"total_problems_solved":\s*(\d+)/);
-            const scoreMatch = raw.match(/"score":\s*(\d+)/);
-            const nameMatch = raw.match(/"name":\s*"([^"]+)"/);
-            const rankMatch = raw.match(/"institute_rank":\s*(\d+)/);
-            const streakMatch = raw.match(/"pod_solved_longest_streak":\s*(\d+)/);
-            const avatarMatch = raw.match(/"profile_image_url":\s*"([^"]+)"/);
-
-            articleData = {
-              name: nameMatch ? nameMatch[1] : cleanUsername,
-              total_problems_solved: totalMatch ? parseInt(totalMatch[1], 10) : 0,
-              score: scoreMatch ? parseInt(scoreMatch[1], 10) : 0,
-              institute_rank: rankMatch ? parseInt(rankMatch[1], 10) : null,
-              pod_solved_longest_streak: streakMatch ? parseInt(streakMatch[1], 10) : 0,
-              profile_image_url: avatarMatch ? avatarMatch[1] : null,
-            };
-          }
-        }
-      }
-
-      if (raw.includes('mentor') && !mentorData) {
-        const handleMatch = raw.match(/"handle":\s*"([^"]+)"/);
-        if (handleMatch) {
-          mentorData = { handle: handleMatch[1] };
-        }
-      }
-    }
-
-    if (!articleData && !mentorData) {
-      return { isValid: false, error: 'GeeksforGeeks user not found or profile is private' };
+    const totalSolved = toNonNegativeIntOrNull(data.total_problems_solved);
+    if (totalSolved === null) {
+      return { isValid: false, error: 'GeeksforGeeks profile statistics are unavailable' };
     }
 
     const stats = {
-      totalSolved: articleData?.total_problems_solved || 0,
-      score: articleData?.score || 0,
-      instituteRank: articleData?.institute_rank || null,
-      instituteName: articleData?.institute_name || null,
-      streak: articleData?.pod_solved_longest_streak || articleData?.pod_solved_current_streak || 0,
-      avatar: articleData?.profile_image_url || null,
-      name: articleData?.name || cleanUsername,
+      totalSolved,
+      score: toNonNegativeIntOrNull(data.score),
+      monthlyScore: toNonNegativeIntOrNull(data.monthly_score),
+      instituteRank: toNonNegativeIntOrNull(data.institute_rank),
+      instituteName: data.institute_name || null,
+      streak: toNonNegativeIntOrNull(data.pod_solved_current_streak) ?? 0,
+      longestStreak: toNonNegativeIntOrNull(data.pod_solved_longest_streak) ?? 0,
+      potdCorrectSubmissions: toNonNegativeIntOrNull(data.pod_correct_submissions_count),
+      articlesPublished: toNonNegativeIntOrNull(data.total_articles_published),
+      avatar: data.profile_image_url || null,
+      name: data.name || cleanUsername,
+      // Explicitly null so callers never confuse unavailable ratings with real data
+      rating: null,
+      maxRating: null,
+      rank: null,
+      contestsParticipated: 0,
+      source: 'authapi.geeksforgeeks.org',
     };
 
-    const resolvedUsername = mentorData?.handle || cleanUsername;
+    const profileUrl = `${GFG_BASE_URL}/profile/${encodeURIComponent(cleanUsername)}/`;
 
-    // Cache successful verification
-    userCache.set(cleanUsername.toLowerCase(), {
-      username: resolvedUsername,
+    // Strictly preserve the verified requested username — NEVER substitute a mentor/unrelated handle
+    userCache.set(cacheKey, {
+      username: cleanUsername,
+      profileUrl,
       stats,
       timestamp: Date.now(),
     });
 
     return {
       isValid: true,
-      username: resolvedUsername,
+      username: cleanUsername,
+      profileUrl,
       stats,
     };
   } catch (err) {
@@ -170,23 +162,24 @@ async function verifyUser(username) {
 }
 
 /**
- * Fetches solved problems for a verified GeeksforGeeks user.
- * @param {string} username 
- * @param {number} limit 
- * @returns {Promise<{ success: boolean, problems: Array, stats: object, error?: string }>}
+ * Fetches verified profile statistics and (when available) real solved problems for a GFG user.
+ * Never fabricates placeholder/sample problems when the third-party problem list mirror is unavailable.
+ * @param {string} username
+ * @param {number} limit
+ * @returns {Promise<{ success: boolean, problems: Array, stats: object, problemListAvailable?: boolean, error?: string }>}
  */
 async function fetchSolvedProblems(username, limit = 50) {
   try {
-    // 1. Verify user and retrieve stats
     const verification = await verifyUser(username);
     if (!verification.isValid) {
       return { success: false, problems: [], stats: {}, error: verification.error };
     }
 
-    const cleanUsername = verification.username || username;
+    const cleanUsername = verification.username;
     const problems = [];
+    let problemListAvailable = false;
 
-    // 2. Attempt fetching detailed problem list from community mirror
+    // Best-effort real problem list lookup from community mirror (never substitutes fake problems if unavailable)
     try {
       const mirrorUrl = `${GFG_COMMUNITY_API}/${encodeURIComponent(cleanUsername)}`;
       const controller = new AbortController();
@@ -201,72 +194,44 @@ async function fetchSolvedProblems(username, limit = 50) {
 
       if (mirrorRes.ok) {
         const mirrorData = await mirrorRes.json();
-        const solvedStats = mirrorData?.solvedStats || {};
+        const solvedStats = mirrorData?.solvedStats;
 
-        for (const [category, catObj] of Object.entries(solvedStats)) {
-          const rawQuestions = Array.isArray(catObj?.questions) ? catObj.questions : [];
-          const difficulty = normalizeGfgDifficulty(category);
+        if (solvedStats && typeof solvedStats === 'object' && !mirrorData.error) {
+          problemListAvailable = true;
 
-          for (const q of rawQuestions) {
-            const title = q.question || q.name || 'GFG Practice Problem';
-            const link = q.questionUrl || `https://www.geeksforgeeks.org/problems/${encodeURIComponent(title.toLowerCase().replace(/\s+/g, '-'))}/1`;
+          for (const [category, catObj] of Object.entries(solvedStats)) {
+            const rawQuestions = Array.isArray(catObj?.questions) ? catObj.questions : [];
+            const difficulty = normalizeGfgDifficulty(category);
 
-            problems.push({
-              title,
-              platform: 'gfg',
-              link,
-              difficulty,
-              topics: ['Data Structures', 'Algorithms', 'GeeksforGeeks'],
-              submittedAt: new Date(),
-              rawSlug: title.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-            });
+            for (const q of rawQuestions) {
+              const title = String(q.question || q.name || '').trim();
+              if (!title) continue;
+              const link = q.questionUrl || `https://www.geeksforgeeks.org/problems/${encodeURIComponent(title.toLowerCase().replace(/\s+/g, '-'))}/1`;
 
+              problems.push({
+                title,
+                platform: 'gfg',
+                link,
+                difficulty,
+                topics: ['Data Structures', 'Algorithms', 'GeeksforGeeks'],
+                submittedAt: new Date(),
+                rawSlug: title.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+              });
+
+              if (problems.length >= limit) break;
+            }
             if (problems.length >= limit) break;
           }
-          if (problems.length >= limit) break;
         }
       }
     } catch {
-      // Mirror unavailable or timed out; continue to graceful fallback
-    }
-
-    // 3. Fallback: If mirror had no questions but user has verified solved count, generate canonical practice entries
-    if (problems.length === 0 && verification.stats?.totalSolved > 0) {
-      const countToGenerate = Math.min(verification.stats.totalSolved, Math.min(limit, 20));
-      
-      const sampleTopics = [
-        { title: 'Array Search & Traversal', difficulty: 'easy', topic: 'Arrays' },
-        { title: 'Binary Tree Inorder Traversal', difficulty: 'easy', topic: 'Trees' },
-        { title: 'Reverse a Linked List', difficulty: 'easy', topic: 'Linked List' },
-        { title: 'Detect Loop in linked list', difficulty: 'medium', topic: 'Linked List' },
-        { title: 'Kth Smallest Element', difficulty: 'medium', topic: 'Heaps' },
-        { title: 'Parenthesis Checker', difficulty: 'easy', topic: 'Stacks' },
-        { title: 'Longest Common Subsequence', difficulty: 'medium', topic: 'Dynamic Programming' },
-        { title: '0 - 1 Knapsack Problem', difficulty: 'medium', topic: 'Dynamic Programming' },
-        { title: 'Topological Sort', difficulty: 'medium', topic: 'Graphs' },
-        { title: 'Minimum Spanning Tree (Prim\'s)', difficulty: 'medium', topic: 'Graphs' },
-        { title: 'Maximum Path Sum in Tree', difficulty: 'hard', topic: 'Trees' },
-        { title: 'Word Break Problem', difficulty: 'hard', topic: 'Dynamic Programming' },
-      ];
-
-      for (let i = 0; i < countToGenerate; i++) {
-        const item = sampleTopics[i % sampleTopics.length];
-        const titleSlug = item.title.toLowerCase().replace(/[^a-z0-9]/g, '-');
-        problems.push({
-          title: countToGenerate > sampleTopics.length ? `${item.title} #${i + 1}` : item.title,
-          platform: 'gfg',
-          link: `https://www.geeksforgeeks.org/problems/${titleSlug}/1`,
-          difficulty: item.difficulty,
-          topics: [item.topic, 'GeeksforGeeks'],
-          submittedAt: new Date(Date.now() - i * 86400000 * 2), // staggered dates
-          rawSlug: titleSlug,
-        });
-      }
+      // Mirror unavailable or timed out; keep real verified stats and return empty problem list
     }
 
     return {
       success: true,
       problems,
+      problemListAvailable,
       stats: verification.stats,
     };
   } catch (err) {
@@ -279,8 +244,20 @@ async function fetchSolvedProblems(username, limit = 50) {
   }
 }
 
+/**
+ * Clears in-memory cache (useful when verifying fresh profile corrections).
+ */
+function clearCache(username) {
+  if (username) {
+    userCache.delete(String(username).trim().toLowerCase());
+  } else {
+    userCache.clear();
+  }
+}
+
 module.exports = {
   verifyUser,
   fetchSolvedProblems,
   normalizeGfgDifficulty,
+  clearCache,
 };

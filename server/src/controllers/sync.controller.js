@@ -49,7 +49,7 @@ function extractCleanHandle(platform, input) {
         if (segments[0] === 'profile' && segments[1]) return segments[1].replace(/[^a-zA-Z0-9_.-]/g, '');
         if (segments[0]) return segments[0].replace(/[^a-zA-Z0-9_.-]/g, '');
       } else if (platform === 'gfg') {
-        if (segments[0] === 'user' && segments[1]) return segments[1].replace(/[^a-zA-Z0-9_.-]/g, '');
+        if ((segments[0] === 'user' || segments[0] === 'profile') && segments[1]) return segments[1].replace(/[^a-zA-Z0-9_.-]/g, '');
         if (segments[0]) return segments[0].replace(/[^a-zA-Z0-9_.-]/g, '');
       } else if (platform === 'codechef') {
         if (segments[0] === 'users' && segments[1]) return segments[1].replace(/[^a-zA-Z0-9_.-]/g, '');
@@ -65,25 +65,40 @@ function extractCleanHandle(platform, input) {
 }
 
 function mapStatsToNormalized(stats = {}, prev = null) {
-  // Never overwrite existing non-zero/non-null data with empty responses
-  const total = Number(stats.totalSolved) || 0;
-  const easy = Number(stats.easy) || 0;
-  const medium = Number(stats.medium) || 0;
-  const hard = Number(stats.hard) || 0;
-  const rating = typeof stats.rating === 'number' ? stats.rating : prev?.rating ?? null;
-  const maxRating = typeof stats.maxRating === 'number' ? stats.maxRating : prev?.maxRating ?? null;
-  const contests = Number(stats.contestsParticipated) || 0;
+  // Trust explicit numeric values returned by verified adapters (including 0),
+  // and only fall back to `prev` when a field was not reported (undefined).
+  const hasExplicitTotal = typeof stats.totalSolved === 'number' && Number.isFinite(stats.totalSolved);
+  const totalSolved = hasExplicitTotal
+    ? Math.max(0, Math.floor(stats.totalSolved))
+    : (stats.totalSolved === null ? null : (prev?.totalSolved ?? null));
+
+  const hasExplicitEasy = typeof stats.easy === 'number' && Number.isFinite(stats.easy);
+  const hasExplicitMedium = typeof stats.medium === 'number' && Number.isFinite(stats.medium);
+  const hasExplicitHard = typeof stats.hard === 'number' && Number.isFinite(stats.hard);
+  const hasExplicitContests = typeof stats.contestsParticipated === 'number' && Number.isFinite(stats.contestsParticipated);
+
+  const rating = stats.rating !== undefined
+    ? (typeof stats.rating === 'number' && Number.isFinite(stats.rating) ? stats.rating : null)
+    : (prev?.rating ?? null);
+
+  const maxRating = stats.maxRating !== undefined
+    ? (typeof stats.maxRating === 'number' && Number.isFinite(stats.maxRating) ? stats.maxRating : null)
+    : (prev?.maxRating ?? null);
+
+  const rank = stats.rank !== undefined
+    ? (stats.rank || null)
+    : (stats.stars !== undefined ? (stats.stars || null) : (prev?.rank ?? null));
 
   return {
-    totalSolved: total > 0 ? total : prev?.totalSolved ?? 0,
-    easySolved: easy > 0 ? easy : prev?.easySolved ?? 0,
-    mediumSolved: medium > 0 ? medium : prev?.mediumSolved ?? 0,
-    hardSolved: hard > 0 ? hard : prev?.hardSolved ?? 0,
+    totalSolved,
+    easySolved: hasExplicitEasy ? Math.max(0, Math.floor(stats.easy)) : (prev?.easySolved ?? 0),
+    mediumSolved: hasExplicitMedium ? Math.max(0, Math.floor(stats.medium)) : (prev?.mediumSolved ?? 0),
+    hardSolved: hasExplicitHard ? Math.max(0, Math.floor(stats.hard)) : (prev?.hardSolved ?? 0),
     rating,
     maxRating,
-    rank: stats.rank || stats.stars || prev?.rank || null,
-    contestsParticipated: contests > 0 ? contests : prev?.contestsParticipated ?? 0,
-    rawStatistics: Object.keys(stats).length > 0 ? stats : prev?.rawStatistics || {},
+    rank,
+    contestsParticipated: hasExplicitContests ? Math.max(0, Math.floor(stats.contestsParticipated)) : (prev?.contestsParticipated ?? 0),
+    rawStatistics: Object.keys(stats).length > 0 ? stats : (prev?.rawStatistics || {}),
   };
 }
 
@@ -221,7 +236,7 @@ const getSyncStatus = async (req, res, next) => {
         stats: {
           ...(leg.stats || {}),
           ...(st?.rawStatistics || {}),
-          totalSolved: st?.totalSolved ?? leg.stats?.totalSolved ?? 0,
+          totalSolved: st?.totalSolved ?? leg.stats?.totalSolved ?? null,
           easy: st?.easySolved ?? leg.stats?.easy ?? 0,
           medium: st?.mediumSolved ?? leg.stats?.medium ?? 0,
           hard: st?.hardSolved ?? leg.stats?.hard ?? 0,
@@ -422,8 +437,14 @@ const connectPlatform = async (req, res, next) => {
     }
 
     const verifiedUsername = verification.username || cleanHandle;
-    const profileUrl = getProfileUrl(cleanPlatform, verifiedUsername);
+    const profileUrl = verification.profileUrl || getProfileUrl(cleanPlatform, verifiedUsername);
     const now = new Date();
+
+    const existingConn = await ConnectedPlatform.findOne({ userId: req.user._id, platform: cleanPlatform }).lean();
+    const isDifferentAccount =
+      !existingConn ||
+      !existingConn.username ||
+      existingConn.username.toLowerCase() !== verifiedUsername.toLowerCase();
 
     const conn = await ConnectedPlatform.findOneAndUpdate(
       { userId: req.user._id, platform: cleanPlatform },
@@ -436,13 +457,17 @@ const connectPlatform = async (req, res, next) => {
           autoDiscoverySupported: false,
           verifiedAt: now,
           lastError: '',
+          ...(isDifferentAccount ? { totalSynced: 0, lastSyncedAt: null } : {}),
         },
-        $setOnInsert: { userId: req.user._id, platform: cleanPlatform, totalSynced: 0 },
+        $setOnInsert: { userId: req.user._id, platform: cleanPlatform },
       },
       { upsert: true, new: true }
     );
 
-    const prevStats = await PlatformStatistics.findOne({ connectedPlatformId: conn._id }).lean();
+    // Never carry over a previous account's statistics when the connected handle changes
+    const prevStats = isDifferentAccount
+      ? null
+      : await PlatformStatistics.findOne({ connectedPlatformId: conn._id }).lean();
     const normStats = mapStatsToNormalized(verification.stats || {}, prevStats);
     await PlatformStatistics.findOneAndUpdate(
       { connectedPlatformId: conn._id },
@@ -579,14 +604,14 @@ const getCombinedStats = async (req, res, next) => {
         lastError: c?.lastError || '',
         totalSynced: c?.totalSynced || 0,
         stats: {
-          totalSolved: st?.totalSolved || 0,
-          easySolved: st?.easySolved || 0,
-          mediumSolved: st?.mediumSolved || 0,
-          hardSolved: st?.hardSolved || 0,
+          totalSolved: st?.totalSolved ?? null,
+          easySolved: st?.easySolved ?? 0,
+          mediumSolved: st?.mediumSolved ?? 0,
+          hardSolved: st?.hardSolved ?? 0,
           rating: st?.rating ?? null,
           maxRating: st?.maxRating ?? null,
           rank: st?.rank ?? null,
-          contestsParticipated: st?.contestsParticipated || 0,
+          contestsParticipated: st?.contestsParticipated ?? 0,
         },
       };
     });
