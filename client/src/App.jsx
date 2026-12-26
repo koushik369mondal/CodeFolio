@@ -52,11 +52,13 @@ function App() {
                 <Suspense fallback={<RouteLoader />}>
                 <Routes>
                   <Route path="/" element={<Navigate to="/overview" replace />} />
+                  <Route path="/index.html" element={<Navigate to="/" replace />} />
 
                   {/* Public only (redirect to overview if logged in) */}
                   <Route element={<PublicOnlyRoute />}>
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/signup" element={<SignupPage />} />
+                    <Route path="/register" element={<Navigate to="/signup" replace />} />
                   </Route>
 
                   {/* Protected routes */}
